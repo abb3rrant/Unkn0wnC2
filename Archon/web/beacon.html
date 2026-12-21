@@ -752,7 +752,7 @@
         <div class="section">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
                 <h2 class="section-title" style="margin: 0;">Task History</h2>
-                <button class="btn-refresh" onclick="loadTasks()">↻ Refresh</button>
+                <button class="btn-refresh" onclick="loadTasks()"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="vertical-align:-1px;margin-right:4px"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><polyline points="21 3 21 9 15 9"/></svg>Refresh</button>
             </div>
             <div id="tasksList" style="overflow: hidden; width: 100%;">
                 <div class="empty-state">
@@ -1445,7 +1445,7 @@
                     '</div></div>';
             }
 
-            return '<div style="margin-top:12px; padding-top:8px; border-top:1px solid rgba(255,51,51,0.1);">' +
+            return '<div style="grid-column:1/-1; margin-top:12px; padding-top:8px; border-top:1px solid rgba(255,51,51,0.1);">' +
                 '<div style="color:rgba(255,51,51,0.5); font-size:10px; text-transform:uppercase; letter-spacing:0.5px; margin-bottom:6px;">Malleable Phases</div>' +
                 '<div class="beacon-info" style="flex-wrap:wrap;">' +
                 phaseRow('Registration', reg) +

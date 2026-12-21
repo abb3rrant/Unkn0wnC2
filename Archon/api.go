@@ -438,10 +438,10 @@ func (api *APIServer) csrfMiddleware(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		// Only check CSRF for state-changing methods
 		if r.Method == "POST" || r.Method == "PUT" || r.Method == "DELETE" || r.Method == "PATCH" {
-			// Only header-authenticated requests are exempt. authMiddleware prefers
-			// the session cookie, so a header must not bypass CSRF for that request.
-			_, cookieErr := r.Cookie("session_token")
-			if cookieErr == http.ErrNoCookie && r.Header.Get("Authorization") != "" {
+			// Header-authenticated requests are exempt: authMiddleware now resolves
+			// them from the bearer token, never the cookie, so there is no ambient
+			// session for CSRF to protect.
+			if r.Header.Get("Authorization") != "" {
 				next.ServeHTTP(w, r)
 				return
 			}
@@ -475,25 +475,23 @@ func (api *APIServer) authMiddleware(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		var tokenString string
 
-		// Try to get token from cookie first (web UI)
-		if cookie, err := r.Cookie("session_token"); err == nil {
-			tokenString = cookie.Value
-		} else {
-			// Fallback to Authorization header (API clients, backward compatibility)
-			authHeader := r.Header.Get("Authorization")
-			if authHeader == "" {
-				api.sendError(w, http.StatusUnauthorized, "missing authorization")
-				return
-			}
-
-			// Check for Bearer token
-			parts := strings.Split(authHeader, " ")
-			if len(parts) != 2 || parts[0] != "Bearer" {
+		// An explicit Authorization header always wins over the ambient session
+		// cookie. Preferring the cookie meant a browser request that carried both
+		// was authenticated as the cookie's operator, so a scoped token could be
+		// silently widened to a full admin session (confused deputy). Clients that
+		// present a token get that token's authority, nothing more.
+		if authHeader := r.Header.Get("Authorization"); authHeader != "" {
+			parts := strings.SplitN(authHeader, " ", 2)
+			if len(parts) != 2 || !strings.EqualFold(parts[0], "Bearer") {
 				api.sendError(w, http.StatusUnauthorized, "invalid authorization format")
 				return
 			}
-
-			tokenString = parts[1]
+			tokenString = strings.TrimSpace(parts[1])
+		} else if cookie, err := r.Cookie("session_token"); err == nil {
+			tokenString = cookie.Value
+		} else {
+			api.sendError(w, http.StatusUnauthorized, "missing authorization")
+			return
 		}
 
 		if tokenString == "" {
@@ -531,6 +529,26 @@ func (api *APIServer) authMiddleware(next http.Handler) http.Handler {
 		if err != nil || operator.ID == "" || !operator.IsActive {
 			api.sendError(w, http.StatusUnauthorized, "operator account is unavailable")
 			return
+		}
+
+		// Token-scoped sessions (the MCP surface) carry capabilities. Cookie
+		// sessions have kind="" and keep their existing role-based access.
+		meta, err := api.db.GetSessionMeta(claims.JTI)
+		if err != nil {
+			api.sendError(w, http.StatusInternalServerError, "authorization lookup failed")
+			return
+		}
+		if meta.Kind == "mcp" {
+			if meta.Revoked || (meta.ExpiresAt > 0 && time.Now().Unix() > meta.ExpiresAt) {
+				api.sendError(w, http.StatusUnauthorized, "token revoked or expired")
+				return
+			}
+			if need := requiredCapability(r.Method, r.URL.Path); !hasCapability(meta.Caps, need) {
+				api.sendError(w, http.StatusForbidden, "token lacks capability: "+need)
+				return
+			}
+			r.Header.Set("X-Egress", meta.Egress)
+			r.Header.Set("X-Engagement-ID", meta.EngagementID)
 		}
 
 		// Add current operator state to request headers for handlers to use.
@@ -1631,7 +1649,12 @@ func (api *APIServer) handleListBeacons(w http.ResponseWriter, r *http.Request) 
 		total = len(beacons) // fallback to current page size
 	}
 
+	// Canonical envelope: `data` is the collection clients should read. `beacons`
+	// is kept for existing consumers and the web UI. New surfaces (the MCP server)
+	// should depend only on data/meta.
 	api.sendJSON(w, map[string]interface{}{
+		"success": true,
+		"data":    beacons,
 		"beacons": beacons,
 		"pagination": map[string]interface{}{
 			"total":  total,
@@ -3011,6 +3034,11 @@ func (api *APIServer) handleListStagerSessions(w http.ResponseWriter, r *http.Re
 		api.sendError(w, http.StatusInternalServerError, "failed to retrieve stager sessions")
 		return
 	}
+	// A nil slice marshals to JSON null; every client then has to special-case it,
+	// and this page previously crashed doing `data.success` on null.
+	if sessions == nil {
+		sessions = []StagerSession{}
+	}
 
 	api.sendJSON(w, sessions)
 }
@@ -3728,6 +3756,9 @@ func (api *APIServer) SetupRoutes(router *mux.Router) {
 	operatorRouter.HandleFunc("/operators/{id}/password", api.handleChangePassword).Methods("POST")
 	operatorRouter.HandleFunc("/operators/{id}", api.handleDeleteOperator).Methods("DELETE")
 	operatorRouter.HandleFunc("/operators/{id}/status", api.handleToggleOperatorStatus).Methods("POST")
+	operatorRouter.HandleFunc("/tokens", api.handleListAPITokens).Methods("GET")
+	operatorRouter.HandleFunc("/tokens", api.handleCreateAPIToken).Methods("POST")
+	operatorRouter.HandleFunc("/tokens/{jti}", api.handleRevokeAPIToken).Methods("DELETE")
 
 	operatorRouter.HandleFunc("/dns-servers", api.handleListDNSServers).Methods("GET")
 	operatorRouter.Handle("/dns-servers/{id}", operatorWrite(http.HandlerFunc(api.handleDeleteDNSServer))).Methods("DELETE")
