@@ -1,0 +1,1 @@
+{"id":"T0182","beacon_id":"1cc4","command":"bof:certify request /template:User","status":"completed","created_by":"b7d465ee32645ffff26a5350c4ae7ca0","created_at":"2026-11-15T23:34:11Z","sent_at":"2026-11-15T23:34:19Z","completed_at":"2026-11-15T23:34:19Z","result":"BOF execution error: ModuleException: unresolved external symbol: gv\n","result_size":69}

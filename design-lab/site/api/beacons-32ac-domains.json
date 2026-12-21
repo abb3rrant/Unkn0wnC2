@@ -1,0 +1,1 @@
+{"success": true, "data": {"domains": [{"domain": "exec-mbp-01.c2.corp.local", "active": true}, {"domain": "exec-mbp-01.cdn-edge.net", "active": true}, {"domain": "exec-mbp-01.backup-relay.org", "active": false}]}}

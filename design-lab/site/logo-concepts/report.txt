@@ -1,0 +1,6 @@
+/home/archon/workspaces/gitea/Unkn0wnC2/design-lab/site/logo-concepts/mark-node-u.svg — Angular U with a signal node: compact, ownable mark that reads as a U at favicon scale.
+/home/archon/workspaces/gitea/Unkn0wnC2/design-lab/site/logo-concepts/mark-cut-shield.svg — Cut-corner shield enclosing an abstract C2 terminal glyph; security feel without a hooded-figure cliché.
+/home/archon/workspaces/gitea/Unkn0wnC2/design-lab/site/logo-concepts/mark-signal.svg — Geometric N-like data path with signal ticks, suggesting controlled transmission.
+/home/archon/workspaces/gitea/Unkn0wnC2/design-lab/site/logo-concepts/mark-negative-space.svg — Bold red tile with a dark geometric U/C2 counterform; strongest silhouette at small size.
+/home/archon/workspaces/gitea/Unkn0wnC2/design-lab/site/logo-concepts/lockup.svg — Horizontal wordmark paired with the recommended node-U mark.
+/home/archon/workspaces/gitea/Unkn0wnC2/design-lab/site/logo-concepts/preview.html — Dark-card comparison page showing all four concepts and the lockup.

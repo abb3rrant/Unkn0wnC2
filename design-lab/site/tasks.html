@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="/static/icons/favicon.ico" sizes="any">
+    <link rel="icon" type="image/png" sizes="32x32" href="/static/icons/archon-32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/static/icons/archon-16.png">
+    <link rel="apple-touch-icon" href="/static/icons/archon-180.png">
+    <title>Tasks - Unkn0wnC2</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <style>
+        .status-registering {
+            background: rgba(79, 195, 247, 0.08);
+            color: rgba(79, 195, 247, 0.8);
+            border-left-color: rgba(79, 195, 247, 0.5);
+        }
+
+        .selected-count {
+            color: #ff3333;
+            font-weight: 600;
+        }
+        .btn-bulk {
+            padding: 8px 16px;
+            background: rgba(255, 51, 51, 0.2);
+            border: 1px solid rgba(255, 51, 51, 0.4);
+            color: #ff3333;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+            transition: all 0.2s;
+        }
+        .btn-bulk:hover {
+            background: rgba(255, 51, 51, 0.3);
+        }
+        .btn-bulk.btn-danger {
+            background: rgba(255, 0, 0, 0.2);
+            border-color: rgba(255, 0, 0, 0.4);
+            color: #ff4444;
+        }
+        .btn-bulk.btn-secondary {
+            background: rgba(100, 100, 100, 0.2);
+            border-color: rgba(100, 100, 100, 0.4);
+            color: #aaa;
+        }
+        .beacon-checkbox {
+            width: 16px;
+            height: 16px;
+            cursor: pointer;
+        }
+    </style>
+    <link rel="stylesheet" href="/static/theme.css">
+</head>
+<body>
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="spinner"></div>
+    </div>
+
+    <a class="skip-link" href="#main-content">Skip to content</a>
+
+    <!-- Navigation Menu -->
+    <aside class="sidebar" id="sidebar">
+        <a class="sidebar-brand" href="/dashboard" aria-label="Unkn0wnC2 home">
+            <img class="brand-img" src="/static/icons/archon-64-t.png" alt="" width="36" height="36">
+            <span class="brand-name">Unkn0wn<b>C2</b></span>
+        </a>
+        <div class="eng-wrap" id="engWrap">
+            <button type="button" class="eng-current" id="engBtn" aria-haspopup="listbox" aria-expanded="false">
+                <span class="eng-dot" aria-hidden="true"></span>
+                <span class="eng-text"><span class="eng-kicker">Engagement</span><span class="eng-name" id="engName">Loading…</span></span>
+                <svg class="eng-chev" viewBox="0 0 24 24" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <div class="eng-menu" id="engMenu" role="listbox" hidden></div>
+        </div>
+        <nav class="sidebar-nav" aria-label="Primary">
+        <a href="/dashboard" class="side-link" title="Dashboard">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+            <span>Dashboard</span>
+        </a>
+        <a href="/tasks" class="side-link active" aria-current="page" title="Tasks">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+            <span>Tasks</span>
+        </a>
+        <a href="/builder" class="side-link" title="Payloads">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+            <span>Payloads</span>
+        </a>
+        <a href="/listeners" class="side-link" title="Listeners">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="2"/><path d="M16.24 7.76a6 6 0 0 1 0 8.49m-8.48-.01a6 6 0 0 1 0-8.49m11.31-2.82a10 10 0 0 1 0 14.14m-14.14 0a10 10 0 0 1 0-14.14"/></svg>
+            <span>Listeners</span>
+        </a>
+        <a href="/exfils" class="side-link" title="Exfils">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            <span>Exfils</span>
+        </a>
+        <a href="/logs" class="side-link" title="Logs">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+            <span>Logs</span>
+        </a>
+        <a href="/report" class="side-link" title="Report">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+            <span>Report</span>
+        </a>
+        <a href="/settings" class="side-link" id="usersNavBtn" title="Settings">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            <span>Settings</span>
+        </a>
+        </nav>
+        <div class="sidebar-foot">
+            <a class="side-bug" href="https://github.com/abb3rrant/Unkn0wnC2/issues" target="_blank" rel="noopener" title="Report a bug on GitHub" aria-label="Report a bug on GitHub">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l-1.5-2M15 6l1.5-2"/><rect x="8" y="6" width="8" height="12" rx="4"/><path d="M8 10H4M8 14H4M20 10h-4M20 14h-4M8 18l-3 2M16 18l3 2"/></svg>
+                <span>Report a bug</span>
+            </a>
+            <div class="ws-status" id="wsStatus">
+                <div class="ws-status-dot"></div>
+                <span class="ws-status-text">Connecting...</span>
+            </div>
+            <div class="user-info">Logged in as <strong id="username">admin</strong></div>
+            <button class="btn-logout" onclick="logout()">Logout</button>
+            <button type="button" class="side-toggle" id="sideToggle" aria-expanded="true" title="Collapse sidebar" aria-label="Collapse sidebar">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+                <span>Collapse</span>
+            </button>
+        </div>
+    </aside>
+
+    <main class="container" id="main-content" tabindex="-1">
+        <header class="page-head">
+            <div class="page-head-main">
+                <h1 class="page-title">Tasks</h1>
+                <p class="page-desc">Every task across beacons: queued, running, failed and completed.</p>
+            </div>
+            <div class="page-head-actions">
+                <button class="btn btn-primary" type="button" onclick="Composer.open()">New task</button>
+            </div>
+        </header>
+
+        <div class="section">
+            <div class="section-header">
+                <h2 class="section-title">All Tasks</h2>
+                <button class="btn-refresh" onclick="loadTasks()"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="vertical-align:-1px;margin-right:4px"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><polyline points="21 3 21 9 15 9"/></svg>Refresh</button>
+            </div>
+            <div class="beacon-filters">
+                <div class="chip-row" id="taskChips" role="group" aria-label="Filter tasks by status">
+                    <button type="button" class="chip active" data-status="all">All <span id="tchipAll">-</span></button>
+                    <button type="button" class="chip" data-status="pending">Pending <span id="tchipPending">-</span></button>
+                    <button type="button" class="chip" data-status="sent">Sent <span id="tchipSent">-</span></button>
+                    <button type="button" class="chip" data-status="failed">Failed <span id="tchipFailed">-</span></button>
+                    <button type="button" class="chip" data-status="completed">Completed <span id="tchipCompleted">-</span></button>
+                </div>
+            </div>
+            <input type="text" id="taskSearch" placeholder="Filter by beacon, command, id..." aria-label="Filter tasks" style="width: 100%; padding: 10px 14px; margin-bottom: 15px; background: rgba(0,0,0,0.5); border: 1px solid rgba(255,51,51,0.2); border-left: 3px solid rgba(255,51,51,0.4); color: #e0e0e0; font-size: 14px; border-radius: 0;">
+            <div id="tasksTable" data-skeleton="6" data-skeleton-cols="6"></div>
+        </div>
+    </main>
+
+    <script src="/static/shared.js"></script>
+    <script src="/static/engagement.js"></script>
+    <script src="/static/sidebar.js"></script>
+    <script src="/static/composer.js"></script>
+    <script>
+        let allTasks = [];
+        let taskStatusFilter = 'all';
+        let taskSort = { key: 'created_at', dir: 'desc' };
+        let expandedTaskId = null;
+        const taskResultCache = {};
+        let taskPage = 1;
+        const TASK_PAGE_SIZE = 50;
+
+        function taskDuration(t) {
+            if (!t.created_at || !t.completed_at) return null;
+            const s = Math.max(0, Math.round((new Date(t.completed_at) - new Date(t.created_at)) / 1000));
+            if (s < 60) return s + 's';
+            if (s < 3600) return Math.floor(s / 60) + 'm ' + (s % 60) + 's';
+            return Math.floor(s / 3600) + 'h ' + Math.floor((s % 3600) / 60) + 'm';
+        }
+
+        function taskStatusBadge(status) {
+            const s = (status || 'unknown').toLowerCase();
+            const cls = s === 'completed' ? 'status-online' : (s === 'failed' ? 'status-offline' : 'status-registering');
+            return '<span class="status-badge ' + cls + '">' + escapeHtml(s) + '</span>';
+        }
+
+        function updateTaskChips() {
+            const c = { all: allTasks.length, pending: 0, sent: 0, failed: 0, completed: 0 };
+            allTasks.forEach(t => { const s = (t.status || '').toLowerCase(); if (c[s] !== undefined) c[s]++; });
+            document.getElementById('tchipAll').textContent = c.all;
+            document.getElementById('tchipPending').textContent = c.pending;
+            document.getElementById('tchipSent').textContent = c.sent;
+            document.getElementById('tchipFailed').textContent = c.failed;
+            document.getElementById('tchipCompleted').textContent = c.completed;
+        }
+
+        function sortTasks(key) {
+            if (taskSort.key === key) taskSort.dir = taskSort.dir === 'asc' ? 'desc' : 'asc';
+            else taskSort = { key, dir: key === 'created_at' ? 'desc' : 'asc' };
+            renderTasks();
+        }
+
+        function renderTasks() {
+            const host = document.getElementById('tasksTable');
+            const q = (document.getElementById('taskSearch').value || '').toLowerCase().trim();
+            let rows = allTasks.filter(t => {
+                if (taskStatusFilter !== 'all' && (t.status || '').toLowerCase() !== taskStatusFilter) return false;
+                if (!q) return true;
+                return [t.id, t.command, t.hostname, t.beacon_id, t.username].some(v => (v || '').toLowerCase().includes(q));
+            });
+            const { key, dir } = taskSort;
+            rows.sort((a, b) => {
+                let av, bv;
+                if (key === 'created_at') { av = new Date(a.created_at || 0).getTime(); bv = new Date(b.created_at || 0).getTime(); }
+                else if (key === 'duration') { av = taskDuration(a) || ''; bv = taskDuration(b) || ''; }
+                else { av = (a[key] || '').toString().toLowerCase(); bv = (b[key] || '').toString().toLowerCase(); }
+                if (av < bv) return dir === 'asc' ? -1 : 1;
+                if (av > bv) return dir === 'asc' ? 1 : -1;
+                return 0;
+            });
+
+            if (rows.length === 0) {
+                host.innerHTML = '<div class="empty-state"><div class="empty-state-icon">' + icons.listDashes + '</div><div>' + (allTasks.length ? 'No tasks match this filter' : 'No tasks yet') + '</div></div>';
+                return;
+            }
+
+            const pages = Math.max(1, Math.ceil(rows.length / TASK_PAGE_SIZE));
+            if (taskPage > pages) taskPage = pages;
+            const start = (taskPage - 1) * TASK_PAGE_SIZE;
+            const pageRows = rows.slice(start, start + TASK_PAGE_SIZE);
+            const ind = k => taskSort.key === k ? '<span class="sort-ind">' + (taskSort.dir === 'asc' ? '▲' : '▼') + '</span>' : '';
+            const th = (k, label) => '<th class="sortable" data-sort="' + k + '" onclick="sortTasks(\'' + k + '\')">' + label + ind(k) + '</th>';
+
+            host.innerHTML = '<div class="beacon-table-wrap"><table class="table" id="tasksTableEl"><thead><tr>' +
+                th('id', 'ID') + th('hostname', 'Beacon') + th('command', 'Command') + th('status', 'Status') +
+                th('created_at', 'Created') + th('duration', 'Duration') +
+                '</tr></thead><tbody>' +
+                pageRows.map(t => '<tr class="beacon-row' + (t.id === expandedTaskId ? ' selected-task' : '') + '" data-task-id="' + escapeHtml(t.id) + '" data-beacon-id="' + escapeHtml(t.beacon_id || '') + '" data-beacon-hostname="' + escapeHtml(t.hostname || '') + '">' +
+                    '<td><code>' + escapeHtml(t.id) + '</code></td>' +
+                    '<td>' + escapeHtml(t.hostname || '-') + '<div class="muted">' + escapeHtml(t.beacon_id || '') + '</div></td>' +
+                    '<td class="task-cmd">' + escapeHtml(t.command || '') + '</td>' +
+                    '<td>' + taskStatusBadge(t.status) + '</td>' +
+                    '<td title="' + escapeHtml(formatAbsoluteTimestamp(t.created_at)) + '">' + formatTimestamp(t.created_at) + '</td>' +
+                    '<td>' + (taskDuration(t) || '<span style="color:#555">-</span>') + '</td>' +
+                    '</tr>').join('') +
+                '</tbody></table></div>' +
+                (rows.length > TASK_PAGE_SIZE ? '<div class="beacon-pager"><span>Showing ' + (start + 1) + '-' + Math.min(start + TASK_PAGE_SIZE, rows.length) + ' of ' + rows.length + '</span><span><button class="btn-manage" onclick="taskPage=Math.max(1,taskPage-1);renderTasks()" ' + (taskPage === 1 ? 'disabled' : '') + '>Prev</button><span style="margin:0 10px;">Page ' + taskPage + ' / ' + pages + '</span><button class="btn-manage" onclick="taskPage=Math.min(' + pages + ',taskPage+1);renderTasks()" ' + (taskPage === pages ? 'disabled' : '') + '>Next</button></span></div>' : '');
+
+            const tbl = document.getElementById('tasksTableEl');
+            if (tbl && expandedTaskId) {
+                const row = tbl.querySelector('tr[data-task-id="' + expandedTaskId + '"]');
+                if (row) {
+                    const tr = document.createElement('tr');
+                    tr.className = 'task-result-row';
+                    tr.innerHTML = '<td colspan="6"><div class="task-result" id="taskResult"></div></td>';
+                    row.after(tr);
+                    paintTaskResult(expandedTaskId);
+                }
+            }
+            if (tbl) tbl.addEventListener('click', e => {
+                if (e.target.closest('button,a,input,pre')) return;
+                const row = e.target.closest('tr[data-task-id]');
+                if (!row) return;
+                toggleTask(row.dataset.taskId);
+            });
+        }
+
+        function toggleTask(id) {
+            expandedTaskId = (expandedTaskId === id) ? null : id;
+            renderTasks();
+        }
+
+        function paintTaskResult(id) {
+            const box = document.getElementById('taskResult');
+            if (!box) return;
+            if (taskResultCache[id]) { box.innerHTML = taskResultCache[id]; return; }
+            box.innerHTML = '<div class="task-result-loading">' + skeletonTable(2, 2) + '</div>';
+            loadTaskDetail(id);
+        }
+
+        async function loadTaskDetail(id) {
+            const box = document.getElementById('taskResult');
+            try {
+                const r = await authFetch('/api/tasks/' + encodeURIComponent(id));
+                if (!r || !r.ok) throw new Error('request failed');
+                const t = await r.json();
+                let html;
+                if (!t || !t.id) {
+                    html = '<div class="task-result-empty">Result not captured in the lab fixture.</div>';
+                } else {
+                    const raw = t.result == null ? '' : String(t.result);
+                    const text = typeof sanitizeTerminalOutput === 'function' ? sanitizeTerminalOutput(raw) : raw;
+                    const lines = text ? text.split('\n').length : 0;
+                    const listTask = allTasks.find(x => x.id === id) || {};
+                    const hostName = t.hostname || listTask.hostname || '';
+                    const badge = t.status === 'completed' ? 'status-online' : (t.status === 'failed' ? 'status-offline' : 'status-registering');
+                    html = '<div class="task-result-head">' +
+                        '<span class="status-badge ' + badge + '">' + escapeHtml(t.status || '') + '</span>' +
+                        '<span class="task-result-meta">' + (text ? (lines + (lines === 1 ? ' line' : ' lines') + ' / ' + text.length + ' chars') : 'no output') + '</span>' +
+                        '<span class="task-result-actions">' +
+                        (text ? '<button class="btn-manage" type="button" onclick="copyTaskResult(\'' + escapeHtml(id) + '\')">Copy</button>' : '') +
+                        '<a class="btn-manage" href="/beacon?id=' + encodeURIComponent(t.beacon_id || '') + '&hostname=' + encodeURIComponent(hostName) + '">Open beacon</a>' +
+                        '</span></div>' +
+                        (text ? '<pre class="task-result-out">' + escapeHtml(text) + '</pre>' : '<div class="task-result-empty">This task returned no output.</div>');
+                }
+                taskResultCache[id] = html;
+                if (expandedTaskId === id && box) box.innerHTML = html;
+            } catch (e) {
+                if (box) box.innerHTML = '<div class="task-result-empty">Failed to load result.</div>';
+            }
+        }
+
+        function copyTaskResult(id) {
+            const box = document.getElementById('taskResult');
+            const pre = box && box.querySelector('.task-result-out');
+            if (!pre) return;
+            const text = pre.textContent;
+            if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).catch(() => {});
+            else { const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); }
+        }
+
+        async function loadTasks() {
+            const host = document.getElementById('tasksTable');
+            try {
+                const r = await authFetch('/api/tasks?limit=500');
+                if (!r || !r.ok) throw new Error('request failed');
+                const j = await r.json();
+                allTasks = j.tasks || (j.data && j.data.tasks) || [];
+                updateTaskChips();
+                renderTasks();
+            } catch (e) {
+                host.innerHTML = '<div class="empty-state"><div>Failed to load tasks.</div></div>';
+            }
+        }
+
+        document.getElementById('taskChips').addEventListener('click', e => {
+            const chip = e.target.closest('.chip'); if (!chip) return;
+            taskStatusFilter = chip.dataset.status; taskPage = 1;
+            document.querySelectorAll('#taskChips .chip').forEach(c => c.classList.toggle('active', c === chip));
+            renderTasks();
+        });
+        document.getElementById('taskSearch').addEventListener('input', debounce(() => { taskPage = 1; renderTasks(); }, 250));
+
+        loadTasks();
+    </script>
+</body>
+</html>

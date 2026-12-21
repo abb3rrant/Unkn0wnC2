@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Unkn0wnC2 - Logo concepts</title>
+<style>
+  body { margin: 0; background: #0a0a0c; color: #e6e6e6; font: 14px/1.5 ui-sans-serif, system-ui, sans-serif; padding: 28px; }
+  h1 { font-size: 18px; margin: 0 0 4px; }
+  p { color: #8a8a93; margin: 0 0 22px; font-size: 13px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 18px; }
+  .card { background: #101013; border: 1px solid #2a2226; border-radius: 8px; padding: 18px; display: flex; flex-direction: column; align-items: center; gap: 14px; }
+  .mark { width: 120px; height: 120px; display: grid; place-items: center; }
+  .mark svg { width: 100%; height: 100%; }
+  .name { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: #ff6b6b; }
+  .desc { font-size: 12px; color: #8a8a93; text-align: center; }
+  .lock { display: flex; align-items: center; gap: 10px; margin-top: 4px; }
+  .lock .mark { width: 34px; height: 34px; }
+  .lock b { letter-spacing: .04em; font-size: 15px; }
+  .lock b i { color: #ff4d4d; font-style: normal; }
+</style>
+    <link rel="stylesheet" href="/static/theme.css">
+</head>
+<body>
+<h1>Logo concepts</h1>
+<p>Vector marks in the UI palette (#ff3b3b on #0d0d10). Say a letter and I'll swap it in as the sidebar brand - or mix elements.</p>
+<div class="grid">
+
+  <div class="card">
+    <div class="mark">
+      <svg viewBox="0 0 64 64" aria-label="Hood">
+        <path d="M32 5C19 5 11 15 11 28v13l9 13h24l9-13V28C53 15 45 5 32 5z" fill="#0d0d10" stroke="#ff3b3b" stroke-width="2.5"/>
+        <path d="M18 30c4-2 9-3 14-3s10 1 14 3v6c0 4-6 7-14 7s-14-3-14-7z" fill="#ff3b3b" opacity=".18"/>
+        <path d="M20 31l9 2-9 3zM44 31l-9 2 9 3z" fill="#ff3b3b"/>
+      </svg>
+    </div>
+    <div class="name">A · Hood</div>
+    <div class="desc">Line-art hood with a red visor slit - closest to the current art.</div>
+    <div class="lock"><div class="mark"><svg viewBox="0 0 64 64"><path d="M32 5C19 5 11 15 11 28v13l9 13h24l9-13V28C53 15 45 5 32 5z" fill="#0d0d10" stroke="#ff3b3b" stroke-width="2.5"/><path d="M20 31l9 2-9 3zM44 31l-9 2 9 3z" fill="#ff3b3b"/></svg></div><b>Unkn0wn<i>C2</i></b></div>
+  </div>
+
+  <div class="card">
+    <div class="mark">
+      <svg viewBox="0 0 64 64" aria-label="Hex monogram">
+        <path d="M32 3l25 14v30L32 61 7 47V17z" fill="#0d0d10" stroke="#ff3b3b" stroke-width="2.5"/>
+        <path d="M22 18v18c0 6 4 10 10 10s10-4 10-10V18" fill="none" stroke="#ff3b3b" stroke-width="5" stroke-linecap="square"/>
+      </svg>
+    </div>
+    <div class="name">B · Hex U</div>
+    <div class="desc">Angular U inside a hex - reads as C2 / node.</div>
+    <div class="lock"><div class="mark"><svg viewBox="0 0 64 64"><path d="M32 3l25 14v30L32 61 7 47V17z" fill="#0d0d10" stroke="#ff3b3b" stroke-width="2.5"/><path d="M22 18v18c0 6 4 10 10 10s10-4 10-10V18" fill="none" stroke="#ff3b3b" stroke-width="5"/></svg></div><b>Unkn0wn<i>C2</i></b></div>
+  </div>
+
+  <div class="card">
+    <div class="mark">
+      <svg viewBox="0 0 64 64" aria-label="Beacon">
+        <circle cx="32" cy="38" r="5" fill="#ff3b3b"/>
+        <path d="M22 27a14 14 0 0 1 20 0M16 21a22 22 0 0 1 32 0M10 15a30 30 0 0 1 44 0" fill="none" stroke="#ff3b3b" stroke-width="3" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <div class="name">C · Beacon</div>
+    <div class="desc">Signal arcs radiating from a node - C2 without the hood cliché.</div>
+    <div class="lock"><div class="mark"><svg viewBox="0 0 64 64"><circle cx="32" cy="38" r="5" fill="#ff3b3b"/><path d="M22 27a14 14 0 0 1 20 0M16 21a22 22 0 0 1 32 0M10 15a30 30 0 0 1 44 0" fill="none" stroke="#ff3b3b" stroke-width="3" stroke-linecap="round"/></svg></div><b>Unkn0wn<i>C2</i></b></div>
+  </div>
+
+  <div class="card">
+    <div class="mark">
+      <svg viewBox="0 0 64 64" aria-label="Mask">
+        <path d="M10 22l22-12 22 12v18c0 10-10 18-22 20-12-2-22-10-22-20z" fill="#0d0d10" stroke="#ff3b3b" stroke-width="2.5"/>
+        <path d="M18 30h11l-3 6h-8zM46 30H35l3 6h8z" fill="#ff3b3b"/>
+      </svg>
+    </div>
+    <div class="name">D · Mask</div>
+    <div class="desc">Faceted mask with angular eye slits.</div>
+    <div class="lock"><div class="mark"><svg viewBox="0 0 64 64"><path d="M10 22l22-12 22 12v18c0 10-10 18-22 20-12-2-22-10-22-20z" fill="#0d0d10" stroke="#ff3b3b" stroke-width="2.5"/><path d="M18 30h11l-3 6h-8zM46 30H35l3 6h8z" fill="#ff3b3b"/></svg></div><b>Unkn0wn<i>C2</i></b></div>
+  </div>
+
+</div>
+</body>
+</html>

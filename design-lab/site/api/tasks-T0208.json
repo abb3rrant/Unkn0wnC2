@@ -1,0 +1,1 @@
+{"id":"T0208","beacon_id":"981b","command":"powershell -NoProfile -Command \"[Console]::WriteLine('PS_OK ' + $PSVersionTable.PSVersion.ToString())\"","status":"completed","created_by":"b7d465ee32645ffff26a5350c4ae7ca0","created_at":"2026-11-16T16:15:07Z","sent_at":"2026-11-16T16:15:15Z","completed_at":"2026-11-16T16:15:15Z"}

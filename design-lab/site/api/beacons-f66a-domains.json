@@ -1,0 +1,1 @@
+{"success": true, "data": {"domains": [{"domain": "wks-ops-009.c2.corp.local", "active": true}, {"domain": "wks-ops-009.cdn-edge.net", "active": true}, {"domain": "wks-ops-009.backup-relay.org", "active": false}]}}

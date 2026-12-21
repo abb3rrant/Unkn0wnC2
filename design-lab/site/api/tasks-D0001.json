@@ -1,0 +1,1 @@
+{"id": "D0001", "beacon_id": "34b3", "hostname": "WKS-FIN-014", "username": "CORP\\a.nguyen", "os": "windows", "command": "whoami", "status": "completed", "created_at": "2026-12-21T21:43:48Z", "completed_at": "2026-12-21T21:43:51Z", "result": "corp\\a.nguyen\n\nHOSTNAME: WKS-FIN-014\nOS: Windows 11 Enterprise 23H2 (22631.4169)", "result_size": 80}

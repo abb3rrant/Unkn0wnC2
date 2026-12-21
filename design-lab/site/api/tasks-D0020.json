@@ -1,0 +1,1 @@
+{"id": "D0020", "beacon_id": "87e0", "hostname": "SRV-SQL-03", "username": "CORP\\svc.sql", "os": "linux", "command": "whoami", "status": "failed", "created_at": "2026-12-21T20:55:48Z", "completed_at": "2026-12-21T20:56:18Z", "result": "beacon has not checked in since the task was queued; task abandoned", "result_size": 67}

@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unkn0wnC2 - Live UI</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body { display: flex; flex-direction: column; background: #0a0a0c; color: #e6e6e6;
+         font: 13px/1.4 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  .tb { display: flex; align-items: center; gap: 6px; padding: 7px 10px; background: #121217;
+        border-bottom: 1px solid #26262d; flex-wrap: wrap; }
+  .tb .brand { font-weight: 700; font-size: 12px; letter-spacing: .05em; text-transform: uppercase; margin-right: 4px; }
+  .tb .brand span { color: #ff4d4f; }
+  .tb .pages { display: flex; gap: 2px; flex-wrap: wrap; }
+  .tb .pages button { background: none; border: 0; border-radius: 5px; color: #9a9aa6; padding: 5px 9px; cursor: pointer; font: inherit; }
+  .tb .pages button:hover { color: #fff; background: #1b1b23; }
+  .tb .pages button.on { color: #fff; background: #2b1a1d; box-shadow: inset 0 -2px 0 #ff4d4f; }
+  .tb .grow { flex: 1; }
+  .tb .sep { width: 1px; height: 20px; background: #2c2c35; margin: 0 4px; }
+  .tb .seg { display: inline-flex; border: 1px solid #2c2c35; border-radius: 6px; overflow: hidden; }
+  .tb .seg button { background: #1a1a21; border: 0; color: #c9c9d2; padding: 4px 9px; font: inherit; cursor: pointer; }
+  .tb .seg button.on { background: #2b1a1d; color: #fff; }
+  .tb a.btn, .tb button.btn { background: #1a1a21; border: 1px solid #2c2c35; border-radius: 6px; color: #e6e6e6;
+        padding: 4px 9px; text-decoration: none; cursor: pointer; font: inherit; }
+  .tb a.btn:hover, .tb button.btn:hover { border-color: #ff4d4f; }
+  .stage { flex: 1; display: flex; justify-content: center; overflow: auto; background: #060607; padding: 10px; }
+  iframe { border: 0; background: #0b0b0d; border-radius: 6px; box-shadow: 0 0 0 1px #26262d; width: 100%; height: 100%; }
+  .hint { font-size: 11px; color: #6f6f79; padding: 0 4px; }
+</style>
+</head>
+<body>
+  <div class="tb">
+    <span class="brand">Unkn0wn<span>C2</span> · Live UI</span>
+    <div class="pages" id="pages"></div>
+    <span class="grow"></span>
+    <div class="seg" id="widths">
+      <button data-w="fill" class="on">Fill</button>
+      <button data-w="1280">1280</button>
+      <button data-w="900">900</button>
+      <button data-w="420">420</button>
+    </div>
+    <button class="btn" id="reload" title="Reload the frame">Reload</button>
+    <a class="btn" id="popout" target="_blank" title="Open the real app in a new tab">Open tab</a>
+    <a class="btn" href="http://192.168.50.214:9912/designer.html" target="_blank" title="Component designer">Designer</a>
+  </div>
+  <div class="stage">
+    <iframe id="frame" src="/dashboard" title="Unkn0wnC2 UI"></iframe>
+  </div>
+
+<script>
+(() => {
+  // every page in Archon's web UI
+  const PAGES = [
+    ['/dashboard', 'Dashboard'],
+    ['/builder', 'Builder'],
+    ['/listeners', 'Listeners'],
+    ['/stager', 'Stager'],
+    ['/exfils', 'Exfils'],
+    ['/logs', 'Logs'],
+    ['/report', 'Report'],
+    ['/users', 'Users'],
+    ['/beacon?id=34b3', 'Beacon detail'],
+    ['/login', 'Login'],
+  ];
+  const bar = document.getElementById('pages');
+  const frame = document.getElementById('frame');
+
+  PAGES.forEach(([path, label]) => {
+    const b = document.createElement('button');
+    b.textContent = label; b.dataset.path = path; b.title = path;
+    b.addEventListener('click', () => { frame.src = path; });
+    bar.appendChild(b);
+  });
+
+  function sync() {
+    let path = '';
+    try { path = frame.contentWindow.location.pathname + frame.contentWindow.location.search; } catch (e) { return; }
+    const base = path.split('?')[0];
+    bar.querySelectorAll('button').forEach(b => {
+      const bp = b.dataset.path.split('?')[0];
+      b.classList.toggle('on', bp === base);
+    });
+  }
+  frame.addEventListener('load', sync);
+  setInterval(sync, 600); // catch in-app link clicks
+
+  document.getElementById('widths').addEventListener('click', e => {
+    const b = e.target.closest('button[data-w]'); if (!b) return;
+    [...e.currentTarget.children].forEach(x => x.classList.toggle('on', x === b));
+    const w = b.dataset.w;
+    frame.style.width = w === 'fill' ? '100%' : w + 'px';
+    frame.style.height = '100%';
+  });
+  document.getElementById('reload').addEventListener('click', () => { frame.src = frame.src; });
+  document.getElementById('popout').addEventListener('click', () => {
+    document.getElementById('popout').href = frame.src || '/dashboard';
+  });
+})();
+</script>
+</body>
+</html>

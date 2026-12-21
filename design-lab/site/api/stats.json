@@ -1,0 +1,1 @@
+{"dns_servers": 3, "active_dns_servers": 3, "beacons": 137, "active_beacons": 6, "tasks": 256, "tasks_by_status": {"completed": 234, "exfiltrating": 2, "failed": 19, "pending": 1}, "operators": 1, "recent_audit_events": 1, "stager_sessions": 0, "completed_stager_sessions": 0, "exfil_transfers": 1, "completed_exfil_transfers": 1}

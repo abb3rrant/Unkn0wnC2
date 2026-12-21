@@ -1,0 +1,1 @@
+{"id":"T0164","beacon_id":"ba2c","command":"bof:portscan 10.255.255.1 1-400","status":"completed","created_by":"b7d465ee32645ffff26a5350c4ae7ca0","created_at":"2026-11-07T17:13:32Z","sent_at":"2026-11-07T17:13:39Z","completed_at":"2026-11-07T17:15:39Z","result":"[!] BOF timed out (120s) - check-in loop preserved","result_size":50}

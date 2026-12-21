@@ -1,0 +1,551 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unkn0wnC2 - UI Lab</title>
+<style>
+  :root {
+    --bg: #0b0b0d;
+    --panel: #121216;
+    --panel-2: #17171c;
+    --border: #2a2226;
+    --text: #e6e6e6;
+    --muted: #8a8a93;
+    --accent: #ff3333;
+    --accent-2: #ff7a7a;
+    --ok: #4ade80;
+    --warn: #ffb020;
+    --danger: #ff4d4f;
+    --radius: 6px;
+    --gap: 16px;
+    --font: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font-family: var(--font); font-size: 14px; line-height: 1.45;
+  }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  a { color: var(--accent-2); }
+
+  /* ---------- lab shell ---------- */
+  .lab { display: grid; grid-template-columns: 220px 1fr; min-height: 100vh; }
+  .lab-side {
+    border-right: 1px solid var(--border); background: var(--panel);
+    padding: 18px 14px; display: flex; flex-direction: column; gap: 18px;
+    position: sticky; top: 0; height: 100vh;
+  }
+  .lab-brand { font-weight: 700; letter-spacing: .04em; font-size: 13px; text-transform: uppercase; }
+  .lab-brand span { color: var(--accent); }
+  .lab-nav { display: flex; flex-direction: column; gap: 4px; }
+  .lab-nav button {
+    text-align: left; background: none; border: 0; padding: 8px 10px; border-radius: var(--radius);
+    color: var(--muted); cursor: pointer;
+  }
+  .lab-nav button:hover { color: var(--text); background: var(--panel-2); }
+  .lab-nav button.active { color: var(--text); background: var(--panel-2); box-shadow: inset 2px 0 0 var(--accent); }
+  .lab-side .spacer { flex: 1; }
+  .lab-side small { color: var(--muted); font-size: 11px; line-height: 1.5; }
+
+  .lab-main { padding: 22px 26px 60px; max-width: 1180px; }
+  .lab-head { display: flex; align-items: baseline; gap: 12px; margin-bottom: 18px; flex-wrap: wrap; }
+  .lab-head h1 { margin: 0; font-size: 20px; }
+  .lab-head p { margin: 0; color: var(--muted); font-size: 13px; }
+
+  section[data-panel] { display: none; }
+  section[data-panel].on { display: block; }
+
+  .group { margin-bottom: calc(var(--gap) * 1.6); }
+  .group > h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 0 0 10px; font-weight: 600; }
+
+  /* ---------- token editor ---------- */
+  .token-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px; }
+  .token { display: flex; align-items: center; gap: 10px; background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); padding: 8px 10px; }
+  .token input[type=color] { width: 34px; height: 26px; padding: 0; border: 1px solid var(--border); background: none; border-radius: 4px; }
+  .token .name { font-size: 12px; }
+  .token .val { font-family: var(--mono); font-size: 11px; color: var(--muted); margin-left: auto; }
+  .sliders { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+  .slider label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+  .slider input[type=range] { width: 100%; accent-color: var(--accent); }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+
+  /* ---------- components ---------- */
+  .btn {
+    display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: var(--radius);
+    border: 1px solid var(--border); background: var(--panel-2); color: var(--text); cursor: pointer;
+  }
+  .btn:hover { border-color: var(--accent); }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn.ghost { background: transparent; }
+  .btn.danger { border-color: var(--danger); color: var(--danger); background: transparent; }
+  .btn[disabled] { opacity: .45; cursor: not-allowed; }
+  .btn.sm { padding: 5px 10px; font-size: 12px; }
+
+  .field { display: flex; flex-direction: column; gap: 6px; max-width: 340px; }
+  .field label { font-size: 12px; color: var(--muted); }
+  .input {
+    background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 9px 11px; outline: none;
+  }
+  .input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent); }
+  .hint { font-size: 11px; color: var(--muted); }
+
+  .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; border: 1px solid var(--border); color: var(--muted); }
+  .badge.ok { color: var(--ok); border-color: color-mix(in srgb, var(--ok) 40%, transparent); background: color-mix(in srgb, var(--ok) 12%, transparent); }
+  .badge.warn { color: var(--warn); border-color: color-mix(in srgb, var(--warn) 40%, transparent); background: color-mix(in srgb, var(--warn) 12%, transparent); }
+  .badge.bad { color: var(--danger); border-color: color-mix(in srgb, var(--danger) 40%, transparent); background: color-mix(in srgb, var(--danger) 12%, transparent); }
+  .badge.accent { color: var(--accent-2); border-color: color-mix(in srgb, var(--accent) 40%, transparent); background: color-mix(in srgb, var(--accent) 10%, transparent); }
+
+  .card { background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); padding: var(--gap); }
+  .card h3 { margin: 0 0 6px; font-size: 13px; }
+  .stat-label { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  .stat-value { font-size: 28px; font-weight: 700; color: var(--accent); line-height: 1.1; }
+  .stat-sub { font-size: 12px; color: var(--muted); }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: var(--gap); }
+
+  .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius); }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th { text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); padding: 9px 12px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+  td { padding: 9px 12px; border-bottom: 1px solid color-mix(in srgb, var(--border) 70%, transparent); white-space: nowrap; }
+  tbody tr:hover { background: var(--panel-2); }
+  tbody tr:last-child td { border-bottom: 0; }
+  code, .mono { font-family: var(--mono); font-size: 12px; }
+  code { background: var(--panel-2); padding: 1px 5px; border-radius: 4px; }
+
+  .modal-demo { background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; max-width: 420px; box-shadow: 0 20px 60px rgba(0,0,0,.5); }
+  .toast { display: flex; gap: 10px; align-items: center; padding: 10px 12px; border-radius: var(--radius); background: var(--panel); border: 1px solid var(--border); border-left: 3px solid var(--ok); max-width: 380px; }
+  .empty { border: 1px dashed var(--border); border-radius: var(--radius); padding: 26px; text-align: center; color: var(--muted); }
+  .skeleton { height: 12px; border-radius: 4px; background: linear-gradient(90deg, var(--panel-2), color-mix(in srgb, var(--panel-2) 55%, var(--panel)), var(--panel-2)); background-size: 200% 100%; animation: shimmer 1.4s infinite; }
+  @keyframes shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+  .progress { height: 6px; background: var(--panel-2); border-radius: 999px; overflow: hidden; }
+  .progress > i { display: block; height: 100%; width: 62%; background: var(--accent); }
+
+  /* ---------- mock screens ---------- */
+  .screen { border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; background: var(--bg); }
+  .screen-top { display: flex; align-items: center; gap: 14px; padding: 10px 14px; background: var(--panel); border-bottom: 1px solid var(--border); }
+  .screen-top .brand { font-weight: 700; color: var(--accent); letter-spacing: .03em; }
+  .screen-top nav { display: flex; gap: 2px; flex-wrap: wrap; }
+  .screen-top nav a { padding: 5px 10px; border-radius: var(--radius); color: var(--muted); text-decoration: none; font-size: 12px; }
+  .screen-top nav a.active { color: var(--text); background: var(--panel-2); }
+  .screen-body { padding: 16px; display: grid; gap: var(--gap); }
+
+  .swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px; }
+  .swatch { border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+  .swatch i { display: block; height: 34px; }
+  .swatch span { display: block; padding: 4px 6px; font-size: 10px; color: var(--muted); font-family: var(--mono); }
+
+  .notes { width: 100%; min-height: 220px; background: var(--panel); color: var(--text); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px; font-family: var(--mono); font-size: 12px; resize: vertical; }
+  .export { width: 100%; min-height: 260px; background: var(--panel-2); color: var(--text); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px; font-family: var(--mono); font-size: 12px; }
+
+  .kicker { display: inline-block; font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); border: 1px solid var(--border); border-radius: 999px; padding: 2px 8px; margin-bottom: 8px; }
+</style>
+</head>
+<body>
+<div class="lab">
+  <aside class="lab-side">
+    <div class="lab-brand">Unkn0wn<span>C2</span> · UI Lab</div>
+    <div class="lab-nav" id="nav">
+      <button data-tab="tokens" class="active">Tokens</button>
+      <button data-tab="components">Components</button>
+      <button data-tab="screens">Screens</button>
+      <button data-tab="notes">Notes &amp; Export</button>
+    </div>
+    <div class="spacer"></div>
+    <small>Everything here is live CSS variables.<br>Change tokens, watch the components and screens follow.<br>State is saved in this browser.</small>
+  </aside>
+
+  <main class="lab-main">
+    <div class="lab-head">
+      <h1>Design lab</h1>
+      <p>Start from a preset, then tweak the tokens. What you see is what the components get.</p>
+      <span class="spacer" style="flex:1"></span>
+      <select id="preset" class="input" style="padding:6px 10px"></select>
+      <button class="btn sm" id="reset">Reset</button>
+    </div>
+
+    <!-- ============ TOKENS ============ -->
+    <section data-panel="tokens" class="on">
+      <div class="group">
+        <h2>Colour</h2>
+        <div class="token-grid" id="tokenGrid"></div>
+      </div>
+      <div class="group">
+        <h2>Shape &amp; type</h2>
+        <div class="sliders">
+          <div class="slider"><label>Radius <span id="radiusVal" class="mono"></span></label><input type="range" id="radius" min="0" max="18" step="1"></div>
+          <div class="slider"><label>Density (gap) <span id="gapVal" class="mono"></span></label><input type="range" id="gap" min="8" max="28" step="1"></div>
+          <div class="slider"><label>Font family</label>
+            <select id="font" class="input">
+              <option value="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">System sans</option>
+              <option value="'Inter', ui-sans-serif, system-ui, sans-serif">Inter-ish</option>
+              <option value="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">Monospace everywhere</option>
+              <option value="Georgia, 'Times New Roman', serif">Serif</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <div class="group">
+        <h2>Swatches</h2>
+        <div class="swatches" id="swatches"></div>
+      </div>
+    </section>
+
+    <!-- ============ COMPONENTS ============ -->
+    <section data-panel="components">
+      <div class="group">
+        <h2>Buttons</h2>
+        <div class="row">
+          <button class="btn primary">Primary action</button>
+          <button class="btn">Secondary</button>
+          <button class="btn ghost">Ghost</button>
+          <button class="btn danger">Danger</button>
+          <button class="btn" disabled>Disabled</button>
+          <button class="btn sm">Small</button>
+        </div>
+      </div>
+
+      <div class="group">
+        <h2>Inputs</h2>
+        <div class="row" style="align-items:flex-end">
+          <div class="field"><label for="demo1">Search beacons</label><input id="demo1" class="input" placeholder="hostname, IP, user, OS…"></div>
+          <div class="field"><label for="demo2">Template</label><select id="demo2" class="input"><option>ESC1Lab</option><option>User</option><option>Machine</option></select></div>
+          <div class="field"><label for="demo3">TTL hours</label><input id="demo3" class="input" type="number" value="24"><span class="hint">Capped at 24 on the server.</span></div>
+        </div>
+      </div>
+
+      <div class="group">
+        <h2>Status badges</h2>
+        <div class="row">
+          <span class="badge ok">Online</span>
+          <span class="badge warn">Registering 2/3</span>
+          <span class="badge bad">Offline</span>
+          <span class="badge accent">Exfiltrating</span>
+          <span class="badge">Unknown</span>
+        </div>
+      </div>
+
+      <div class="group">
+        <h2>Stats</h2>
+        <div class="stats">
+          <div class="card"><div class="stat-label">Active beacons</div><div class="stat-value">5</div><div class="stat-sub">Connected clients</div></div>
+          <div class="card"><div class="stat-label">DNS servers</div><div class="stat-value">3</div><div class="stat-sub">Listeners</div></div>
+          <div class="card"><div class="stat-label">Pending tasks</div><div class="stat-value">2</div><div class="stat-sub">Queued commands</div></div>
+          <div class="card"><div class="stat-label">Total results</div><div class="stat-value">217</div><div class="stat-sub">Completed tasks</div></div>
+        </div>
+      </div>
+
+      <div class="group">
+        <h2>Table</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th></th><th>ID</th><th>Name</th><th>Hostname</th><th>User</th><th>OS</th><th>Last seen</th><th>Status</th></tr></thead>
+            <tbody>
+              <tr><td><input type="checkbox"></td><td><code>dd89</code></td><td>m-latch</td><td>LAB-W11-01</td><td>Administrator</td><td>windows</td><td>2m ago</td><td><span class="badge ok">Online</span></td></tr>
+              <tr><td><input type="checkbox"></td><td><code>34b3</code></td><td>m-latch</td><td>c8cdc436f9</td><td>unknown</td><td>linux</td><td>11/23/2026</td><td><span class="badge bad">Offline</span></td></tr>
+              <tr><td><input type="checkbox"></td><td><code>d04e</code></td><td>wraith</td><td>LAB-W11-01</td><td>Administrator</td><td>windows</td><td>1h ago</td><td><span class="badge warn">Registering 2/3</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="group">
+        <h2>Modal, toast, empty, loading</h2>
+        <div class="row" style="align-items:flex-start">
+          <div class="modal-demo">
+            <h3 style="margin-top:0">Create API token</h3>
+            <div class="field" style="max-width:none; margin-bottom:10px"><label>Name</label><input class="input" value="mcp-workstation"></div>
+            <div class="row"><button class="btn">Cancel</button><button class="btn primary">Create</button></div>
+          </div>
+          <div style="display:grid; gap:12px">
+            <div class="toast"><span class="badge ok">ok</span> Beacon <code>dd89</code> checked in.</div>
+            <div class="empty">No beacons match this filter</div>
+            <div style="display:grid; gap:6px; width:260px">
+              <div class="skeleton" style="width:70%"></div><div class="skeleton" style="width:45%"></div><div class="skeleton" style="width:88%"></div>
+              <div class="progress"><i></i></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ SCREENS ============ -->
+    <section data-panel="screens">
+      <div class="group">
+        <h2>Dashboard (mock)</h2>
+        <div class="screen">
+          <div class="screen-top">
+            <span class="brand">Unkn0wnC2</span>
+            <nav><a class="active">Dashboard</a><a>Builder</a><a>Listeners</a><a>Stager</a><a>Exfils</a><a>Logs</a><a>Report</a><a>Users</a></nav>
+            <span style="margin-left:auto" class="badge ok">Live</span>
+          </div>
+          <div class="screen-body">
+            <div class="stats">
+              <div class="card"><div class="stat-label">Active beacons</div><div class="stat-value">5</div></div>
+              <div class="card"><div class="stat-label">DNS servers</div><div class="stat-value">3</div></div>
+              <div class="card"><div class="stat-label">Pending tasks</div><div class="stat-value">2</div></div>
+              <div class="card"><div class="stat-label">Total results</div><div class="stat-value">217</div></div>
+            </div>
+            <div class="row"><input class="input" style="flex:1; min-width:220px" placeholder="Filter by hostname, IP, user, OS…"><button class="btn sm">Refresh</button></div>
+            <div class="table-wrap"><table>
+              <thead><tr><th>ID</th><th>Hostname</th><th>User</th><th>OS</th><th>Status</th><th></th></tr></thead>
+              <tbody>
+                <tr><td><code>dd89</code></td><td>LAB-W11-01</td><td>Administrator</td><td>windows</td><td><span class="badge ok">Online</span></td><td><button class="btn sm">Manage</button></td></tr>
+                <tr><td><code>34b3</code></td><td>c8cdc436f9</td><td>unknown</td><td>linux</td><td><span class="badge bad">Offline</span></td><td><button class="btn sm">Manage</button></td></tr>
+              </tbody>
+            </table></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="group">
+        <h2>Beacon detail (mock)</h2>
+        <div class="screen">
+          <div class="screen-top"><span class="brand">Unkn0wnC2</span><span class="badge accent">Beacon dd89</span><span style="margin-left:auto" class="badge bad">Offline</span></div>
+          <div class="screen-body" style="grid-template-columns:1fr 1fr">
+            <div class="card"><h3>Identity</h3>
+              <table><tbody>
+                <tr><td class="stat-label">Hostname</td><td>LAB-W11-01</td></tr>
+                <tr><td class="stat-label">User</td><td>Administrator</td></tr>
+                <tr><td class="stat-label">OS</td><td>windows / amd64</td></tr>
+                <tr><td class="stat-label">IP</td><td><code>10.77.0.12</code></td></tr>
+              </tbody></table>
+            </div>
+            <div class="card"><h3>Build configuration</h3>
+              <table><tbody>
+                <tr><td class="stat-label">Sleep</td><td>5s - 10s</td></tr>
+                <tr><td class="stat-label">Transport</td><td>http / WRAITH#</td></tr>
+                <tr><td class="stat-label">Encrypted</td><td><span class="badge ok">yes</span></td></tr>
+              </tbody></table>
+            </div>
+            <div class="card" style="grid-column:1/-1"><h3>Task beacon</h3>
+              <div class="row"><input class="input" style="flex:1" value="bof:certify find /vulnerable"><button class="btn primary">Execute</button></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="group">
+        <h2>Builder (mock)</h2>
+        <div class="screen">
+          <div class="screen-top"><span class="brand">Unkn0wnC2</span><span class="badge accent">Builder</span></div>
+          <div class="screen-body" style="grid-template-columns:1fr 1fr">
+            <div class="card"><h3>Payload</h3>
+              <div class="field" style="max-width:none"><label>Platform</label><select class="input"><option>windows</option><option>linux</option></select></div>
+              <div class="field" style="max-width:none;margin-top:10px"><label>Transport</label><select class="input"><option>http (WRAITH#)</option><option>dns</option></select></div>
+              <div class="field" style="max-width:none;margin-top:10px"><label>Domains</label><input class="input" value="alpha.test"></div>
+            </div>
+            <div class="card"><h3>Evasion &amp; callback</h3>
+              <div class="field" style="max-width:none"><label>Profile</label><select class="input"><option>none</option><option>standard</option><option>aggressive</option></select></div>
+              <div class="field" style="max-width:none;margin-top:10px"><label>Sleep (s)</label><input class="input" value="5 - 10"></div>
+              <div class="row" style="margin-top:12px"><button class="btn">Cancel</button><button class="btn primary">Build</button></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="group">
+        <h2>Logs (mock)</h2>
+        <div class="screen">
+          <div class="screen-top"><span class="brand">Unkn0wnC2</span><span class="badge accent">Logs</span><span style="margin-left:auto" class="badge">17 lines</span></div>
+          <div class="screen-body">
+            <div class="row"><select class="input" style="width:140px"><option>All levels</option><option>Error</option></select><input class="input" style="flex:1" placeholder="Search…"></div>
+            <div class="card mono" style="font-size:12px; line-height:1.7">
+              <div><span class="badge">INFO</span> 12:04:11 · Archon Master Server starting</div>
+              <div><span class="badge">INFO</span> 12:04:11 · Configuration loaded from /opt/unkn0wnc2</div>
+              <div><span class="badge warn">WARN</span> 12:04:12 · listener “cdn-assets” disabled</div>
+              <div><span class="badge ok">OK</span> 12:04:13 · Migration 29 complete</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ NOTES / EXPORT ============ -->
+    <section data-panel="notes">
+      <div class="group">
+        <h2>Design notes</h2>
+        <textarea id="notes" class="notes" placeholder="What should the new UI feel like? Layout, navigation, density, what to keep, what to drop…"></textarea>
+      </div>
+      <div class="group">
+        <h2>Export</h2>
+        <div class="row" style="margin-bottom:8px">
+          <button class="btn sm" id="exportCss">CSS variables</button>
+          <button class="btn sm" id="exportJson">JSON tokens</button>
+          <button class="btn sm" id="copyOut">Copy</button>
+          <span class="hint" id="copyHint"></span>
+        </div>
+        <textarea id="exportOut" class="export" readonly></textarea>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+(() => {
+  const STORAGE_KEY = 'unkn0wnc2-ui-lab-v1';
+
+  const SHARED = {
+    radius: 6, gap: 16,
+    font: "ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif",
+  };
+
+  const PRESETS = {
+    "Current - dark red": {
+      bg: '#0b0b0d', panel: '#121216', 'panel-2': '#17171c', border: '#2a2226',
+      text: '#e6e6e6', muted: '#8a8a93', accent: '#ff3333', 'accent-2': '#ff7a7a',
+      ok: '#4ade80', warn: '#ffb020', danger: '#ff4d4f',
+      ...SHARED,
+    },
+    "Graphite - cool blue": {
+      bg: '#0f1115', panel: '#161a22', 'panel-2': '#1d2330', border: '#2b3344',
+      text: '#e8edf5', muted: '#8b97ab', accent: '#4f8cff', 'accent-2': '#8ab4ff',
+      ok: '#34d399', warn: '#fbbf24', danger: '#f87171',
+      ...SHARED,
+    },
+    "Terminal - green": {
+      bg: '#050805', panel: '#0a110a', 'panel-2': '#101a10', border: '#1d2c1d',
+      text: '#c8ffd8', muted: '#6d8f78', accent: '#00e676', 'accent-2': '#7dffb0',
+      ok: '#00e676', warn: '#e6ff00', danger: '#ff5252',
+      ...SHARED, radius: 2,
+    },
+    "Paper - light": {
+      bg: '#f5f6f8', panel: '#ffffff', 'panel-2': '#eef0f4', border: '#d6dae2',
+      text: '#14161a', muted: '#5b6270', accent: '#c81e2b', 'accent-2': '#a3121e',
+      ok: '#15803d', warn: '#b45309', danger: '#b91c1c',
+      ...SHARED, radius: 8,
+    },
+  };
+
+  const COLOR_KEYS = ['bg', 'panel', 'panel-2', 'border', 'text', 'muted', 'accent', 'accent-2', 'ok', 'warn', 'danger'];
+  const FONT_KEYS = ['radius', 'gap', 'font'];
+
+  let state = load();
+
+  function load() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const s = JSON.parse(raw);
+        if (s && s.tokens) return s;
+      }
+    } catch (e) {}
+    return { preset: Object.keys(PRESETS)[0], tokens: { ...PRESETS[Object.keys(PRESETS)[0]] }, notes: '' };
+  }
+  function save() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+  }
+
+  function apply() {
+    const r = document.documentElement.style;
+    for (const k of COLOR_KEYS) r.setProperty('--' + k, state.tokens[k]);
+    r.setProperty('--radius', state.tokens.radius + 'px');
+    r.setProperty('--gap', state.tokens.gap + 'px');
+    r.setProperty('--font', state.tokens.font);
+  }
+
+  function buildPresetSelect() {
+    const sel = document.getElementById('preset');
+    sel.innerHTML = Object.keys(PRESETS).map(n => `<option>${n}</option>`).join('');
+    sel.value = state.preset;
+    sel.addEventListener('change', () => {
+      state.preset = sel.value;
+      state.tokens = { ...PRESETS[sel.value] };
+      apply(); renderTokenEditors(); renderSwatches(); save();
+    });
+  }
+
+  function renderTokenEditors() {
+    const grid = document.getElementById('tokenGrid');
+    grid.innerHTML = COLOR_KEYS.map(k => `
+      <label class="token">
+        <input type="color" data-key="${k}" value="${toHex(state.tokens[k])}">
+        <span class="name">${k}</span>
+        <span class="val" data-val="${k}">${state.tokens[k]}</span>
+      </label>`).join('');
+    grid.querySelectorAll('input[type=color]').forEach(inp => {
+      inp.addEventListener('input', () => {
+        const k = inp.dataset.key;
+        state.tokens[k] = inp.value;
+        state.preset = 'Custom';
+        document.getElementById('preset').value = '';
+        apply(); renderSwatches(); save();
+        const v = grid.querySelector(`[data-val="${k}"]`); if (v) v.textContent = inp.value;
+      });
+    });
+    document.getElementById('radius').value = state.tokens.radius;
+    document.getElementById('gap').value = state.tokens.gap;
+    document.getElementById('font').value = state.tokens.font;
+    document.getElementById('radiusVal').textContent = state.tokens.radius + 'px';
+    document.getElementById('gapVal').textContent = state.tokens.gap + 'px';
+  }
+
+  function renderSwatches() {
+    document.getElementById('swatches').innerHTML = COLOR_KEYS.map(k =>
+      `<div class="swatch"><i style="background:${state.tokens[k]}"></i><span>${k} · ${state.tokens[k]}</span></div>`).join('');
+  }
+
+  function toHex(v) {
+    if (/^#[0-9a-f]{6}$/i.test(v)) return v;
+    if (/^#[0-9a-f]{3}$/i.test(v)) return '#' + v[1]+v[1]+v[2]+v[2]+v[3]+v[3];
+    return '#000000';
+  }
+
+  document.getElementById('radius').addEventListener('input', e => {
+    state.tokens.radius = +e.target.value; document.getElementById('radiusVal').textContent = state.tokens.radius + 'px';
+    apply(); save();
+  });
+  document.getElementById('gap').addEventListener('input', e => {
+    state.tokens.gap = +e.target.value; document.getElementById('gapVal').textContent = state.tokens.gap + 'px';
+    apply(); save();
+  });
+  document.getElementById('font').addEventListener('change', e => { state.tokens.font = e.target.value; apply(); save(); });
+
+  document.getElementById('reset').addEventListener('click', () => {
+    state.preset = Object.keys(PRESETS)[0];
+    state.tokens = { ...PRESETS[state.preset] };
+    buildPresetSelect(); apply(); renderTokenEditors(); renderSwatches(); save();
+  });
+
+  // tabs
+  document.getElementById('nav').addEventListener('click', e => {
+    const b = e.target.closest('button[data-tab]'); if (!b) return;
+    document.querySelectorAll('.lab-nav button').forEach(x => x.classList.toggle('active', x === b));
+    document.querySelectorAll('section[data-panel]').forEach(s => s.classList.toggle('on', s.dataset.panel === b.dataset.tab));
+  });
+
+  // notes + export
+  const notes = document.getElementById('notes');
+  notes.value = state.notes || '';
+  notes.addEventListener('input', () => { state.notes = notes.value; save(); });
+
+  function tokenJson() {
+    return JSON.stringify(state.tokens, null, 2);
+  }
+  function tokenCss() {
+    const t = state.tokens;
+    const lines = COLOR_KEYS.map(k => `  --${k}: ${t[k]};`);
+    lines.push(`  --radius: ${t.radius}px;`, `  --gap: ${t.gap}px;`, `  --font: ${t.font};`);
+    return ':root {\n' + lines.join('\n') + '\n}';
+  }
+  document.getElementById('exportCss').addEventListener('click', () => { document.getElementById('exportOut').value = tokenCss(); });
+  document.getElementById('exportJson').addEventListener('click', () => { document.getElementById('exportOut').value = tokenJson(); });
+  document.getElementById('copyOut').addEventListener('click', async () => {
+    const ta = document.getElementById('exportOut');
+    if (!ta.value) return;
+    try { await navigator.clipboard.writeText(ta.value); document.getElementById('copyHint').textContent = 'copied'; }
+    catch (e) { ta.select(); document.execCommand('copy'); document.getElementById('copyHint').textContent = 'copied'; }
+    setTimeout(() => { document.getElementById('copyHint').textContent = ''; }, 1500);
+  });
+
+  buildPresetSelect();
+  apply();
+  renderTokenEditors();
+  renderSwatches();
+})();
+</script>
+</body>
+</html>

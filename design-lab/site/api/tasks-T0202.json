@@ -1,0 +1,1 @@
+{"id":"T0202","beacon_id":"981b","command":"bof:portscan 10.77.0.0/16 80","status":"completed","created_by":"b7d465ee32645ffff26a5350c4ae7ca0","created_at":"2026-11-16T16:09:14Z","sent_at":"2026-11-16T16:09:20Z","completed_at":"2026-11-16T16:09:20Z","result":"Invalid target or too large: 10.77.0.0/16\n  Cap is 256 hosts (e.g. /24). Narrow the scope.\n","result_size":91}

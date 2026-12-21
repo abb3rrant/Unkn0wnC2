@@ -1,0 +1,1 @@
+{"id":"T0211","beacon_id":"7ac5","command":"bof:certify request /template:ESC1Lab /san:dns=esc1test.ad.lab.test","status":"completed","created_by":"b7d465ee32645ffff26a5350c4ae7ca0","created_at":"2026-11-16T18:18:11Z","sent_at":"2026-11-16T18:18:20Z","completed_at":"2026-11-16T18:18:21Z","result":"not found: 'certify'","result_size":20}

@@ -1,0 +1,784 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unkn0wnC2 - Visual Designer</title>
+<style>
+  :root {
+    --bg:#0b0b0d; --panel:#121216; --panel2:#17171c; --line:#2a2226;
+    --text:#e6e6e6; --muted:#8a8a93; --accent:#ff3333; --accent2:#ff7a7a;
+    --ok:#4ade80; --warn:#ffb020; --bad:#ff4d4f; --radius:6px;
+    --font: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body { background: #0a0a0c; color: #e6e6e6; font: 13px/1.4 ui-sans-serif, system-ui, sans-serif; display: flex; flex-direction: column; }
+
+  /* ---------- toolbar ---------- */
+  .tb { display: flex; align-items: center; gap: 8px; padding: 8px 12px; background: #121217; border-bottom: 1px solid #26262d; flex-wrap: wrap; }
+  .tb .brand { font-weight: 700; font-size: 12px; letter-spacing: .05em; text-transform: uppercase; }
+  .tb .brand span { color: #ff4d4f; }
+  .tb button, .tb select, .tb input { font: inherit; color: #e6e6e6; background: #1a1a21; border: 1px solid #2c2c35; border-radius: 6px; padding: 5px 9px; }
+  .tb button { cursor: pointer; }
+  .tb button:hover { border-color: #ff4d4f; }
+  .tb button.primary { background: #ff4d4f; border-color: #ff4d4f; color: #fff; }
+  .tb button:disabled { opacity: .4; cursor: default; }
+  .tb .sep { width: 1px; height: 22px; background: #2c2c35; margin: 0 4px; }
+  .tb .grow { flex: 1; }
+  .tb .status { color: #8a8a93; font-size: 12px; }
+  .seg { display: inline-flex; border: 1px solid #2c2c35; border-radius: 6px; overflow: hidden; }
+  .seg button { border: 0; border-radius: 0; background: #1a1a21; padding: 5px 10px; }
+  .seg button.on { background: #2b1a1d; color: #fff; box-shadow: inset 0 -2px 0 #ff4d4f; }
+
+  /* ---------- workspace ---------- */
+  .ws { flex: 1; display: grid; grid-template-columns: 230px 1fr 280px; min-height: 0; }
+  aside { background: #121217; overflow-y: auto; }
+  .left { border-right: 1px solid #26262d; display: flex; flex-direction: column; }
+  .right { border-left: 1px solid #26262d; display: flex; flex-direction: column; }
+  .pane-head { padding: 10px 12px 6px; font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: #8a8a93; display: flex; align-items: center; gap: 6px; }
+  .pane-head button { margin-left: auto; background: #1a1a21; border: 1px solid #2c2c35; color: #e6e6e6; border-radius: 5px; padding: 2px 7px; font-size: 11px; cursor: pointer; }
+
+  .pages { border-bottom: 1px solid #26262d; padding-bottom: 8px; }
+  .page { display: flex; align-items: center; gap: 4px; padding: 4px 8px; }
+  .page input { flex: 1; min-width: 0; background: transparent; border: 1px solid transparent; color: #cfcfd6; border-radius: 4px; padding: 4px 6px; font: inherit; }
+  .page.active input { background: #1b1b23; border-color: #34343f; color: #fff; }
+  .page button { background: none; border: 0; color: #7b7b86; cursor: pointer; padding: 2px 4px; }
+  .page button:hover { color: #ff6b6b; }
+
+  .palette { padding: 6px 8px 14px; display: grid; gap: 4px; align-content: start; }
+  .pal-group { font-size: 10px; text-transform: uppercase; letter-spacing: .08em; color: #6f6f79; padding: 8px 4px 2px; }
+  .pal-item { display: flex; align-items: center; gap: 8px; padding: 6px 8px; background: #17171d; border: 1px solid #26262d; border-radius: 5px; cursor: grab; user-select: none; }
+  .pal-item:hover { border-color: #ff4d4f; color: #fff; }
+  .pal-item .ic { width: 16px; text-align: center; color: #ff7a7a; }
+
+  /* ---------- canvas ---------- */
+  .canvas-wrap { overflow: auto; background: #0a0a0c; padding: 22px; display: flex; justify-content: center; align-items: flex-start; }
+  .artboard { flex: 0 0 auto; background: var(--bg); color: var(--text); border-radius: 8px; box-shadow: 0 0 0 1px #26262d, 0 18px 50px rgba(0,0,0,.5); min-height: 720px; overflow: hidden; }
+  .ds-node { position: relative; }
+  .ds-node.ds-sel { outline: 2px solid #ff4d4f; outline-offset: -2px; }
+  .ds-node.ds-sel:hover { outline-offset: -2px; }
+  .ds-drop-line { height: 3px; background: #ff4d4f; border-radius: 2px; margin: 2px 0; }
+  .ds-empty-hint { padding: 40px; text-align: center; color: #6f6f79; border: 1px dashed #34343f; border-radius: 6px; margin: 16px; }
+
+  /* ---------- design system components (exported) ---------- */
+  .ds-section { display: flex; flex-direction: column; gap: 16px; padding: 18px; }
+  .ds-row { display: flex; gap: 12px; align-items: flex-start; flex-wrap: wrap; }
+  .ds-grid { display: grid; gap: 14px; }
+  .ds-card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+  .ds-card-title { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  .ds-heading { margin: 0; font-weight: 700; }
+  .ds-text { margin: 0; }
+  .ds-stat { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; display: flex; flex-direction: column; gap: 2px; }
+  .ds-stat-label { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  .ds-stat-value { font-size: 28px; font-weight: 700; color: var(--accent); line-height: 1.15; }
+  .ds-stat-sub { font-size: 12px; color: var(--muted); }
+  .ds-btn { display: inline-flex; align-items: center; gap: 6px; border-radius: var(--radius); border: 1px solid var(--line); background: var(--panel2); color: var(--text); padding: 8px 14px; font: inherit; cursor: pointer; }
+  .ds-btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .ds-btn.ghost { background: transparent; }
+  .ds-btn.danger { border-color: var(--bad); color: var(--bad); background: transparent; }
+  .ds-btn.sm { padding: 5px 10px; font-size: 12px; }
+  .ds-field { display: flex; flex-direction: column; gap: 6px; }
+  .ds-field label { font-size: 12px; color: var(--muted); }
+  .ds-input, .ds-select { background: var(--panel2); border: 1px solid var(--line); border-radius: var(--radius); padding: 9px 11px; color: var(--text); font: inherit; }
+  .ds-badge { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 11px; border: 1px solid var(--line); color: var(--muted); }
+  .ds-badge.ok { color: var(--ok); border-color: color-mix(in srgb, var(--ok) 40%, transparent); background: color-mix(in srgb, var(--ok) 12%, transparent); }
+  .ds-badge.warn { color: var(--warn); border-color: color-mix(in srgb, var(--warn) 40%, transparent); background: color-mix(in srgb, var(--warn) 12%, transparent); }
+  .ds-badge.bad { color: var(--bad); border-color: color-mix(in srgb, var(--bad) 40%, transparent); background: color-mix(in srgb, var(--bad) 12%, transparent); }
+  .ds-badge.accent { color: var(--accent2); border-color: color-mix(in srgb, var(--accent) 40%, transparent); background: color-mix(in srgb, var(--accent) 10%, transparent); }
+  .ds-tablewrap { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius); }
+  table.ds-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  table.ds-table th { text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); padding: 9px 12px; border-bottom: 1px solid var(--line); }
+  table.ds-table td { padding: 9px 12px; border-bottom: 1px solid color-mix(in srgb, var(--line) 70%, transparent); white-space: nowrap; }
+  table.ds-table tr:last-child td { border-bottom: 0; }
+  .ds-kv { display: grid; grid-template-columns: 120px 1fr; gap: 8px 12px; }
+  .ds-kv dt { color: var(--muted); font-size: 12px; }
+  .ds-kv dd { margin: 0; font-family: var(--mono); font-size: 12.5px; }
+  .ds-code { background: #000; border: 1px solid var(--line); border-radius: var(--radius); padding: 12px; font-family: var(--mono); font-size: 12px; color: #9ef0b0; white-space: pre-wrap; }
+  .ds-alert { display: flex; gap: 10px; padding: 10px 12px; border-radius: var(--radius); border: 1px solid var(--line); border-left: 3px solid var(--ok); background: var(--panel); }
+  .ds-alert.warn { border-left-color: var(--warn); }
+  .ds-alert.bad { border-left-color: var(--bad); }
+  .ds-progress { height: 6px; background: var(--panel2); border-radius: 999px; overflow: hidden; }
+  .ds-progress > i { display: block; height: 100%; background: var(--accent); }
+  .ds-divider { height: 1px; background: var(--line); }
+  .ds-nav { display: flex; align-items: center; gap: 16px; padding: 12px 20px; border-bottom: 1px solid var(--line); background: var(--panel); }
+  .ds-nav .brand { color: var(--accent); font-weight: 700; letter-spacing: .04em; }
+  .ds-nav .items { display: flex; gap: 2px; flex-wrap: wrap; }
+  .ds-nav .item { padding: 6px 10px; border-radius: var(--radius); color: var(--muted); font-size: 13px; }
+  .ds-nav .item.active { color: var(--text); background: var(--panel2); box-shadow: inset 0 -2px 0 var(--accent); }
+
+  /* ---------- inspector ---------- */
+  .insp { padding: 10px 12px; display: grid; gap: 8px; }
+  .insp .empty { color: #6f6f79; font-size: 12px; padding: 6px 0; }
+  .insp label { display: grid; gap: 3px; font-size: 11px; color: #8a8a93; }
+  .insp input, .insp textarea, .insp select { font: inherit; color: #e6e6e6; background: #1a1a21; border: 1px solid #2c2c35; border-radius: 5px; padding: 5px 7px; width: 100%; }
+  .insp textarea { min-height: 54px; resize: vertical; font-family: var(--mono); font-size: 12px; }
+  .insp .rowbtns { display: flex; gap: 6px; margin-top: 6px; }
+  .insp .rowbtns button { flex: 1; background: #1a1a21; border: 1px solid #2c2c35; color: #e6e6e6; border-radius: 5px; padding: 5px; cursor: pointer; }
+  .insp .rowbtns button:hover { border-color: #ff4d4f; }
+  .insp h4 { margin: 8px 0 2px; font-size: 11px; text-transform: uppercase; letter-spacing: .07em; color: #8a8a93; }
+  .theme { border-top: 1px solid #26262d; padding: 8px 12px 14px; display: grid; gap: 8px; }
+  .theme .sw { display: flex; align-items: center; gap: 6px; }
+  .theme .sw input[type=color] { width: 26px; height: 20px; padding: 0; border: 1px solid #2c2c35; background: none; border-radius: 4px; }
+  .theme .sw span { font-size: 11px; color: #b9b9c2; }
+  .theme label { font-size: 11px; color: #8a8a93; display: grid; gap: 3px; }
+  .theme input[type=range] { width: 100%; accent-color: #ff4d4f; }
+  .theme select { background: #1a1a21; border: 1px solid #2c2c35; color: #e6e6e6; border-radius: 5px; padding: 4px; }
+</style>
+<style id="ds-theme"></style>
+</head>
+<body>
+
+<div class="tb">
+  <span class="brand">Unkn0wn<span>C2</span> · Designer</span>
+  <select id="preset" title="Theme preset"></select>
+  <span class="sep"></span>
+  <div class="seg" id="devices">
+    <button data-w="1280" class="on">Desktop</button>
+    <button data-w="900">Tablet</button>
+    <button data-w="420">Phone</button>
+  </div>
+  <span class="sep"></span>
+  <button id="undo" title="Ctrl+Z">Undo</button>
+  <button id="redo" title="Ctrl+Shift+Z">Redo</button>
+  <span class="sep"></span>
+  <input id="design-name" value="ui-dashboard" style="width:140px" title="Design name">
+  <button id="save" class="primary">Save</button>
+  <button id="load" title="Load saved design">Load</button>
+  <button id="export">Copy HTML</button>
+  <button id="fit" title="Scale canvas to fit the window">Fit</button>
+  <select id="saved" title="Saved designs"><option value="">- saved -</option></select>
+  <span class="grow"></span>
+  <span class="status" id="status"></span>
+</div>
+
+<div id="export-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:50;align-items:center;justify-content:center">
+  <div style="background:#121217;border:1px solid #2c2c35;border-radius:8px;padding:14px;width:min(760px,92vw);display:flex;flex-direction:column;gap:10px">
+    <div style="display:flex;align-items:center;gap:10px"><strong style="font-size:12px;text-transform:uppercase;letter-spacing:.06em">Standalone HTML</strong>
+      <span style="color:#8a8a93;font-size:12px" id="export-len"></span>
+      <button id="export-close" style="margin-left:auto;background:#1a1a21;border:1px solid #2c2c35;color:#e6e6e6;border-radius:6px;padding:4px 10px;cursor:pointer">Close</button></div>
+    <textarea id="export-text" readonly style="width:100%;height:340px;background:#0f0f13;color:#d8d8e0;border:1px solid #2c2c35;border-radius:6px;padding:10px;font:12px/1.5 ui-monospace,Menlo,Consolas,monospace"></textarea>
+    <div style="color:#8a8a93;font-size:12px">Selected below - press Ctrl+C to copy.</div>
+  </div>
+</div>
+
+<div class="ws">
+  <aside class="left">
+    <div class="pages">
+      <div class="pane-head">Pages <button id="add-page">+ Page</button></div>
+      <div id="page-list"></div>
+    </div>
+    <div class="pane-head">Components</div>
+    <div class="palette" id="palette"></div>
+  </aside>
+
+  <div class="canvas-wrap" id="canvas-wrap">
+    <div class="artboard" id="artboard"></div>
+  </div>
+
+  <aside class="right">
+    <div class="pane-head">Properties <span id="sel-kind" style="margin-left:auto;text-transform:none;letter-spacing:0;color:#6f6f79"></span></div>
+    <div class="insp" id="insp"></div>
+    <div class="pane-head">Theme tokens</div>
+    <div class="theme" id="theme"></div>
+  </aside>
+</div>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+
+  const PRESETS = {
+    "Dark red": { bg:'#0b0b0d', panel:'#121216', panel2:'#17171c', line:'#2a2226', text:'#e6e6e6', muted:'#8a8a93', accent:'#ff3333', accent2:'#ff7a7a', ok:'#4ade80', warn:'#ffb020', bad:'#ff4d4f', radius:6 },
+    "Graphite blue": { bg:'#0f1115', panel:'#161a22', panel2:'#1d2330', line:'#2b3344', text:'#e8edf5', muted:'#8b97ab', accent:'#4f8cff', accent2:'#8ab4ff', ok:'#34d399', warn:'#fbbf24', bad:'#f87171', radius:6 },
+    "Terminal green": { bg:'#050805', panel:'#0a110a', panel2:'#101a10', line:'#1d2c1d', text:'#c8ffd8', muted:'#6d8f78', accent:'#00e676', accent2:'#7dffb0', ok:'#00e676', warn:'#e6ff00', bad:'#ff5252', radius:2 },
+    "Paper light": { bg:'#f5f6f8', panel:'#ffffff', panel2:'#eef0f4', line:'#d6dae2', text:'#14161a', muted:'#5b6270', accent:'#c81e2b', accent2:'#a3121e', ok:'#15803d', warn:'#b45309', bad:'#b91c1c', radius:8 }
+  };
+  const THEME_KEYS = ['bg','panel','panel2','line','text','muted','accent','accent2','ok','warn','bad','radius'];
+
+  // ---------- component registry ----------
+  const COMPONENTS = [
+    { group:'Layout', type:'section', label:'Section', ic:'▤', container:true, defaults:{} },
+    { group:'Layout', type:'row', label:'Row', ic:'▥', container:true, defaults:{} },
+    { group:'Layout', type:'grid', label:'Grid', ic:'▦', container:true, defaults:{ cols:3 } },
+    { group:'Layout', type:'card', label:'Card', ic:'▢', container:true, defaults:{ title:'Card' } },
+    { group:'Layout', type:'spacer', label:'Spacer', ic:'↕', defaults:{ h:24 } },
+    { group:'Layout', type:'divider', label:'Divider', ic:'-', defaults:{} },
+
+    { group:'Content', type:'heading', label:'Heading', ic:'H', defaults:{ text:'Dashboard', level:1 } },
+    { group:'Content', type:'text', label:'Paragraph', ic:'¶', defaults:{ text:'Body copy goes here.' } },
+    { group:'Content', type:'stat', label:'Stat', ic:'#', defaults:{ label:'Active beacons', value:'5', sub:'Connected clients' } },
+    { group:'Content', type:'badge', label:'Badge', ic:'●', defaults:{ text:'Online', tone:'ok' } },
+    { group:'Content', type:'kv', label:'Key / value', ic:'⋮', defaults:{ items:'Hostname: LAB-W11-01\nUser: Administrator\nOS: windows' } },
+    { group:'Content', type:'code', label:'Code block', ic:'</>', defaults:{ text:'whoami' } },
+    { group:'Content', type:'table', label:'Table', ic:'▦', defaults:{ columns:'ID, Hostname, Status', rows:'dd89 | LAB-W11-01 | Online\nd04e | LAB-W11-01 | Registering' } },
+
+    { group:'Controls', type:'button', label:'Button', ic:'▭', defaults:{ text:'Button', variant:'primary', size:'md' } },
+    { group:'Controls', type:'input', label:'Input', ic:'▬', defaults:{ label:'Filter', placeholder:'hostname, IP, user…' } },
+    { group:'Controls', type:'select', label:'Select', ic:'▾', defaults:{ label:'Template', options:'ESC1Lab, User, Machine' } },
+    { group:'Controls', type:'nav', label:'Nav bar', ic:'☰', defaults:{ brand:'Unkn0wnC2', items:'Dashboard, Builder, Listeners, Logs, Report, Users', active:'Dashboard' } },
+    { group:'Controls', type:'progress', label:'Progress', ic:'▰', defaults:{ value:60 } },
+
+    { group:'Feedback', type:'alert', label:'Alert', ic:'!', defaults:{ text:'Listener started', tone:'ok' } }
+  ];
+  const REG = Object.fromEntries(COMPONENTS.map(c => [c.type, c]));
+  const CONTAINERS = new Set(COMPONENTS.filter(c => c.container).map(c => c.type));
+
+  const FIELDS = {
+    heading: [ ['text','textarea'], ['level','select',[1,2,3]] ],
+    text: [ ['text','textarea'] ],
+    stat: [ ['label','text'], ['value','text'], ['sub','text'] ],
+    badge: [ ['text','text'], ['tone','select',['','ok','warn','bad','accent']] ],
+    kv: [ ['items','textarea'] ],
+    code: [ ['text','textarea'] ],
+    table: [ ['columns','text'], ['rows','textarea'] ],
+    button: [ ['text','text'], ['variant','select',['primary','default','ghost','danger']], ['size','select',['md','sm']] ],
+    input: [ ['label','text'], ['placeholder','text'] ],
+    select: [ ['label','text'], ['options','text'] ],
+    nav: [ ['brand','text'], ['items','text'], ['active','text'] ],
+    progress: [ ['value','number'] ],
+    alert: [ ['text','text'], ['tone','select',['','ok','warn','bad']] ],
+    card: [ ['title','text'] ],
+    grid: [ ['cols','number'] ],
+    spacer: [ ['h','number'] ]
+  };
+
+  // ---------- state ----------
+  let state = freshState();
+  let undoStack = [], redoStack = [];
+  let draggingNode = null, draggingNew = null;
+  let indicator = null;
+
+  function freshState() {
+    return { theme: { ...PRESETS['Dark red'] }, preset: 'Dark red', device: 1280, fit: true, selected: null, current: 0,
+             pages: [ { id: 'p1', name: 'Dashboard', nodes: defaultDashboard() } ] };
+  }
+  function uid() { return 'n' + Math.random().toString(36).slice(2, 9); }
+  function node(type, props, children) {
+    return { id: uid(), type, props: { ...(REG[type]?.defaults || {}), ...(props || {}) }, children: children || [] };
+  }
+  function defaultDashboard() {
+    const stats = node('grid', { cols: 4 }, [
+      node('stat', { label:'Active beacons', value:'5', sub:'Connected clients' }),
+      node('stat', { label:'DNS servers', value:'3', sub:'Listeners' }),
+      node('stat', { label:'Pending tasks', value:'2', sub:'Queued commands' }),
+      node('stat', { label:'Total results', value:'217', sub:'Completed tasks' }),
+    ]);
+    const toolbar = node('row', {}, [
+      node('input', { label:'', placeholder:'Filter hostname, IP, user, OS…' }),
+      node('button', { text:'Refresh', variant:'default', size:'sm' }),
+    ]);
+    const table = node('table', {
+      columns:'ID, Hostname, User, OS, Last seen, Status',
+      rows:'dd89 | LAB-W11-01 | Administrator | windows | 2m ago | Online\nd04e | LAB-W11-01 | Administrator | windows | 1h ago | Registering\n34b3 | c8cdc436f9 | unknown | linux | 11/23/2026 | Offline'
+    });
+    return [
+      node('nav', { brand:'Unkn0wnC2', items:'Dashboard, Builder, Listeners, Stager, Exfils, Logs, Report, Users', active:'Dashboard' }),
+      node('section', {}, [ stats, node('card', { title:'Beacons' }, [ toolbar, table ]) ]),
+    ];
+  }
+
+  // ---------- model helpers ----------
+  function currentPage() { return state.pages[state.current]; }
+  function findIn(id, list, parent) {
+    for (let i = 0; i < list.length; i++) {
+      if (list[i].id === id) return { node: list[i], list, index: i, parent: parent || null };
+      const hit = findIn(id, list[i].children || [], list[i]);
+      if (hit) return hit;
+    }
+    return null;
+  }
+  function find(id) { return findIn(id, currentPage().nodes, null); }
+  function walk(list, fn, parent) { list.forEach(n => { fn(n, parent); walk(n.children || [], fn, n); }); }
+  function clone(o) { return JSON.parse(JSON.stringify(o)); }
+
+  // ---------- history ----------
+  function snapshot() { return JSON.stringify({ theme: state.theme, preset: state.preset, pages: state.pages, current: state.current, device: state.device, selected: state.selected }); }
+  function restore(json) { const s = JSON.parse(json); Object.assign(state, s); applyTheme(); renderAll(); }
+  // commit(prev): prev is the snapshot taken BEFORE the mutation, so undo
+  // restores the state the user last saw rather than the state they just made.
+  function commit(prev) {
+    if (prev) { undoStack.push(prev); if (undoStack.length > 80) undoStack.shift(); }
+    redoStack = []; updateUndoButtons(); persist();
+  }
+  function undo() { if (!undoStack.length) return; redoStack.push(snapshot()); restore(undoStack.pop()); updateUndoButtons(); }
+  function redo() { if (!redoStack.length) return; undoStack.push(snapshot()); restore(redoStack.pop()); updateUndoButtons(); }
+  function updateUndoButtons() { $('undo').disabled = !undoStack.length; $('redo').disabled = !redoStack.length; }
+
+  // ---------- theme ----------
+  function applyTheme() {
+    const t = state.theme;
+    const css = `:root{\n` +
+      `  --bg:${t.bg}; --panel:${t.panel}; --panel2:${t.panel2}; --line:${t.line};\n` +
+      `  --text:${t.text}; --muted:${t.muted}; --accent:${t.accent}; --accent2:${t.accent2};\n` +
+      `  --ok:${t.ok}; --warn:${t.warn}; --bad:${t.bad}; --radius:${t.radius}px; --mono: ui-monospace, Menlo, Consolas, monospace;\n}`;
+    $('ds-theme').textContent = css;
+    document.documentElement.style.setProperty('--radius', t.radius + 'px');
+  }
+
+  // ---------- render: artboard ----------
+  function applyZoom() {
+    const wrap = $('canvas-wrap');
+    const av = Math.max(200, wrap.clientWidth - 44);
+    const z = state.fit === false ? 1 : Math.min(1, Math.max(0.3, av / state.device));
+    $('artboard').style.zoom = z;
+    $('fit').classList.toggle('primary', state.fit !== false);
+  }
+  function renderArtboard() {
+    const art = $('artboard');
+    art.style.width = state.device + 'px';
+    art.innerHTML = '';
+    const page = currentPage();
+    if (!page.nodes.length) {
+      art.innerHTML = '<div class="ds-empty-hint">Empty page - drag a component here, or click one in the palette.</div>';
+      return;
+    }
+    art.dataset.drop = 'root';
+    applyZoom();
+    page.nodes.forEach(n => art.appendChild(build(n)));
+    if (state.selected) {
+      const sel = art.querySelector(`[data-id="${state.selected}"]`);
+      if (sel) sel.classList.add('ds-sel');
+    }
+  }
+
+  function build(n) {
+    const el = document.createElement('div');
+    el.dataset.id = n.id;
+    el.draggable = true;
+    el.className = 'ds-node';
+    const p = n.props || {};
+
+    if (CONTAINERS.has(n.type)) {
+      el.dataset.drop = n.id;
+      if (n.type === 'section') el.classList.add('ds-section');
+      if (n.type === 'row') el.classList.add('ds-row');
+      if (n.type === 'grid') { el.classList.add('ds-grid'); el.style.gridTemplateColumns = `repeat(${Math.max(1, +p.cols || 1)}, minmax(0,1fr))`; }
+      if (n.type === 'card') {
+        el.classList.add('ds-card');
+        if (p.title) { const t = document.createElement('div'); t.className = 'ds-card-title'; t.textContent = p.title; el.appendChild(t); }
+      }
+      (n.children || []).forEach(c => el.appendChild(build(c)));
+      return el;
+    }
+
+    el.classList.add('ds-' + n.type);
+    switch (n.type) {
+      case 'heading': { const h = document.createElement('div'); h.className = 'ds-heading'; const sizes = {1:24,2:19,3:15}; h.style.fontSize = (sizes[+p.level||1]||24) + 'px'; h.textContent = p.text || ''; el.appendChild(h); break; }
+      case 'text': el.classList.add('ds-text'); el.textContent = p.text || ''; break;
+      case 'stat': el.classList.add('ds-stat');
+        el.innerHTML = `<span class="ds-stat-label"></span><span class="ds-stat-value"></span><span class="ds-stat-sub"></span>`;
+        el.children[0].textContent = p.label || ''; el.children[1].textContent = p.value ?? ''; el.children[2].textContent = p.sub || ''; break;
+      case 'badge': el.classList.add('ds-badge'); if (p.tone) el.classList.add(p.tone); el.textContent = p.text || ''; break;
+      case 'kv': {
+        const dl = document.createElement('dl'); dl.className = 'ds-kv';
+        (p.items || '').split('\n').filter(Boolean).forEach(line => {
+          const i = line.indexOf(':'); const k = i >= 0 ? line.slice(0, i) : line; const v = i >= 0 ? line.slice(i + 1).trim() : '';
+          const dt = document.createElement('dt'); dt.textContent = k.trim(); const dd = document.createElement('dd'); dd.textContent = v;
+          dl.appendChild(dt); dl.appendChild(dd);
+        });
+        el.appendChild(dl); break;
+      }
+      case 'code': el.classList.add('ds-code'); el.textContent = p.text || ''; break;
+      case 'table': {
+        const wrap = document.createElement('div'); wrap.className = 'ds-tablewrap';
+        const tbl = document.createElement('table'); tbl.className = 'ds-table';
+        const cols = (p.columns || '').split(',').map(s => s.trim()).filter(Boolean);
+        const thead = document.createElement('thead'); const tr = document.createElement('tr');
+        cols.forEach(c => { const th = document.createElement('th'); th.textContent = c; tr.appendChild(th); });
+        thead.appendChild(tr); tbl.appendChild(thead);
+        const tbody = document.createElement('tbody');
+        (p.rows || '').split('\n').filter(l => l.trim()).forEach(line => {
+          const row = document.createElement('tr');
+          line.split('|').map(s => s.trim()).forEach((cell, i) => {
+            const td = document.createElement('td');
+            const v = cell || '';
+            if (/^Online$/.test(v)) { const s = document.createElement('span'); s.className = 'ds-badge ok'; s.textContent = v; td.appendChild(s); }
+            else if (/^Offline$/.test(v)) { const s = document.createElement('span'); s.className = 'ds-badge bad'; s.textContent = v; td.appendChild(s); }
+            else if (/^Registering$/.test(v)) { const s = document.createElement('span'); s.className = 'ds-badge warn'; s.textContent = v; td.appendChild(s); }
+            else td.textContent = v;
+            row.appendChild(td);
+          });
+          tbody.appendChild(row);
+        });
+        tbl.appendChild(tbody); wrap.appendChild(tbl); el.appendChild(wrap); break;
+      }
+      case 'button': el.classList.add('ds-btn'); if (p.variant && p.variant !== 'default') el.classList.add(p.variant); if (p.size === 'sm') el.classList.add('sm'); el.textContent = p.text || 'Button'; break;
+      case 'input': {
+        const f = document.createElement('div'); f.className = 'ds-field';
+        if (p.label) { const l = document.createElement('label'); l.textContent = p.label; f.appendChild(l); }
+        const i = document.createElement('input'); i.className = 'ds-input'; i.placeholder = p.placeholder || ''; f.appendChild(i); el.appendChild(f); break;
+      }
+      case 'select': {
+        const f = document.createElement('div'); f.className = 'ds-field';
+        if (p.label) { const l = document.createElement('label'); l.textContent = p.label; f.appendChild(l); }
+        const s = document.createElement('select'); s.className = 'ds-select';
+        (p.options || '').split(',').map(x => x.trim()).filter(Boolean).forEach(o => { const op = document.createElement('option'); op.textContent = o; s.appendChild(op); });
+        f.appendChild(s); el.appendChild(f); break;
+      }
+      case 'nav': {
+        el.classList.add('ds-nav');
+        const b = document.createElement('div'); b.className = 'brand'; b.textContent = p.brand || ''; el.appendChild(b);
+        const items = document.createElement('div'); items.className = 'items';
+        (p.items || '').split(',').map(s => s.trim()).filter(Boolean).forEach(it => {
+          const d = document.createElement('div'); d.className = 'item' + (it === p.active ? ' active' : ''); d.textContent = it; items.appendChild(d);
+        });
+        el.appendChild(items); break;
+      }
+      case 'progress': el.classList.add('ds-progress'); const bar = document.createElement('i'); bar.style.width = Math.max(0, Math.min(100, +p.value || 0)) + '%'; el.appendChild(bar); break;
+      case 'alert': el.classList.add('ds-alert'); if (p.tone) el.classList.add(p.tone); el.textContent = p.text || ''; break;
+      case 'spacer': el.style.height = (+p.h || 24) + 'px'; break;
+      case 'divider': el.classList.add('ds-divider'); break;
+      default: el.textContent = n.type;
+    }
+    return el;
+  }
+
+  // ---------- inspector ----------
+  function renderInspector() {
+    const insp = $('insp');
+    const found = state.selected ? find(state.selected) : null;
+    if (!found) { insp.innerHTML = '<div class="empty">Select an element on the canvas to edit its content and layout.</div>'; $('sel-kind').textContent = ''; return; }
+    const n = found.node;
+    $('sel-kind').textContent = n.type;
+    const fields = FIELDS[n.type] || [];
+    insp.innerHTML = '';
+    fields.forEach(([key, kind, opts]) => {
+      const wrap = document.createElement('label');
+      wrap.textContent = key;
+      let input;
+      if (kind === 'textarea') { input = document.createElement('textarea'); }
+      else if (kind === 'select') { input = document.createElement('select'); opts.forEach(o => { const op = document.createElement('option'); op.value = o; op.textContent = o || '(none)'; input.appendChild(op); }); }
+      else { input = document.createElement('input'); if (kind === 'number') input.type = 'number'; }
+      input.value = n.props[key] ?? '';
+      let fieldPrev = null;
+      input.addEventListener('focus', () => { fieldPrev = snapshot(); });
+      input.addEventListener('input', () => {
+        n.props[key] = kind === 'number' ? +input.value : input.value;
+        renderArtboard();
+        if (n.type === 'grid') { const el = document.querySelector(`[data-id="${n.id}"]`); if (el) el.style.gridTemplateColumns = `repeat(${Math.max(1, +n.props.cols||1)}, minmax(0,1fr))`; }
+      });
+      input.addEventListener('change', () => { commit(fieldPrev); fieldPrev = null; });
+      wrap.appendChild(input);
+      insp.appendChild(wrap);
+    });
+    const btns = document.createElement('div'); btns.className = 'rowbtns';
+    btns.innerHTML = `<button data-act="up">↑ Up</button><button data-act="down">↓ Down</button><button data-act="dup">Duplicate</button><button data-act="del">Delete</button>`;
+    btns.addEventListener('click', e => {
+      const act = e.target.dataset.act; if (!act) return;
+      if (act === 'up') moveNode(n.id, -1);
+      if (act === 'down') moveNode(n.id, 1);
+      if (act === 'dup') duplicateNode(n.id);
+      if (act === 'del') removeNode(n.id);
+    });
+    insp.appendChild(btns);
+  }
+
+  // ---------- mutations ----------
+  function addNode(type, containerId, index) {
+    const prev = snapshot();
+    const n = node(type, {});
+    if (containerId === 'root' || containerId == null) {
+      const list = currentPage().nodes;
+      list.splice(index == null ? list.length : index, 0, n);
+    } else {
+      const c = find(containerId);
+      if (!c) return;
+      c.node.children = c.node.children || [];
+      c.node.children.splice(index == null ? c.node.children.length : index, 0, n);
+    }
+    state.selected = n.id;
+    commit(prev); renderArtboard(); renderInspector();
+  }
+  function removeNode(id) {
+    const f = find(id); if (!f) return;
+    const prev = snapshot();
+    f.list.splice(f.index, 1);
+    if (state.selected === id) state.selected = null;
+    commit(prev); renderArtboard(); renderInspector();
+  }
+  function duplicateNode(id) {
+    const f = find(id); if (!f) return;
+    const prev = snapshot();
+    const copy = clone(f.node);
+    (function reid(n) { n.id = uid(); (n.children || []).forEach(reid); })(copy);
+    f.list.splice(f.index + 1, 0, copy);
+    state.selected = copy.id;
+    commit(prev); renderArtboard(); renderInspector();
+  }
+  function moveNode(id, dir) {
+    const f = find(id); if (!f) return;
+    const prev = snapshot();
+    const j = f.index + dir; if (j < 0 || j >= f.list.length) return;
+    [f.list[f.index], f.list[j]] = [f.list[j], f.list[f.index]];
+    commit(prev); renderArtboard();
+  }
+
+  // ---------- drag & drop ----------
+  const palette = $('palette');
+  let lastGroup = '';
+  COMPONENTS.forEach(c => {
+    if (c.group !== lastGroup) { const g = document.createElement('div'); g.className = 'pal-group'; g.textContent = c.group; palette.appendChild(g); lastGroup = c.group; }
+    const it = document.createElement('div');
+    it.className = 'pal-item'; it.draggable = true; it.dataset.type = c.type;
+    it.innerHTML = `<span class="ic">${c.ic}</span><span>${c.label}</span>`;
+    it.addEventListener('dragstart', e => { draggingNew = c.type; draggingNode = null; e.dataTransfer.setData('text/plain', 'new:' + c.type); e.dataTransfer.effectAllowed = 'copy'; });
+    it.addEventListener('dragend', () => { draggingNew = null; clearIndicator(); });
+    it.addEventListener('click', () => {
+      // click = append into selected container, else to the page root
+      let target = 'root', idx = null;
+      if (state.selected) { const f = find(state.selected); if (f && f.node.children) { target = f.node.id; idx = f.node.children.length; } }
+      addNode(c.type, target, idx);
+    });
+    palette.appendChild(it);
+  });
+
+  function clearIndicator() { if (indicator && indicator.parentNode) indicator.parentNode.removeChild(indicator); indicator = null; }
+
+  function dropTarget(e) {
+    let el = document.elementFromPoint(e.clientX, e.clientY);
+    if (!el) return null;
+    let dropEl = el.closest('[data-drop]');
+    if (!dropEl) dropEl = $('artboard');
+    const id = dropEl.dataset.drop;
+    const containerNode = id === 'root' ? null : find(id)?.node;
+    const kids = Array.from(dropEl.children).filter(c => c.dataset && c.dataset.id);
+    const horizontal = containerNode && containerNode.type === 'row';
+    let index = kids.length;
+    for (let i = 0; i < kids.length; i++) {
+      const r = kids[i].getBoundingClientRect();
+      const mid = horizontal ? r.left + r.width / 2 : r.top + r.height / 2;
+      const pos = horizontal ? e.clientX : e.clientY;
+      if (pos < mid) { index = i; break; }
+    }
+    return { dropEl, id, index, kids };
+  }
+
+  function showIndicator(t) {
+    clearIndicator();
+    indicator = document.createElement('div');
+    indicator.className = 'ds-drop-line';
+    const ref = t.kids[t.index];
+    if (ref) t.dropEl.insertBefore(indicator, ref); else t.dropEl.appendChild(indicator);
+  }
+
+  $('artboard').addEventListener('dragover', e => {
+    if (!draggingNew && !draggingNode) return;
+    e.preventDefault();
+    const t = dropTarget(e); if (t) showIndicator(t);
+  });
+  $('artboard').addEventListener('dragleave', e => { if (!e.relatedTarget || !$('artboard').contains(e.relatedTarget)) clearIndicator(); });
+
+  $('artboard').addEventListener('drop', e => {
+    e.preventDefault();
+    const t = dropTarget(e); clearIndicator();
+    if (!t) return;
+    const prevDrop = snapshot();
+    if (draggingNew) {
+      const type = draggingNew; draggingNew = null;
+      addNode(type, t.id, t.index);
+      return;
+    }
+    if (draggingNode) {
+      const id = draggingNode; draggingNode = null;
+      const src = find(id); if (!src) return;
+      // refuse to drop a container into itself/descendant
+      const destContainer = t.id === 'root' ? null : find(t.id)?.node;
+      if (destContainer && (destContainer.id === id || isDescendant(id, destContainer.id))) return;
+      // compute target before removal
+      const targetId = t.id; let idx = t.index;
+      const sameParent = (src.parent && targetId !== 'root') ? src.parent.id === targetId : (targetId === 'root' && !src.parent);
+      src.list.splice(src.index, 1);
+      if (sameParent && src.index < idx) idx--;
+      if (targetId === 'root' || targetId == null) {
+        currentPage().nodes.splice(idx, 0, src.node);
+      } else {
+        const c = find(targetId); if (!c) { src.list.splice(src.index, 0, src.node); return; }
+        c.node.children = c.node.children || [];
+        c.node.children.splice(idx, 0, src.node);
+      }
+      state.selected = id;
+      commit(prevDrop); renderArtboard(); renderInspector();
+    }
+  });
+
+  function isDescendant(ancestorId, candidateId) {
+    const a = find(ancestorId); if (!a) return false;
+    let found = false;
+    walk(a.node.children || [], n => { if (n.id === candidateId) found = true; });
+    return found;
+  }
+
+  $('artboard').addEventListener('click', e => {
+    const el = e.target.closest('[data-id]');
+    if (!el) { state.selected = null; renderArtboard(); renderInspector(); return; }
+    state.selected = el.dataset.id;
+    renderArtboard(); renderInspector();
+  });
+
+  $('artboard').addEventListener('dragstart', e => {
+    const el = e.target.closest('[data-id]');
+    if (!el) return;
+    draggingNode = el.dataset.id; draggingNew = null;
+    e.dataTransfer.effectAllowed = 'move';
+    e.dataTransfer.setData('text/plain', 'move:' + draggingNode);
+    e.stopPropagation();
+  });
+  $('artboard').addEventListener('dragend', () => { draggingNode = null; clearIndicator(); });
+
+  // ---------- pages ----------
+  function renderPages() {
+    const host = $('page-list'); host.innerHTML = '';
+    state.pages.forEach((pg, i) => {
+      const row = document.createElement('div');
+      row.className = 'page' + (i === state.current ? ' active' : '');
+      const inp = document.createElement('input'); inp.value = pg.name;
+      inp.addEventListener('input', () => { pg.name = inp.value; persist(); });
+      inp.addEventListener('click', () => { if (state.current !== i) { state.current = i; state.selected = null; renderAll(); } });
+      const del = document.createElement('button'); del.textContent = '✕'; del.title = 'Delete page';
+      del.addEventListener('click', e => { e.stopPropagation(); if (state.pages.length > 1) { const prev = snapshot(); state.pages.splice(i, 1); if (state.current >= state.pages.length) state.current = state.pages.length - 1; state.selected = null; commit(prev); renderAll(); } });
+      row.appendChild(inp); row.appendChild(del);
+      row.addEventListener('click', () => { if (state.current !== i) { state.current = i; state.selected = null; renderAll(); } });
+      host.appendChild(row);
+    });
+  }
+  $('add-page').addEventListener('click', () => {
+    const prev = snapshot();
+    state.pages.push({ id: uid(), name: 'Page ' + (state.pages.length + 1), nodes: [] });
+    state.current = state.pages.length - 1; state.selected = null;
+    commit(prev); renderAll();
+  });
+
+  // ---------- theme editor ----------
+  function renderTheme() {
+    const host = $('theme'); host.innerHTML = '';
+    const t = state.theme;
+    ['bg','panel','panel2','line','text','muted','accent','accent2','ok','warn','bad'].forEach(k => {
+      const row = document.createElement('label'); row.className = 'sw';
+      const inp = document.createElement('input'); inp.type = 'color'; inp.value = /^#[0-9a-f]{6}$/i.test(t[k]) ? t[k] : '#000000';
+      inp.addEventListener('input', () => { t[k] = inp.value; applyTheme(); persist(); });
+      const span = document.createElement('span'); span.textContent = k;
+      row.appendChild(inp); row.appendChild(span); host.appendChild(row);
+    });
+    const rr = document.createElement('label'); rr.textContent = 'Radius';
+    const r = document.createElement('input'); r.type = 'range'; r.min = 0; r.max = 18; r.value = t.radius;
+    r.addEventListener('input', () => { t.radius = +r.value; applyTheme(); });
+    rr.appendChild(r); host.appendChild(rr);
+  }
+  function buildPreset() {
+    const sel = $('preset');
+    sel.innerHTML = Object.keys(PRESETS).map(n => `<option>${n}</option>`).join('');
+    sel.value = state.preset || 'Dark red';
+    sel.addEventListener('change', () => { state.preset = sel.value; state.theme = { ...PRESETS[sel.value] }; applyTheme(); renderTheme(); persist(); });
+  }
+
+  // ---------- persistence ----------
+  const LS = 'unkn0wnc2-designer-v1';
+  function persist() { try { localStorage.setItem(LS, JSON.stringify(state)); } catch (e) {} }
+  function setStatus(t) { $('status').textContent = t; clearTimeout(setStatus._t); setStatus._t = setTimeout(() => { $('status').textContent = ''; }, 3500); }
+
+  async function listSaved(select) {
+    try {
+      const r = await fetch('/api/designs'); const j = await r.json();
+      const sel = $('saved');
+      const names = (j.designs || []).filter(n => !n.startsWith('app-'));
+      sel.innerHTML = '<option value="">- saved -</option>' + names.map(n => `<option>${n}</option>`).join('');
+      if (select) sel.value = select;
+    } catch (e) {}
+  }
+  $('save').addEventListener('click', async () => {
+    const name = $('design-name').value.trim() || 'ui-design';
+    try {
+      const r = await fetch('/save', { method:'POST', headers:{ 'Content-Type':'application/json' },
+        body: JSON.stringify({ name, model: state }) });
+      const j = await r.json();
+      if (j.ok) { setStatus('saved ' + j.name); listSaved(j.name); } else setStatus('save failed');
+    } catch (e) { setStatus('save failed: ' + e.message); }
+  });
+  $('load').addEventListener('click', async () => {
+    const name = $('saved').value; if (!name) return setStatus('pick a saved design');
+    await loadDesign(name);
+  });
+  $('saved').addEventListener('change', e => { if (e.target.value) loadDesign(e.target.value); });
+
+  async function loadDesign(name) {
+    try {
+      const r = await fetch('/api/design/' + encodeURIComponent(name));
+      if (!r.ok) return setStatus('not found');
+      const j = await r.json();
+      if (j.model) { state = j.model; applyTheme(); buildPreset(); renderTheme(); renderAll(); setStatus('loaded ' + name); }
+      else setStatus('not a designer document: ' + name);
+    } catch (e) { setStatus('load failed'); }
+  }
+
+  // ---------- export ----------
+  function standaloneHtml() {
+    const art = $('artboard').cloneNode(true);
+    art.querySelectorAll('[data-id]').forEach(el => { el.classList.remove('ds-sel'); el.removeAttribute('data-id'); el.removeAttribute('draggable'); el.removeAttribute('data-drop'); });
+    art.querySelectorAll('.ds-drop-line').forEach(el => el.remove());
+    art.removeAttribute('data-drop');
+    art.style.zoom = '';
+    art.classList.remove('ds-empty-hint');
+    const css = $('ds-theme').textContent + '\n' + document.querySelectorAll('style')[1].textContent.replace(/^\s*:root[\s\S]*?\}\n?/, '');
+    return `<!doctype html>\n<html><head><meta charset="utf-8"><style>${css}</style></head>` +
+      `<body style="margin:0;background:var(--bg)"><div class="artboard" style="width:${state.device}px;margin:0 auto">${art.innerHTML}</div></body></html>`;
+  }
+  // navigator.clipboard only exists in a secure context; the lab is served from a
+  // LAN IP over http, so fall back to a modal with the HTML pre-selected.
+  function showExport(html) {
+    $('export-text').value = html;
+    $('export-len').textContent = html.length + ' bytes';
+    $('export-modal').style.display = 'flex';
+    const ta = $('export-text'); ta.focus(); ta.select();
+  }
+  $('export-close').addEventListener('click', () => { $('export-modal').style.display = 'none'; });
+  $('export').addEventListener('click', async () => {
+    const html = standaloneHtml();
+    try {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(html);
+        setStatus('standalone HTML copied (' + html.length + ' bytes)');
+        return;
+      }
+    } catch (e) {}
+    showExport(html);
+    setStatus('HTML ready - Ctrl+C to copy');
+  });
+
+  // ---------- keyboard ----------
+  document.addEventListener('keydown', e => {
+    const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName || '');
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); $('save').click(); return; }
+    if (typing) return;
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); e.shiftKey ? redo() : undo(); return; }
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'd') { e.preventDefault(); if (state.selected) duplicateNode(state.selected); return; }
+    if (e.key === 'Delete' || e.key === 'Backspace') { if (state.selected) { e.preventDefault(); removeNode(state.selected); } }
+    if (e.key === 'Escape') { state.selected = null; renderArtboard(); renderInspector(); }
+  });
+
+  // ---------- boot ----------
+  $('fit').addEventListener('click', () => { state.fit = state.fit === false; applyZoom(); persist(); });
+  window.addEventListener('resize', applyZoom);
+  $('undo').addEventListener('click', undo);
+  $('redo').addEventListener('click', redo);
+  $('devices').addEventListener('click', e => {
+    const b = e.target.closest('button[data-w]'); if (!b) return;
+    state.device = +b.dataset.w;
+    [...$('devices').children].forEach(x => x.classList.toggle('on', x === b));
+    renderArtboard(); persist();
+  });
+
+  function renderAll() { renderPages(); renderArtboard(); renderInspector(); }
+
+  (async () => {
+    // restore last session if present, else start from the default dashboard
+    try { const raw = localStorage.getItem(LS); if (raw) { const s = JSON.parse(raw); if (s && s.pages) state = s; } } catch (e) {}
+    applyTheme(); buildPreset(); renderTheme(); renderAll(); updateUndoButtons();
+    await listSaved();
+  })();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,1 @@
+{"success": true, "data": {"domains": [{"domain": "srv-backup-01.c2.corp.local", "active": true}, {"domain": "srv-backup-01.cdn-edge.net", "active": true}, {"domain": "srv-backup-01.backup-relay.org", "active": false}]}}

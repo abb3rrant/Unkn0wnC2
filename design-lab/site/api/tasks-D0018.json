@@ -1,0 +1,1 @@
+{"id": "D0018", "beacon_id": "4f0c", "hostname": "WKS-ENG-021", "username": "CORP\\r.silva", "os": "windows", "command": "bof:portscan 10.10.30.0/24 445", "status": "completed", "created_at": "2026-12-21T21:47:48Z", "completed_at": "2026-12-21T21:48:13Z", "result": "10.10.30.11:445 open\n10.10.30.12:445 open\n10.10.30.13:445 open\n10.10.30.15:445 open", "result_size": 83}

@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unkn0wnC2 - Design Studio</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    font: 13px/1.45 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: #0d0d10; color: #e6e6e6; display: flex; flex-direction: column;
+  }
+  .bar {
+    display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+    padding: 8px 12px; border-bottom: 1px solid #26262d; background: #121217;
+  }
+  .bar .brand { font-weight: 700; letter-spacing: .04em; font-size: 12px; text-transform: uppercase; }
+  .bar .brand span { color: #ff4d4f; }
+  .bar input, .bar select, .bar button {
+    font: inherit; color: #e6e6e6; background: #1a1a21; border: 1px solid #2c2c35;
+    border-radius: 6px; padding: 5px 8px;
+  }
+  .bar button { cursor: pointer; }
+  .bar button:hover { border-color: #ff4d4f; }
+  .bar button.primary { background: #ff4d4f; border-color: #ff4d4f; color: #fff; }
+  .bar .grow { flex: 1; }
+  .bar .status { color: #8a8a93; font-size: 12px; }
+  .split { flex: 1; display: grid; grid-template-columns: 1fr 1fr; min-height: 0; }
+  .editor { display: flex; flex-direction: column; min-width: 0; border-right: 1px solid #26262d; }
+  .tabs { display: flex; gap: 2px; padding: 6px 6px 0; background: #121217; border-bottom: 1px solid #26262d; align-items: center; }
+  .tabs button {
+    background: none; border: 0; border-bottom: 2px solid transparent; color: #8a8a93;
+    padding: 6px 12px; cursor: pointer; font: inherit;
+  }
+  .tabs button.active { color: #fff; border-bottom-color: #ff4d4f; }
+  .tabs .hint { margin-left: auto; color: #5c5c66; font-size: 11px; }
+  .editor textarea {
+    flex: 1; width: 100%; resize: none; border: 0; outline: none;
+    background: #0f0f13; color: #d8d8e0; padding: 12px 14px;
+    font: 12px/1.55 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; tab-size: 2;
+  }
+  .split.preview-only { grid-template-columns: 0 1fr; }
+  .split.preview-only .editor { display: none; }
+  .preview { display: flex; flex-direction: column; min-width: 0; background: #000; }
+  .preview .head { padding: 6px 10px; font-size: 11px; color: #8a8a93; background: #121217; border-bottom: 1px solid #26262d; display: flex; gap: 8px; align-items: center; }
+  .preview iframe { flex: 1; width: 100%; border: 0; background: #fff; }
+</style>
+</head>
+<body>
+  <div class="bar">
+    <span class="brand">Unkn0wn<span>C2</span> · Design Studio</span>
+    <select id="designs" title="Saved designs"><option value="">- saved designs -</option></select>
+    <button id="load">Load</button>
+    <input id="name" value="dashboard" title="Design name" style="width:150px">
+    <button id="save" class="primary">Save (Ctrl+S)</button>
+    <button id="copy">Copy HTML</button>
+    <button id="toggle-preview" title="Show the preview at full width">Preview only</button>
+    <select id="starter" title="Insert starter">
+      <option value="">- starter -</option>
+      <option value="dashboard">Dashboard</option>
+      <option value="detail">Beacon detail</option>
+      <option value="builder">Builder</option>
+      <option value="blank">Blank</option>
+    </select>
+    <span class="grow"></span>
+    <span class="status" id="status"></span>
+  </div>
+
+  <div class="split">
+    <div class="editor">
+      <div class="tabs">
+        <button data-tab="html" class="active">HTML</button>
+        <button data-tab="css">CSS</button>
+        <button data-tab="js">JS</button>
+        <span class="hint">edit freely · preview updates live</span>
+      </div>
+      <textarea id="ed-html" spellcheck="false"></textarea>
+      <textarea id="ed-css" spellcheck="false" style="display:none"></textarea>
+      <textarea id="ed-js" spellcheck="false" style="display:none"></textarea>
+    </div>
+    <div class="preview">
+      <div class="head"><span>Preview</span><span id="pwidth"></span></div>
+      <iframe id="frame" sandbox="allow-scripts"></iframe>
+    </div>
+  </div>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const eds = { html: $('ed-html'), css: $('ed-css'), js: $('ed-js') };
+  let current = 'html';
+
+  // ---------- starter templates ----------
+  const STARTERS = {
+    dashboard: {
+      html: `<header class="top">
+  <div class="brand">Unkn0wnC2</div>
+  <nav>
+    <a class="on">Dashboard</a><a>Builder</a><a>Listeners</a><a>Stager</a>
+    <a>Exfils</a><a>Logs</a><a>Report</a><a>Users</a>
+  </nav>
+  <div class="who"><span class="dot"></span>Live · admin</div>
+</header>
+
+<main>
+  <section class="stats">
+    <article><span>Active beacons</span><strong>5</strong><em>Connected clients</em></article>
+    <article><span>DNS servers</span><strong>3</strong><em>Listeners</em></article>
+    <article><span>Pending tasks</span><strong>2</strong><em>Queued commands</em></article>
+    <article><span>Total results</span><strong>217</strong><em>Completed tasks</em></article>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <h2>Beacons</h2>
+      <input class="search" placeholder="Filter hostname, IP, user, OS…">
+      <button class="btn">Refresh</button>
+    </div>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>ID</th><th>Hostname</th><th>User</th><th>OS</th><th>Last seen</th><th>Status</th><th></th></tr></thead>
+        <tbody>
+          <tr><td><code>dd89</code></td><td>LAB-W11-01</td><td>Administrator</td><td>windows</td><td>2m ago</td><td><span class="pill ok">Online</span></td><td><button class="btn sm">Manage</button></td></tr>
+          <tr><td><code>d04e</code></td><td>LAB-W11-01</td><td>Administrator</td><td>windows</td><td>1h ago</td><td><span class="pill warn">Registering 2/3</span></td><td><button class="btn sm">Manage</button></td></tr>
+          <tr><td><code>34b3</code></td><td>c8cdc436f9</td><td>unknown</td><td>linux</td><td>11/23/2026</td><td><span class="pill bad">Offline</span></td><td><button class="btn sm">Manage</button></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</main>`,
+      css: `:root{
+  --bg:#0b0b0d; --panel:#121216; --panel2:#17171c; --line:#2a2226;
+  --text:#e6e6e6; --muted:#8a8a93; --accent:#ff3333; --accent2:#ff7a7a;
+  --ok:#4ade80; --warn:#ffb020; --bad:#ff4d4f; --radius:6px;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 ui-sans-serif,system-ui,sans-serif}
+
+.top{display:flex;align-items:center;gap:18px;padding:12px 20px;border-bottom:1px solid var(--line);background:var(--panel)}
+.brand{color:var(--accent);font-weight:700;letter-spacing:.04em}
+nav{display:flex;gap:2px;flex-wrap:wrap}
+nav a{padding:6px 10px;border-radius:var(--radius);color:var(--muted);cursor:pointer;font-size:13px}
+nav a:hover{color:var(--text);background:var(--panel2)}
+nav a.on{color:var(--text);background:var(--panel2);box-shadow:inset 0 -2px 0 var(--accent)}
+.who{margin-left:auto;color:var(--muted);font-size:12px;display:flex;align-items:center;gap:6px}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--ok);display:inline-block}
+
+main{padding:20px;display:grid;gap:16px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px}
+.stats article{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:14px}
+.stats span{display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.stats strong{display:block;font-size:30px;color:var(--accent);line-height:1.15;margin:4px 0}
+.stats em{font-style:normal;font-size:12px;color:var(--muted)}
+
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+.panel-head{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line)}
+.panel-head h2{margin:0;font-size:14px}
+.search{margin-left:auto;background:var(--panel2);border:1px solid var(--line);border-radius:var(--radius);padding:8px 10px;color:var(--text);min-width:220px}
+.btn{background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:var(--radius);padding:7px 12px;cursor:pointer}
+.btn:hover{border-color:var(--accent)}
+.btn.sm{padding:4px 9px;font-size:12px}
+.tablewrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;text-transform:uppercase;font-size:11px;letter-spacing:.06em;color:var(--muted);padding:9px 14px;border-bottom:1px solid var(--line)}
+td{padding:10px 14px;border-bottom:1px solid color-mix(in srgb,var(--line) 70%,transparent);white-space:nowrap}
+tbody tr:hover{background:var(--panel2)}
+tbody tr:last-child td{border-bottom:0}
+code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;background:var(--panel2);padding:2px 6px;border-radius:4px}
+.pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:11px;border:1px solid}
+.pill.ok{color:var(--ok);border-color:color-mix(in srgb,var(--ok) 40%,transparent);background:color-mix(in srgb,var(--ok) 12%,transparent)}
+.pill.warn{color:var(--warn);border-color:color-mix(in srgb,var(--warn) 40%,transparent);background:color-mix(in srgb,var(--warn) 12%,transparent)}
+.pill.bad{color:var(--bad);border-color:color-mix(in srgb,var(--bad) 40%,transparent);background:color-mix(in srgb,var(--bad) 12%,transparent)}`,
+      js: `// interactivity goes here
+document.querySelectorAll('.btn.sm').forEach(b => b.addEventListener('click', () => alert('Manage clicked')));
+`
+    },
+    detail: {
+      html: `<header class="top"><div class="brand">Unkn0wnC2</div><span class="crumb">Beacon dd89</span><span class="pill ok">Online</span></header>
+<main>
+  <section class="grid">
+    <article class="card"><h3>Identity</h3>
+      <dl><dt>Hostname</dt><dd>LAB-W11-01</dd><dt>User</dt><dd>Administrator</dd><dt>OS</dt><dd>windows / amd64</dd><dt>IP</dt><dd>10.77.0.12</dd><dt>Last seen</dt><dd>2 minutes ago</dd></dl>
+    </article>
+    <article class="card"><h3>Build</h3>
+      <dl><dt>Sleep</dt><dd>5s - 10s</dd><dt>Transport</dt><dd>http · WRAITH#</dd><dt>Encrypted</dt><dd>yes</dd><dt>Build</dt><dd>m-latch</dd></dl>
+    </article>
+    <article class="card wide"><h3>Task beacon</h3>
+      <div class="taskrow"><input value="whoami"><button class="btn primary">Execute</button></div>
+      <pre class="out">ADLAB\\Administrator
+Auth: Kerberos
+Admin: True</pre>
+    </article>
+  </section>
+</main>`,
+      css: `:root{--bg:#0b0b0d;--panel:#121216;--panel2:#17171c;--line:#2a2226;--text:#e6e6e6;--muted:#8a8a93;--accent:#ff3333;--ok:#4ade80;--radius:6px}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 ui-sans-serif,system-ui,sans-serif}
+.top{display:flex;align-items:center;gap:14px;padding:12px 20px;border-bottom:1px solid var(--line);background:var(--panel)}
+.brand{color:var(--accent);font-weight:700}.crumb{color:var(--muted);font-size:13px}
+.pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:11px;border:1px solid;margin-left:auto}
+.pill.ok{color:var(--ok);border-color:color-mix(in srgb,var(--ok) 40%,transparent)}
+main{padding:20px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px}
+.card h3{margin:0 0 12px;font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.card.wide{grid-column:1/-1}
+dl{display:grid;grid-template-columns:110px 1fr;gap:8px 12px;margin:0}
+dt{color:var(--muted);font-size:12px}dd{margin:0;font-family:ui-monospace,Menlo,monospace;font-size:12.5px}
+.taskrow{display:flex;gap:10px}
+.taskrow input{flex:1;background:var(--panel2);border:1px solid var(--line);border-radius:var(--radius);padding:10px;color:var(--text);font-family:ui-monospace,Menlo,monospace}
+.btn{background:var(--accent);border:0;color:#fff;border-radius:var(--radius);padding:9px 16px;cursor:pointer}
+.out{background:#000;border:1px solid var(--line);border-radius:var(--radius);padding:12px;margin:14px 0 0;color:#9ef0b0;font-size:12px}`,
+      js: ``
+    },
+    builder: {
+      html: `<header class="top"><div class="brand">Unkn0wnC2</div><span class="crumb">Builder</span></header>
+<main class="cols">
+  <section class="card"><h3>Payload</h3>
+    <label>Platform<select><option>windows</option><option>linux</option></select></label>
+    <label>Transport<select><option>http (WRAITH#)</option><option>dns</option></select></label>
+    <label>Domains<input value="alpha.test"></label>
+  </section>
+  <section class="card"><h3>Evasion &amp; callback</h3>
+    <label>Profile<select><option>none</option><option>standard</option><option>aggressive</option></select></label>
+    <label>Sleep (s)<input value="5 - 10"></label>
+    <div class="row"><button class="btn">Cancel</button><button class="btn primary">Build</button></div>
+  </section>
+</main>`,
+      css: `:root{--bg:#0b0b0d;--panel:#121216;--panel2:#17171c;--line:#2a2226;--text:#e6e6e6;--muted:#8a8a93;--accent:#ff3333;--radius:6px}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 ui-sans-serif,system-ui,sans-serif}
+.top{display:flex;gap:14px;align-items:center;padding:12px 20px;border-bottom:1px solid var(--line);background:var(--panel)}
+.brand{color:var(--accent);font-weight:700}.crumb{color:var(--muted);font-size:13px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:20px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px;display:grid;gap:12px}
+.card h3{margin:0;font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+label{display:grid;gap:6px;font-size:12px;color:var(--muted)}
+input,select{background:var(--panel2);border:1px solid var(--line);border-radius:var(--radius);padding:9px 10px;color:var(--text);font:inherit}
+.row{display:flex;gap:10px;justify-content:flex-end}
+.btn{background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:var(--radius);padding:8px 14px;cursor:pointer}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}`,
+      js: ``
+    },
+    blank: { html: `<h1>New page</h1>\n<p>Start typing…</p>`, css: `body{font:15px/1.5 ui-sans-serif,system-ui,sans-serif;padding:24px}`, js: `` }
+  };
+
+  // ---------- tabs ----------
+  document.querySelectorAll('.tabs button[data-tab]').forEach(b => b.addEventListener('click', () => {
+    current = b.dataset.tab;
+    document.querySelectorAll('.tabs button[data-tab]').forEach(x => x.classList.toggle('active', x === b));
+    Object.entries(eds).forEach(([k, el]) => { el.style.display = k === current ? 'block' : 'none'; });
+  }));
+
+  // ---------- preview ----------
+  function buildDoc() {
+    return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>${eds.css.value}</style></head><body>${eds.html.value}<script>${eds.js.value}<\/script></body></html>`;
+  }
+  let timer = null;
+  function schedule() {
+    clearTimeout(timer);
+    timer = setTimeout(() => { $('frame').srcdoc = buildDoc(); }, 250);
+  }
+  Object.values(eds).forEach(el => el.addEventListener('input', schedule));
+
+  // ---------- designs ----------
+  async function listDesigns(select) {
+    try {
+      const r = await fetch('/api/designs');
+      const j = await r.json();
+      const sel = $('designs');
+      sel.innerHTML = '<option value="">- saved designs -</option>' +
+        (j.designs || []).map(n => `<option>${n}</option>`).join('');
+      if (select) sel.value = select;
+    } catch (e) { setStatus('list failed: ' + e.message); }
+  }
+  function setStatus(t) { $('status').textContent = t; setTimeout(() => { if ($('status').textContent === t) $('status').textContent = ''; }, 3500); }
+
+  async function loadDesign(name) {
+    try {
+      const r = await fetch('/api/design/' + encodeURIComponent(name));
+      if (!r.ok) return setStatus('not found');
+      const j = await r.json();
+      eds.html.value = j.html || ''; eds.css.value = j.css || ''; eds.js.value = j.js || '';
+      $('name').value = j.name || name;
+      schedule();
+      setStatus('loaded ' + name);
+    } catch (e) { setStatus('load failed: ' + e.message); }
+  }
+
+  $('load').addEventListener('click', () => { const n = $('designs').value; if (n) loadDesign(n); });
+  $('designs').addEventListener('change', e => { if (e.target.value) loadDesign(e.target.value); });
+
+  async function save() {
+    const name = $('name').value.trim() || 'untitled';
+    try {
+      const r = await fetch('/save', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, html: eds.html.value, css: eds.css.value, js: eds.js.value })
+      });
+      const j = await r.json();
+      if (j.ok) { setStatus('saved ' + j.name + '.json'); listDesigns(j.name); }
+      else setStatus('save failed: ' + (j.error || '?'));
+    } catch (e) { setStatus('save failed: ' + e.message); }
+  }
+  $('save').addEventListener('click', save);
+  document.addEventListener('keydown', e => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); save(); }
+  });
+
+  $('copy').addEventListener('click', async () => {
+    const doc = buildDoc();
+    try { await navigator.clipboard.writeText(doc); setStatus('standalone HTML copied'); }
+    catch (e) { setStatus('copy failed - select the preview source'); }
+  });
+
+  // ---------- starters ----------
+  $('starter').addEventListener('change', e => {
+    const key = e.target.value; if (!key) return;
+    const s = STARTERS[key];
+    eds.html.value = s.html; eds.css.value = s.css; eds.js.value = s.js || '';
+    if (key !== 'blank') $('name').value = key;
+    e.target.value = '';
+    schedule();
+    setStatus('inserted starter: ' + key);
+  });
+
+  $('toggle-preview').addEventListener('click', () => {
+    const split = document.querySelector('.split');
+    const on = split.classList.toggle('preview-only');
+    $('toggle-preview').textContent = on ? 'Back to editor' : 'Preview only';
+  });
+
+  // ---------- boot ----------
+  (async () => {
+    const r = await fetch('/api/designs').then(x => x.json()).catch(() => ({ designs: [] }));
+    const names = r.designs || [];
+    if (names.length) {
+      await listDesigns();
+      const pick = names.includes('app-dashboard') ? 'app-dashboard' : names[0];
+      await loadDesign(pick);
+    }
+    else { $('starter').value = 'dashboard'; $('starter').dispatchEvent(new Event('change')); }
+    listDesigns();
+  })();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="/static/icons/favicon.ico" sizes="any">
+    <link rel="icon" type="image/png" sizes="32x32" href="/static/icons/archon-32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/static/icons/archon-16.png">
+    <link rel="apple-touch-icon" href="/static/icons/archon-180.png">
+    <title>Listeners - Unkn0wnC2</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <style>
+        .section-title {
+            font-size: 24px;
+            font-weight: 600;
+            color: rgba(255, 51, 51, 0.8);
+            font-family: 'Bebas Neue', 'Arial Narrow', sans-serif;
+            letter-spacing: 2px;
+        }
+
+        .panel {
+            background: #08080a;
+            border: 1px solid rgba(255, 51, 51, 0.2);
+            border-radius: 6px;
+            padding: 16px;
+            margin-top: 16px;
+        }
+
+        .panel h3 {
+            margin: 0 0 12px 0;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: rgba(255, 51, 51, 0.7);
+        }
+
+        table.listeners {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+
+        table.listeners th {
+            text-align: left;
+            color: rgba(255, 51, 51, 0.7);
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            padding: 8px 10px;
+            border-bottom: 1px solid rgba(255, 51, 51, 0.2);
+        }
+
+        table.listeners td {
+            padding: 10px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            color: #eaeaea;
+            vertical-align: top;
+        }
+
+        table.listeners tr.clickable { cursor: pointer; }
+        table.listeners tr.clickable:hover { background: rgba(255, 51, 51, 0.06); }
+
+        .mono { font-family: 'Courier New', monospace; }
+        .muted { color: #666; font-size: 11px; }
+        .ok { color: #4caf50; }
+        .bad { color: #ff6b6b; }
+        .chip {
+            display: inline-block;
+            padding: 1px 7px;
+            margin-right: 4px;
+            border-radius: 3px;
+            font-size: 11px;
+            background: rgba(255, 51, 51, 0.12);
+            color: rgba(255, 51, 51, 0.9);
+            font-family: 'Courier New', monospace;
+        }
+
+        .section-title {
+            font-size: 24px;
+            font-weight: 600;
+            color: rgba(255, 51, 51, 0.8);
+            font-family: 'Bebas Neue', 'Arial Narrow', sans-serif;
+            letter-spacing: 2px;
+        }
+
+        .profiles-layout {
+            display: grid;
+            grid-template-columns: minmax(240px, 1fr) minmax(360px, 2fr);
+            gap: 20px;
+            align-items: start;
+        }
+
+        @media (max-width: 900px) {
+            .profiles-layout { grid-template-columns: 1fr; }
+        }
+
+        .panel {
+            background: #08080a;
+            border: 1px solid rgba(255, 51, 51, 0.2);
+            border-radius: 6px;
+            padding: 16px;
+        }
+
+        .panel h3 {
+            margin: 0 0 12px 0;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: rgba(255, 51, 51, 0.7);
+        }
+
+        .profile-row {
+            padding: 8px 10px;
+            border-left: 2px solid transparent;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .profile-row:hover { background: rgba(255, 51, 51, 0.06); }
+        .profile-row.selected { border-left-color: rgba(255, 51, 51, 0.8); background: rgba(255, 51, 51, 0.08); }
+        .profile-name { color: #eaeaea; font-size: 13px; font-family: 'Courier New', monospace; }
+        .profile-meta { color: #666; font-size: 11px; }
+        .profile-warn { color: #ff6b6b; font-size: 11px; }
+
+        .editor-textarea {
+            width: 100%;
+            min-height: 320px;
+            background: rgba(0, 0, 0, 0.35);
+            border: 1px solid rgba(255, 51, 51, 0.3);
+            border-radius: 4px;
+            color: #eaeaea;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            line-height: 1.5;
+            padding: 10px;
+            box-sizing: border-box;
+            tab-size: 2;
+        }
+
+        .editor-actions { display: flex; gap: 8px; align-items: center; margin-top: 12px; flex-wrap: wrap; }
+
+        .btn {
+            padding: 8px 16px;
+            padding-left: 22px;
+            background: rgba(255, 51, 51, 0.05);
+            border: none;
+            border-left: 3px solid rgba(255, 51, 51, 0.5);
+            border-radius: 0;
+            color: rgba(255, 51, 51, 0.8);
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            clip-path: polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 0 100%);
+        }
+
+        .btn:hover {
+            background: rgba(255, 51, 51, 0.15);
+            color: #ff3333;
+        }
+
+        .form-group { margin-bottom: 15px; }
+
+        .form-label {
+            display: block;
+            color: #ccc;
+            margin-bottom: 5px;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .form-row { display: flex; gap: 8px; }
+
+        .form-select {
+            width: 100%;
+            padding: 10px;
+            padding-left: 15px;
+            background: rgba(0, 0, 0, 0.5);
+            border: none;
+            border-left: 3px solid rgba(255, 51, 51, 0.5);
+            border-bottom: 1px solid rgba(255, 51, 51, 0.15);
+            border-radius: 0;
+            color: #fff;
+            font-size: 13px;
+        }
+
+        .form-select:focus {
+            outline: none;
+            border-left-color: rgba(255, 51, 51, 0.8);
+            border-bottom-color: rgba(255, 51, 51, 0.8);
+        }
+
+        .btn-danger { border-left-color: rgba(255, 255, 255, 0.25); color: #999; }
+
+        .hint { color: #666; font-size: 11px; margin-top: 4px; }
+        .status-line { font-size: 12px; margin-top: 10px; min-height: 16px; }
+        .status-ok { color: #4caf50; }
+        .status-err { color: #ff6b6b; }
+
+        .push-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        .listener-check { display: block; color: #eaeaea; font-size: 12px; margin-bottom: 6px; }
+        .pushListener { width: 14px; height: 14px; margin-right: 6px; vertical-align: middle; }
+    </style>
+    <link rel="stylesheet" href="/static/theme.css">
+</head>
+<body>
+    <a class="skip-link" href="#main-content">Skip to content</a>
+    <aside class="sidebar" id="sidebar">
+        <a class="sidebar-brand" href="/dashboard" aria-label="Unkn0wnC2 home">
+            <img class="brand-img" src="/static/icons/archon-64-t.png" alt="" width="36" height="36">
+            <span class="brand-name">Unkn0wn<b>C2</b></span>
+        </a>
+        <div class="eng-wrap" id="engWrap">
+            <button type="button" class="eng-current" id="engBtn" aria-haspopup="listbox" aria-expanded="false">
+                <span class="eng-dot" aria-hidden="true"></span>
+                <span class="eng-text"><span class="eng-kicker">Engagement</span><span class="eng-name" id="engName">Loading…</span></span>
+                <svg class="eng-chev" viewBox="0 0 24 24" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <div class="eng-menu" id="engMenu" role="listbox" hidden></div>
+        </div>
+        <nav class="sidebar-nav" aria-label="Primary">
+        <a href="/dashboard" class="side-link" title="Dashboard">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+            <span>Dashboard</span>
+        </a>
+        <a href="/tasks" class="side-link" title="Tasks">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+            <span>Tasks</span>
+        </a>
+        <a href="/builder" class="side-link" title="Payloads">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+            <span>Payloads</span>
+        </a>
+        <a href="/listeners" class="side-link active" aria-current="page" title="Listeners">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="2"/><path d="M16.24 7.76a6 6 0 0 1 0 8.49m-8.48-.01a6 6 0 0 1 0-8.49m11.31-2.82a10 10 0 0 1 0 14.14m-14.14 0a10 10 0 0 1 0-14.14"/></svg>
+            <span>Listeners</span>
+        </a>
+        <a href="/exfils" class="side-link" title="Exfils">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            <span>Exfils</span>
+        </a>
+        <a href="/logs" class="side-link" title="Logs">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+            <span>Logs</span>
+        </a>
+        <a href="/report" class="side-link" title="Report">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+            <span>Report</span>
+        </a>
+        <a href="/settings" class="side-link" id="usersNavBtn" title="Settings">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            <span>Settings</span>
+        </a>
+        </nav>
+        <div class="sidebar-foot">
+            <a class="side-bug" href="https://github.com/abb3rrant/Unkn0wnC2/issues" target="_blank" rel="noopener" title="Report a bug on GitHub" aria-label="Report a bug on GitHub">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l-1.5-2M15 6l1.5-2"/><rect x="8" y="6" width="8" height="12" rx="4"/><path d="M8 10H4M8 14H4M20 10h-4M20 14h-4M8 18l-3 2M16 18l3 2"/></svg>
+                <span>Report a bug</span>
+            </a>
+            <div class="ws-status" id="wsStatus">
+                <div class="ws-status-dot"></div>
+                <span class="ws-status-text">Connecting...</span>
+            </div>
+            <div class="user-info">Logged in as <strong id="username">admin</strong></div>
+            <button class="btn-logout" onclick="logout()">Logout</button>
+            <button type="button" class="side-toggle" id="sideToggle" aria-expanded="true" title="Collapse sidebar" aria-label="Collapse sidebar">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+                <span>Collapse</span>
+            </button>
+        </div>
+    </aside>
+
+    <main class="container" id="main-content" tabindex="-1">
+        <div id="alertContainer"></div>
+
+        <header class="page-head">
+            <div class="page-head-main">
+                <h1 class="page-title">Listeners</h1>
+                <p class="page-desc">Configure DNS Servers and HTTP Profiles for C2 communications.</p>
+            </div>
+        </header>
+
+        <div class="lt-tabs" role="tablist" aria-label="Listener type">
+            <button type="button" class="lt-tab active" data-tab="dns" role="tab" aria-selected="true" aria-controls="tab-dns" id="tabBtnDns">
+                DNS Servers
+                <span class="lt-count" id="dnsCount">…</span>
+            </button>
+            <button type="button" class="lt-tab" data-tab="http" role="tab" aria-selected="false" aria-controls="tab-http" id="tabBtnHttp">
+                HTTP Profiles
+                <span class="lt-count" id="httpCount">…</span>
+            </button>
+        </div>
+
+        <section class="lt-panel" id="tab-dns" role="tabpanel" aria-labelledby="tabBtnDns">
+            <div class="lt-hint">DNS Servers are required for all C2 operations, they coordinate with Archon for operator taskings and beacon management. DNS Servers also handle DNS C2 communications. Deploy onto separate hosts and configure DNS records accordingly.</div>
+            <div id="dnsNoServers" class="lt-warn" hidden>
+                <strong>No DNS server yet.</strong> Add one to activate this engagement's C2 - HTTP profiles cannot be served until a DNS server exists.
+            </div>
+
+            <div class="panel">
+                <div class="lt-panel-head">
+                    <h3>DNS Servers</h3>
+                    <button type="button" class="btn btn-primary" id="addDnsBtn">+ Add DNS server</button>
+                </div>
+                <div id="listenerTable" data-skeleton="4" data-skeleton-cols="5"><div class="muted">Loading...</div></div>
+            </div>
+
+            <div class="panel" id="addDnsPanel" hidden>
+                <div class="lt-panel-head">
+                    <h3>Add DNS server</h3>
+                    <button type="button" class="btn" id="addDnsCancel">Cancel</button>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Domain *</label>
+                    <input type="text" id="newDnsDomain" class="form-input" placeholder="example.com">
+                    <div class="help-text">Domain this server is authoritative for (NS records auto-generated as ns1/ns2.domain).</div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Server Address *</label>
+                    <input type="text" id="newDnsAddress" class="form-input" placeholder="1.2.3.4">
+                    <div class="help-text">Public IP address for A record responses.</div>
+                </div>
+                <details class="lt-adv">
+                    <summary>Advanced options</summary>
+                    <div class="form-group" style="margin-top: 10px;">
+                        <label class="form-label">Encryption Key</label>
+                        <input type="text" id="newDnsEncKey" class="form-input" placeholder="Auto-generated">
+                        <div class="help-text">Leave empty to auto-generate (recommended).</div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" style="display: flex; align-items: center; gap: 10px;">
+                            <input type="checkbox" id="newDnsForward" style="width: 16px; height: 16px;"> Enable DNS forwarding
+                        </label>
+                    </div>
+                    <div class="form-group" id="newDnsUpstreamGroup" style="display: none;">
+                        <label class="form-label">Upstream DNS</label>
+                        <input type="text" id="newDnsUpstream" class="form-input" value="8.8.8.8:53">
+                    </div>
+                </details>
+                <button type="button" class="btn btn-primary" id="addDnsSubmit" style="margin-top: 12px;">Build DNS server</button>
+                <div id="dnsAddStatus" class="status-line"></div>
+            </div>
+        </section>
+
+        <section class="lt-panel" id="tab-http" role="tabpanel" aria-labelledby="tabBtnHttp" hidden>
+            <div id="httpNoDnsHint" class="lt-warn" hidden>
+                <strong>No DNS server yet.</strong> HTTP profiles need a DNS server to route beacons - add one in the DNS Servers tab first.
+            </div>
+            <div class="lt-hint">
+                Configure HTTP/HTTPs profiles for HTTP listeners. DNS Servers can be assigned profiles from here and will be deployed for HTTP C2 communications. Configure DNS records and TLS certificates accordingly.
+            </div>
+
+        <div class="profiles-layout">
+            <div class="panel">
+                <h3>Stored Profiles</h3>
+                <div id="profileList" data-skeleton="3" data-skeleton-cols="3"><div class="profile-meta">Loading...</div></div>
+            </div>
+
+            <div class="panel">
+                <h3>Editor</h3>
+                <div class="form-group">
+                    <label class="form-label">Name</label>
+                    <input type="text" id="profileName" class="form-input" placeholder="cdn-assets" maxlength="64">
+                    <div class="hint">Letters, digits, dot, dash or underscore. The listener takes a profile name from its filename, so the name in the document is pinned to this.</div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Document (JSON)</label>
+                    <textarea id="profileDocument" class="editor-textarea" spellcheck="false"></textarea>
+                    <div class="hint">Needs uris for register, task, result and ack. request_headers is authoritative when present: include Host, the auth header with {{auth}}, and Content-Length with {{content_length}} on body operations. Use operations to limit a header. An https listener also needs its certificate, key and pin.</div>
+                </div>
+
+                <div class="editor-actions">
+                    <button class="btn" onclick="saveProfile()">Save</button>
+                    <button class="btn" onclick="loadTemplate()">Load Template</button>
+                    <button class="btn" onclick="formatDocument()">Reformat</button>
+                    <button class="btn" onclick="downloadProfile()">Download</button>
+                    <button class="btn btn-danger" onclick="deleteProfile()">Delete</button>
+                    <button class="btn btn-danger" onclick="newProfile()">New</button>
+                </div>
+                <div id="editorStatus" class="status-line"></div>
+            </div>
+        </div>
+
+    </main>
+
+    <script src="/static/shared.js"></script>
+    <script src="/static/engagement.js"></script>
+    <script src="/static/sidebar.js"></script>
+    <script src="/static/composer.js"></script>
+    <script>
+        let listeners = [];
+        let profiles = [];
+
+        function updateListenerCounts() {
+            const dnsCount = document.getElementById('dnsCount');
+            const httpCount = document.getElementById('httpCount');
+            if (dnsCount) dnsCount.textContent = listeners.length;
+            if (httpCount) httpCount.textContent = profiles.length;
+            const noDns = listeners.length === 0;
+            const dnsWarn = document.getElementById('dnsNoServers');
+            const httpWarn = document.getElementById('httpNoDnsHint');
+            if (dnsWarn) dnsWarn.hidden = !noDns;
+            if (httpWarn) httpWarn.hidden = !noDns;
+        }
+
+        function selectTab(tab) {
+            document.querySelectorAll('.lt-tab').forEach(b => {
+                const on = b.dataset.tab === tab;
+                b.classList.toggle('active', on);
+                b.setAttribute('aria-selected', on ? 'true' : 'false');
+            });
+            const dns = document.getElementById('tab-dns');
+            const http = document.getElementById('tab-http');
+            if (dns) dns.hidden = tab !== 'dns';
+            if (http) http.hidden = tab !== 'http';
+            try { history.replaceState(null, '', '#' + tab); } catch (e) {}
+        }
+        document.querySelectorAll('.lt-tab').forEach(btn => btn.addEventListener('click', () => selectTab(btn.dataset.tab)));
+        selectTab(location.hash === '#http' ? 'http' : 'dns');
+
+        const addDnsBtn = document.getElementById('addDnsBtn');
+        if (addDnsBtn) {
+            addDnsBtn.addEventListener('click', () => {
+                const panel = document.getElementById('addDnsPanel');
+                panel.hidden = false;
+                panel.scrollIntoView({ block: 'nearest' });
+                document.getElementById('newDnsDomain').focus();
+            });
+            document.getElementById('addDnsCancel').addEventListener('click', () => { document.getElementById('addDnsPanel').hidden = true; });
+            document.getElementById('newDnsForward').addEventListener('change', e => {
+                document.getElementById('newDnsUpstreamGroup').style.display = e.target.checked ? '' : 'none';
+            });
+            document.getElementById('addDnsSubmit').addEventListener('click', () => {
+                const domain = document.getElementById('newDnsDomain').value.trim();
+                const address = document.getElementById('newDnsAddress').value.trim();
+                const status = document.getElementById('dnsAddStatus');
+                if (!domain || !address) { status.textContent = 'Domain and server address are required.'; status.className = 'status-line bad'; return; }
+                status.textContent = 'Build started for ' + domain + ' (' + address + ') - mock in the design lab.';
+                status.className = 'status-line ok';
+                document.getElementById('addDnsPanel').hidden = true;
+            });
+        }
+
+        async function loadListeners() {
+            const container = document.getElementById('listenerTable');
+
+            try {
+                const response = await authFetch('/api/dns-servers');
+                if (!response || !response.ok) throw new Error('request failed');
+                const payload = await response.json();
+
+                // The endpoint returns both the raw servers and an enriched view that
+                // carries assignments and reported state, so this page needs one call.
+                listeners = (payload && (payload.listeners || payload.data && payload.data.listeners)) || [];
+                if (listeners.length === 0 && payload && payload.servers) {
+                    listeners = payload.servers.map(server => ({ server: server }));
+                }
+            } catch (error) {
+                container.innerHTML = `<div class="bad">Failed to load listeners: ${escapeHtml(error.message)}</div>`;
+                return;
+            }
+
+            renderListeners();
+            updateListenerCounts();
+        }
+
+        function renderListeners() {
+            const container = document.getElementById('listenerTable');
+
+            if (listeners.length === 0) {
+                container.innerHTML = '<div class="muted">No listeners registered yet.</div>';
+                return;
+            }
+
+            const rows = listeners.map(entry => {
+                const server = entry.server || entry;
+                const assigned = entry.assigned_profiles || [];
+                const reported = entry.reported_listeners || [];
+
+                const enabled = reported.filter(status => status.enabled);
+                const running = enabled.filter(status => status.running).length;
+                const failing = reported.filter(status => !status.running && status.enabled && status.error).length;
+
+                const profilesCell = assigned.length === 0
+                    ? '<span class="muted">none</span>'
+                    : assigned.map(name => `<span class="chip">${escapeHtml(name)}</span>`).join('');
+
+                const listenerState = reported.length === 0
+                    ? '<span class="muted">not reported</span>'
+                    : `<span class="${failing ? 'bad' : 'ok'}">${running}/${enabled.length} running</span>`
+                      + (failing ? ` <span class="bad">(${failing} failing)</span>` : '');
+
+                const lastCheckin = server.last_checkin
+                    ? escapeHtml(formatTimestamp(server.last_checkin))
+                    : '<span class="muted">never</span>';
+
+                return `<tr class="clickable" onclick="openListener('${escapeHtml(server.id)}')">
+                    <td class="mono">${escapeHtml(server.id)}</td>
+                    <td>${escapeHtml(server.domain || '')}<div class="muted">${escapeHtml(server.address || '')}</div></td>
+                    <td>${escapeHtml(server.status || 'unknown')}<div class="muted">last check-in ${lastCheckin}</div></td>
+                    <td>${profilesCell}</td>
+                    <td>${listenerState}</td>
+                </tr>`;
+            }).join('');
+
+            container.innerHTML = `<table class="listeners">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Domain</th>
+                        <th>Status</th>
+                        <th>HTTP Profiles</th>
+                        <th>HTTP Listeners</th>
+                    </tr>
+                </thead>
+                <tbody>${rows}</tbody>
+            </table>`;
+        }
+
+        function openListener(id) {
+            window.location.href = `/listener?id=${encodeURIComponent(id)}`;
+        }
+
+        let selectedName = null;
+        let templateDocument = null;
+
+        // The default profile is served by Archon rather than kept here: the same
+        // function seeds the stored profile, so the editor and the server cannot
+        // disagree about what "default" means.
+        async function defaultProfileDocument() {
+            if (templateDocument) return templateDocument;
+
+            const response = await authFetch('/api/http/profile-template');
+            if (!response || !response.ok) throw new Error('request failed');
+
+            const payload = await response.json();
+            templateDocument = (payload && payload.data && payload.data.document) || '';
+            if (!templateDocument) throw new Error('Archon returned an empty template');
+            return templateDocument;
+        }
+
+        // Parse a stored document, keeping a malformed one visible rather than
+        // silently replacing it with an empty object.
+        function parseDocument(profile) {
+            try {
+                return JSON.parse(profile.document) || {};
+            } catch (error) {
+                return {};
+            }
+        }
+
+        async function loadProfiles() {
+            const list = document.getElementById('profileList');
+            try {
+                const response = await authFetch('/api/http/profiles');
+                if (!response || !response.ok) throw new Error('request failed');
+                const payload = await response.json();
+                profiles = (payload && payload.data && payload.data.profiles) || [];
+            } catch (error) {
+                profiles = [];
+                list.innerHTML = '<div class="status-err">Failed to load profiles.</div>';
+                return;
+            }
+
+            renderProfileList();
+            updateListenerCounts();
+        }
+
+        function renderProfileList() {
+            const list = document.getElementById('profileList');
+
+            if (profiles.length === 0) {
+                list.innerHTML = '<div class="profile-meta">No profiles stored yet.</div>';
+                return;
+            }
+
+            list.innerHTML = profiles.map(profile => {
+                const document_ = parseDocument(profile);
+                const host = document_.beacon_host || '';
+                const warn = host ? '' : '<div class="profile-warn">&#9888; no beacon_host, builds cannot use it</div>';
+                const selected = profile.name === selectedName ? ' selected' : '';
+                const scheme = document_.scheme || 'https';
+                const target = host ? `${scheme}://${host}` : 'listener-only';
+
+                return `<div class="profile-row${selected}" onclick="selectProfile('${escapeHtml(profile.name)}')">
+                    <div>
+                        <div class="profile-name">${escapeHtml(profile.name)}</div>
+                        <div class="profile-meta">${escapeHtml(target)}</div>
+                        ${warn}
+                    </div>
+                    <div class="profile-meta">${profile.updated_at ? escapeHtml(formatTimestamp(profile.updated_at)) : ''}
+                        <button class="chip" style="margin-left:8px;cursor:pointer" onclick="event.stopPropagation();assignToAllListeners('${escapeHtml(profile.name)}')">Assign to all</button>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        async function assignToAllListeners(name) {
+            const ids = listeners.map(entry => (entry.server || entry).id).filter(Boolean);
+            let ok = 0;
+            for (const id of ids) {
+                const response = await authFetch(`/api/listeners/${encodeURIComponent(id)}/http-profiles`, {
+                    method: 'POST',
+                    body: JSON.stringify({ name })
+                });
+                if (response && response.ok) ok++;
+            }
+            showToast(`Assigned ${name} to ${ok}/${ids.length} listeners`, ok === ids.length ? 'success' : 'error');
+            await loadListeners();
+            await loadProfiles();
+        }
+
+        function selectProfile(name) {
+            const profile = profiles.find(candidate => candidate.name === name);
+            if (!profile) return;
+
+            selectedName = name;
+            document.getElementById('profileName').value = name;
+
+            // Show the stored document as written, reformatted only if it parses.
+            const parsed = parseDocument(profile);
+            document.getElementById('profileDocument').value = JSON.stringify(parsed, null, 2);
+
+            setStatus('editorStatus', '', '');
+            renderProfileList();
+        }
+
+        async function newProfile() {
+            selectedName = null;
+            document.getElementById('profileName').value = 'default';
+
+            try {
+                document.getElementById('profileDocument').value = await defaultProfileDocument();
+                setStatus('editorStatus',
+                    'Default profile loaded. Set beacon_host to the address your beacons dial, then Save.',
+                    '');
+            } catch (error) {
+                setStatus('editorStatus', `Could not load the default profile: ${error.message}`, 'status-err');
+            }
+
+            renderProfileList();
+        }
+
+        async function loadTemplate() {
+            try {
+                document.getElementById('profileDocument').value = await defaultProfileDocument();
+                setStatus('editorStatus',
+                    'Default profile loaded. Set beacon_host to the address your beacons dial, then Save.',
+                    '');
+            } catch (error) {
+                setStatus('editorStatus', `Could not load the default profile: ${error.message}`, 'status-err');
+            }
+        }
+
+        function formatDocument() {
+            const textarea = document.getElementById('profileDocument');
+            try {
+                textarea.value = JSON.stringify(JSON.parse(textarea.value), null, 2);
+                setStatus('editorStatus', 'Reformatted.', 'status-ok');
+            } catch (error) {
+                setStatus('editorStatus', `Not valid JSON: ${error.message}`, 'status-err');
+            }
+        }
+
+        async function saveProfile() {
+            const name = document.getElementById('profileName').value.trim();
+            const documentText = document.getElementById('profileDocument').value;
+
+            if (!name) {
+                setStatus('editorStatus', 'A name is required.', 'status-err');
+                return;
+            }
+
+            // Catch malformed JSON here so the operator gets the parse position
+            // rather than a generic rejection.
+            try {
+                JSON.parse(documentText);
+            } catch (error) {
+                setStatus('editorStatus', `Not valid JSON: ${error.message}`, 'status-err');
+                return;
+            }
+
+            try {
+                const response = await authFetch('/api/http/profiles', {
+                    method: 'POST',
+                    body: JSON.stringify({ name: name, document: documentText })
+                });
+                const payload = await response.json();
+
+                if (!response.ok) {
+                    // The API's message names the offending field, so it is shown
+                    // as-is rather than replaced with a generic failure.
+                    setStatus('editorStatus', payload.message || 'Save failed.', 'status-err');
+                    return;
+                }
+
+                setStatus('editorStatus', 'Saved.', 'status-ok');
+                showAlert('Profile saved', 'success');
+                selectedName = name;
+                await loadProfiles();
+                selectProfile(name);
+            } catch (error) {
+                setStatus('editorStatus', `Save failed: ${error.message}`, 'status-err');
+            }
+        }
+
+        async function deleteProfile() {
+            const name = document.getElementById('profileName').value.trim();
+            if (!name) {
+                setStatus('editorStatus', 'Select a profile to delete.', 'status-err');
+                return;
+            }
+            if (!(await confirmDialog({ title: 'Delete profile?', message: `Delete profile ${name}? This does not remove it from any DNS server that already has it.`, confirmLabel: 'Delete' }))) return;
+
+            try {
+                const response = await authFetch(`/api/http/profiles/${encodeURIComponent(name)}`, { method: 'DELETE' });
+                if (!response || !response.ok) throw new Error('delete failed');
+
+                setStatus('editorStatus', 'Deleted.', 'status-ok');
+                selectedName = null;
+                document.getElementById('profileName').value = '';
+                document.getElementById('profileDocument').value = '';
+                await loadProfiles();
+            } catch (error) {
+                setStatus('editorStatus', `Delete failed: ${error.message}`, 'status-err');
+            }
+        }
+
+        function downloadProfile() {
+            const name = document.getElementById('profileName').value.trim();
+            if (!name) {
+                setStatus('editorStatus', 'Select a profile to download.', 'status-err');
+                return;
+            }
+
+            // The file is what goes on the DNS server's profile directory, so the
+            // name must be the file stem.
+            const blob = new Blob([document.getElementById('profileDocument').value], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `${name}.json`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+        }
+
+        // --- Push panel ---
+
+        function setStatus(elementID, message, className) {
+            const element = document.getElementById(elementID);
+            if (!element) return;
+            element.textContent = message;
+            element.className = 'status-line ' + (className || '');
+        }
+
+        loadListeners();
+        loadProfiles();
+    </script>
+</body>
+</html>

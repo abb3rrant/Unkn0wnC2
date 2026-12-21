@@ -1,0 +1,1 @@
+{"id":"T0206","beacon_id":"981b","command":"shell echo %SystemRoot%","status":"completed","created_by":"b7d465ee32645ffff26a5350c4ae7ca0","created_at":"2026-11-16T16:10:05Z","sent_at":"2026-11-16T16:10:11Z","completed_at":"2026-11-16T16:10:11Z","result":"'shell' is not recognized as an internal or external command,\r\noperable program or batch file.\r\n","result_size":96}

@@ -1,0 +1,2300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="/static/icons/favicon.ico" sizes="any">
+    <link rel="icon" type="image/png" sizes="32x32" href="/static/icons/archon-32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/static/icons/archon-16.png">
+    <link rel="apple-touch-icon" href="/static/icons/archon-180.png">
+    <title>Beacon Management - Unkn0wnC2</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <style>
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 40px 30px;
+            overflow: hidden;
+        }
+
+        .beacon-header {
+            background: #08080a;
+            border: 1px solid rgba(255, 51, 51, 0.15);
+            border-top: 2px solid rgba(255, 51, 51, 0.3);
+            border-radius: 0;
+            padding: 25px;
+            margin-bottom: 30px;
+            clip-path: polygon(0 0, 100% 0, 100% calc(100% - 15px), calc(100% - 15px) 100%, 0 100%);
+            position: relative;
+        }
+
+        .beacon-header::before {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            width: 15px;
+            height: 15px;
+            background: linear-gradient(135deg, transparent 50%, rgba(255, 51, 51, 0.3) 50%);
+        }
+
+        .beacon-title {
+            font-family: 'Bebas Neue', 'Arial Narrow', sans-serif;
+            font-size: 36px;
+            font-weight: 700;
+            color: rgba(255, 51, 51, 0.8);
+            margin-bottom: 20px;
+            letter-spacing: 3px;
+            text-shadow: 0 0 15px rgba(255, 51, 51, 0.15);
+        }
+
+        .beacon-info {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            font-size: 13px;
+        }
+
+        .beacon-info-item {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .beacon-info-label {
+            color: #555;
+            font-size: 11px;
+            margin-bottom: 5px;
+            text-transform: uppercase;
+        }
+
+        .beacon-info-value {
+            color: #fff;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: bold;
+        }
+
+        .status-online {
+            background: rgba(0, 255, 0, 0.2);
+            color: #00ff00;
+        }
+
+        .status-offline {
+            background: rgba(255, 0, 0, 0.2);
+            color: #ff6666;
+        }
+
+        .status-exfiltrating {
+            background: rgba(255, 165, 0, 0.2);
+            color: #ffa500;
+        }
+
+        .status-registering {
+            background: rgba(79, 195, 247, 0.2);
+            color: #4fc3f7;
+        }
+
+        /* DNS Contacts Styling */
+        .dns-contact-item {
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 51, 51, 0.08);
+            border-radius: 6px;
+            padding: 15px;
+            margin-bottom: 10px;
+        }
+
+        .dns-contact-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid rgba(255, 51, 51, 0.08);
+        }
+
+        .dns-contact-domain {
+            font-family: 'Courier New', monospace;
+            font-size: 16px;
+            color: #00ff00;
+            font-weight: bold;
+        }
+
+        .dns-contact-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 12px;
+        }
+
+        .dns-contact-detail {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .detail-label {
+            color: #555;
+            font-size: 11px;
+            text-transform: uppercase;
+        }
+
+        .detail-value {
+            color: #fff;
+            font-size: 13px;
+        }
+
+        .section {
+            background: #08080a;
+            border: 1px solid rgba(255, 51, 51, 0.15);
+            border-left: 3px solid rgba(255, 51, 51, 0.3);
+            border-radius: 0;
+            padding: 25px;
+            margin-bottom: 20px;
+            clip-path: polygon(0 0, 100% 0, 100% calc(100% - 20px), calc(100% - 20px) 100%, 0 100%);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .section::before {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            width: 20px;
+            height: 20px;
+            background: linear-gradient(135deg, transparent 50%, rgba(255, 51, 51, 0.3) 50%);
+        }
+
+        .section-title {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 22px;
+            color: rgba(255, 51, 51, 0.8);
+            margin-bottom: 20px;
+            letter-spacing: 2px;
+        }
+
+        .task-form {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .task-input {
+            flex: 1;
+            padding: 12px;
+            padding-left: 18px;
+            background: rgba(0, 0, 0, 0.5);
+            border: none;
+            border-left: 3px solid rgba(255, 51, 51, 0.5);
+            border-bottom: 1px solid rgba(255, 51, 51, 0.15);
+            border-radius: 0;
+            color: #fff;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 0 100%);
+        }
+
+        .task-input:focus {
+            outline: none;
+            border-left-color: rgba(255, 51, 51, 0.8);
+            border-bottom-color: rgba(255, 51, 51, 0.8);
+            box-shadow: -2px 0 15px rgba(255, 51, 51, 0.15);
+        }
+
+        .btn-task {
+            padding: 12px 24px;
+            padding-left: 30px;
+            background: rgba(255, 51, 51, 0.08);
+            border: none;
+            border-left: 2px solid rgba(255, 51, 51, 0.15);
+            border-radius: 0;
+            color: rgba(255, 51, 51, 0.8);
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px));
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-task::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 0;
+            height: 100%;
+            background: rgba(255, 51, 51, 0.08);
+            transition: width 0.3s ease;
+        }
+
+        .btn-task:hover::before {
+            width: 100%;
+        }
+
+        .btn-task:hover {
+            border-left-width: 4px;
+            box-shadow: -3px 0 12px rgba(255, 51, 51, 0.4);
+        }
+
+        .btn-task:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .tasks-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            min-width: 0;
+            overflow: hidden;
+        }
+
+        .task-item {
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(255, 51, 51, 0.08);
+            border-radius: 6px;
+            padding: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            overflow: hidden;
+            min-width: 0;
+            max-width: 100%;
+            box-sizing: border-box;
+        }
+
+        .task-item:hover {
+            border-color: rgba(255, 51, 51, 0.5);
+            background: rgba(255, 51, 51, 0.05);
+        }
+
+        .task-item.selected {
+            border-color: rgba(255, 51, 51, 0.8);
+            background: rgba(255, 51, 51, 0.05);
+            border-bottom-left-radius: 0;
+            border-bottom-right-radius: 0;
+        }
+
+        .task-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .task-id {
+            font-weight: bold;
+            color: rgba(255, 51, 51, 0.8);
+        }
+
+        .task-status {
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: bold;
+        }
+
+        .task-status.pending {
+            background: rgba(150, 150, 150, 0.2);
+            color: #999;
+        }
+
+        .task-status.sent {
+            background: rgba(135, 206, 250, 0.2);
+            color: #87ceeb;
+        }
+
+        .task-status.exfiltrating {
+            background: rgba(255, 165, 0, 0.2);
+            color: #ffa500;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        .task-status.assembling {
+            background: rgba(100, 149, 237, 0.2);
+            color: #6495ed;
+        }
+
+        .task-status.completed {
+            background: rgba(0, 255, 0, 0.2);
+            color: #00ff00;
+        }
+
+        .task-status.failed {
+            background: rgba(255, 0, 0, 0.2);
+            color: #ff6666;
+        }
+
+        .task-status.expired {
+            background: rgba(128, 128, 128, 0.2);
+            color: #999;
+            border: 1px dashed #666;
+        }
+
+        .task-status.partial {
+            background: rgba(255, 140, 0, 0.2);
+            color: #ff8c00;
+            border: 1px solid rgba(255, 140, 0, 0.5);
+        }
+
+        .task-status.timeout {
+            background: rgba(160, 82, 45, 0.2);
+            color: #cd853f;
+        }
+
+        .task-command {
+            color: #ccc;
+            font-size: 13px;
+            margin-bottom: 5px;
+            word-break: break-all;
+            overflow-wrap: anywhere;
+            white-space: pre-wrap;
+            max-width: 100%;
+            overflow: hidden;
+        }
+
+        .task-time {
+            color: #444;
+            font-size: 11px;
+        }
+
+        .result-viewer {
+            background: rgba(0, 0, 0, 0.7);
+            border: 1px solid rgba(255, 51, 51, 0.15);
+            border-radius: 6px;
+            padding: 15px;
+            margin-top: 15px;
+            max-height: 65vh;
+            overflow-y: auto;
+            overflow-x: hidden;
+        }
+
+        .result-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid rgba(255, 51, 51, 0.08);
+        }
+
+        .result-title {
+            color: rgba(255, 51, 51, 0.8);
+            font-weight: bold;
+        }
+
+        .btn-copy {
+            padding: 6px 12px;
+            background: rgba(255, 51, 51, 0.05);
+            border: 1px solid rgba(255, 51, 51, 0.15);
+            border-radius: 4px;
+            color: rgba(255, 51, 51, 0.8);
+            cursor: pointer;
+            font-size: 11px;
+            transition: all 0.3s ease;
+        }
+
+        .btn-copy:hover {
+            background: rgba(255, 51, 51, 0.08);
+        }
+
+        .result-content {
+            color: #eaeaea;
+            /* Keep the shell's own layout. `break-all` used to chop every
+               identifier at the panel edge, so wrapped output was unreadable;
+               wrapping now happens at word boundaries and a token is only
+               split when it is wider than the panel. */
+            white-space: pre-wrap;
+            word-break: normal;
+            overflow-wrap: break-word;
+            tab-size: 8;
+            -moz-tab-size: 8;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            line-height: 1.5;
+            max-width: 100%;
+            overflow-x: auto;
+        }
+
+        /* Terminal-fidelity mode: never wrap, scroll horizontally instead. */
+        .result-content.nowrap {
+            white-space: pre;
+            overflow-wrap: normal;
+        }
+
+        .result-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .result-meta {
+            color: #666;
+            font-size: 11px;
+            white-space: nowrap;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #444;
+        }
+
+        .empty-state-icon {
+            font-size: 48px;
+            margin-bottom: 15px;
+            opacity: 0.3;
+        }
+
+        .no-result {
+            text-align: center;
+            padding: 20px;
+            color: #555;
+            font-style: italic;
+        }
+
+        .btn-refresh {
+            padding: 6px 12px;
+            background: rgba(255, 51, 51, 0.05);
+            border: 1px solid rgba(255, 51, 51, 0.15);
+            border-radius: 4px;
+            color: rgba(255, 51, 51, 0.8);
+            cursor: pointer;
+            font-size: 11px;
+            transition: all 0.3s ease;
+            margin-left: 10px;
+        }
+
+        .btn-refresh:hover {
+            background: rgba(255, 51, 51, 0.08);
+        }
+
+        .progress-bar-container {
+            width: 100%;
+            height: 8px;
+            background: rgba(0, 0, 0, 0.5);
+            border-radius: 4px;
+            margin-top: 5px;
+            overflow: hidden;
+        }
+
+        /* Inline progress bars for task list */
+        .task-progress-inline {
+            margin-top: 8px;
+            margin-bottom: 5px;
+        }
+
+        .progress-bar-container-small {
+            width: 100%;
+            height: 4px;
+            background: rgba(0, 0, 0, 0.5);
+            border-radius: 2px;
+            overflow: hidden;
+            margin-bottom: 3px;
+        }
+
+        .progress-bar-small {
+            height: 100%;
+            background: linear-gradient(90deg, #ff3333, #ff6666);
+            transition: width 0.3s ease;
+            border-radius: 2px;
+        }
+
+        .progress-text-small {
+            font-size: 10px;
+            color: #555;
+        }
+
+        .task-actions {
+            display: flex;
+            gap: 6px;
+            margin-top: 8px;
+            padding-top: 8px;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .task-action-btn {
+            padding: 4px 10px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 11px;
+            transition: all 0.2s;
+        }
+
+        .task-action-btn.fail-btn {
+            background: rgba(255, 100, 100, 0.2);
+            color: #ff6666;
+            border: 1px solid rgba(255, 100, 100, 0.3);
+        }
+
+        .task-action-btn.fail-btn:hover {
+            background: rgba(255, 100, 100, 0.4);
+        }
+
+        .task-action-btn.delete-btn {
+            background: rgba(255, 50, 50, 0.2);
+            color: #ff4444;
+            border: 1px solid rgba(255, 50, 50, 0.3);
+        }
+
+        .task-action-btn.delete-btn:hover {
+            background: rgba(255, 50, 50, 0.4);
+        }
+
+        .inline-result-container {
+            margin-top: -10px;
+        }
+
+        .inline-result-container .result-viewer {
+            margin-top: 0;
+            border-radius: 0 0 6px 6px;
+            border: 1px solid rgba(255, 51, 51, 0.8);
+            border-top: 1px solid rgba(255, 51, 51, 0.2);
+        }
+        .contact-group-label {
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            color: rgba(255, 51, 51, 0.55);
+            margin-bottom: 8px;
+        }
+
+        .task-type-toggle {
+            display: inline-flex;
+            gap: 4px;
+            padding: 3px;
+            margin-bottom: 14px;
+            border: 1px solid rgba(255, 51, 51, 0.18);
+            border-radius: 6px;
+        }
+
+        .task-type-btn {
+            background: transparent;
+            border: none;
+            color: #888;
+            font-family: inherit;
+            font-size: 12px;
+            padding: 6px 14px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .task-type-btn.active {
+            background: rgba(255, 51, 51, 0.18);
+            color: #eee;
+        }
+
+        .task-type-btn:hover {
+            color: #eee;
+        }
+
+    </style>
+    <link rel="stylesheet" href="/static/theme.css">
+</head>
+<body>
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="spinner"></div>
+    </div>
+
+    <a class="skip-link" href="#main-content">Skip to content</a>
+
+    <!-- Navigation Menu -->
+    <aside class="sidebar" id="sidebar">
+        <a class="sidebar-brand" href="/dashboard" aria-label="Unkn0wnC2 home">
+            <img class="brand-img" src="/static/icons/archon-64-t.png" alt="" width="36" height="36">
+            <span class="brand-name">Unkn0wn<b>C2</b></span>
+        </a>
+        <div class="eng-wrap" id="engWrap">
+            <button type="button" class="eng-current" id="engBtn" aria-haspopup="listbox" aria-expanded="false">
+                <span class="eng-dot" aria-hidden="true"></span>
+                <span class="eng-text"><span class="eng-kicker">Engagement</span><span class="eng-name" id="engName">Loading…</span></span>
+                <svg class="eng-chev" viewBox="0 0 24 24" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <div class="eng-menu" id="engMenu" role="listbox" hidden></div>
+        </div>
+        <nav class="sidebar-nav" aria-label="Primary">
+        <a href="/dashboard" class="side-link active" aria-current="page" title="Dashboard">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+            <span>Dashboard</span>
+        </a>
+        <a href="/tasks" class="side-link" title="Tasks">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+            <span>Tasks</span>
+        </a>
+        <a href="/builder" class="side-link" title="Payloads">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+            <span>Payloads</span>
+        </a>
+        <a href="/listeners" class="side-link" title="Listeners">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="2"/><path d="M16.24 7.76a6 6 0 0 1 0 8.49m-8.48-.01a6 6 0 0 1 0-8.49m11.31-2.82a10 10 0 0 1 0 14.14m-14.14 0a10 10 0 0 1 0-14.14"/></svg>
+            <span>Listeners</span>
+        </a>
+        <a href="/exfils" class="side-link" title="Exfils">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            <span>Exfils</span>
+        </a>
+        <a href="/logs" class="side-link" title="Logs">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+            <span>Logs</span>
+        </a>
+        <a href="/report" class="side-link" title="Report">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+            <span>Report</span>
+        </a>
+        <a href="/settings" class="side-link" id="usersNavBtn" title="Settings">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            <span>Settings</span>
+        </a>
+        </nav>
+        <div class="sidebar-foot">
+            <a class="side-bug" href="https://github.com/abb3rrant/Unkn0wnC2/issues" target="_blank" rel="noopener" title="Report a bug on GitHub" aria-label="Report a bug on GitHub">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l-1.5-2M15 6l1.5-2"/><rect x="8" y="6" width="8" height="12" rx="4"/><path d="M8 10H4M8 14H4M20 10h-4M20 14h-4M8 18l-3 2M16 18l3 2"/></svg>
+                <span>Report a bug</span>
+            </a>
+            <div class="ws-status" id="wsStatus">
+                <div class="ws-status-dot"></div>
+                <span class="ws-status-text">Connecting...</span>
+            </div>
+            <div class="user-info">Logged in as <strong id="username">admin</strong></div>
+            <button class="btn-logout" onclick="logout()">Logout</button>
+            <button type="button" class="side-toggle" id="sideToggle" aria-expanded="true" title="Collapse sidebar" aria-label="Collapse sidebar">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+                <span>Collapse</span>
+            </button>
+        </div>
+    </aside>
+
+    <main class="container" id="main-content" tabindex="-1">
+        <!-- Sticky beacon summary header (filled by loadBeaconInfo) -->
+        <div class="bk-head" id="beaconHeader">
+            <div class="bk-title">Loading beacon information...</div>
+        </div>
+
+        <div class="lt-tabs bk-tabs" role="tablist" aria-label="Beacon sections">
+            <button type="button" class="lt-tab active" data-bktab="overview" role="tab" aria-selected="true">Overview</button>
+            <button type="button" class="lt-tab" data-bktab="tasks" role="tab" aria-selected="false">Tasks <span class="lt-count" id="bkTaskCount">-</span></button>
+        </div>
+
+        <section class="bk-panel" data-bkpanel="overview">
+            <div class="section">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
+                    <h2 class="section-title" style="margin: 0;">Check-in Activity</h2>
+                </div>
+                <div class="lt-hint" style="margin-bottom: 10px;">Check-ins is the number of contacts received from each DNS domain or HTTP listener.</div>
+                <div id="bkActivity"><span class="muted">Loading activity...</span></div>
+            </div>
+
+        <!-- Transport: endpoints the beacon may use; the mode follows the selection -->
+        <div class="section">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                <h2 class="section-title" style="margin: 0;">Transport</h2>
+                <span id="beaconTransportActive" style="font-size: 12px; color: #888;">Active: …</span>
+            </div>
+            <div id="beaconTransportSummary" style="font-size: 11px; color: #666; margin-bottom: 8px;"></div>
+            <div style="font-size: 12px; color: #888; margin-bottom: 14px;">
+                Check the DNS domains and HTTP listeners this beacon may use. The mode follows the
+                selection: only DNS → DNS, only HTTP → HTTP, both → dual. At least one endpoint must
+                stay selected.
+            </div>
+
+            <div class="transport-block">
+                <div class="section-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                    <h3 style="color: rgba(255, 51, 51, 0.8); margin: 0; font-size: 15px;">DNS Domains</h3>
+                    <button class="btn-refresh" onclick="loadBeaconDomains()" style="font-size: 12px; padding: 4px 10px;">&#8635; Refresh</button>
+                </div>
+                <div id="beaconDomainsContainer" style="margin-bottom: 10px;">
+                    <span style="color: #555;">Loading domains...</span>
+                </div>
+            </div>
+
+            <div class="transport-block" style="margin-top: 16px; padding-top: 14px; border-top: 1px solid rgba(255, 51, 51, 0.12);">
+                <div class="section-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                    <h3 style="color: rgba(255, 51, 51, 0.8); margin: 0; font-size: 15px;">HTTP Listeners</h3>
+                    <button class="btn-refresh" onclick="loadBeaconHTTPListeners()" style="font-size: 12px; padding: 4px 10px;">&#8635; Refresh</button>
+                </div>
+                <div id="beaconHTTPListenersContainer" style="margin-bottom: 10px;">
+                    <span style="color: #555;">Loading HTTP listeners...</span>
+                </div>
+            </div>
+
+            <div class="task-form" style="margin-bottom: 0; margin-top: 14px; align-items: center;">
+                <span id="beaconTransportComputed" style="font-size: 12px; color: #888;">Selected: …</span>
+                <button class="btn-task" id="beaconTransportApply" onclick="applyBeaconTransport()" disabled>Apply To Beacon</button>
+            </div>
+            <div id="beaconHTTPStatus" style="font-size: 12px; margin-top: 8px;"></div>
+        </div>
+            <div class="section">
+                <h2 class="section-title">Details</h2>
+                <div id="bkDetails" class="beacon-info" style="flex-wrap: wrap;"></div>
+            </div>
+
+        <!-- Build Configuration Section -->
+        <div class="section" id="buildConfigSection" style="display: none;">
+            <h2 class="section-title">Build Configuration</h2>
+            <div id="buildConfigContent"></div>
+        </div>
+
+            <div class="section">
+                <h2 class="section-title">Notes</h2>
+                <textarea id="bkNotes" rows="4" placeholder="Operator notes for this beacon..."></textarea>
+                <div style="display: flex; gap: 10px; align-items: center; margin-top: 10px;">
+                    <button class="btn-task" type="button" onclick="bkSaveNotes()">Save notes</button>
+                    <span id="bkNotesStatus" class="muted"></span>
+                </div>
+            </div>
+        </section>
+
+        <section class="bk-panel" data-bkpanel="tasks" hidden>
+        <!-- Create Task: command or BOF, one card -->
+        <div class="section">
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px;">
+                <h2 class="section-title">Create Task</h2>
+                <button class="btn btn-primary" type="button" onclick="Composer.open({ beaconIds: [currentBeaconId] })">Send command</button>
+            </div>
+            <div id="alertContainer"></div>
+
+            <div class="task-type-toggle">
+                <button class="task-type-btn active" id="taskTypeCommand" onclick="setTaskType('command')">Shell command</button>
+                <button class="task-type-btn" id="taskTypeBof" onclick="setTaskType('bof')">BOF object</button>
+            </div>
+
+            <div id="commandTaskPanel">
+                <div class="task-form">
+                    <textarea
+                        id="commandInput"
+                        class="task-input"
+                        placeholder="Enter command (e.g., whoami, ls, ipconfig)"
+                        maxlength="10000"
+                        rows="2"
+                        oninput="updateCommandCounter()"
+                        onkeydown="handleEnterKey(event)"
+                        style="resize: vertical; min-height: 36px; font-family: monospace;"
+                    ></textarea>
+                    <span id="commandCounter" style="font-size: 11px; color: #888; margin-left: 10px;">0/10000</span>
+                    <button class="btn-task" onclick="createTask()">Execute Task</button>
+                </div>
+                <div style="font-size: 11px; color: #888; margin-top: 5px;">
+                    Commands over 150 chars are delivered in multiple DNS requests (chunked delivery)
+                </div>
+            </div>
+
+            <div id="bofSection" style="display: none;">
+                <div id="bofTransportNote" style="font-size: 12px; color: #888; margin-bottom: 10px;"></div>
+                <div class="task-form">
+                    <input type="file" id="bofFile" accept=".bof,.o,.obj" class="task-input" style="padding: 8px 12px; font-family: inherit;">
+                    <input type="text" id="bofArgs" class="task-input" placeholder="arguments (optional)" style="max-width: 260px; font-family: inherit;">
+                    <button class="btn-task" id="bofRunButton" onclick="runBOF()">Run BOF</button>
+                </div>
+                <div id="bofStatus" style="font-size: 12px;"></div>
+                <div style="font-size: 11px; color: #888; margin-top: 5px;">
+                    The object is delivered inside the task and loaded in-process by the beacon.
+                    Only beacons on HTTP or dual transport will run it: a DNS beacon would have to
+                    pull the object through subdomain labels.
+                </div>
+            </div>
+        </div>
+
+        <!-- Tasks List Section -->
+        <div class="section">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                <h2 class="section-title" style="margin: 0;">Task History</h2>
+                <button class="btn-refresh" onclick="loadTasks()"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="vertical-align:-1px;margin-right:4px"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><polyline points="21 3 21 9 15 9"/></svg>Refresh</button>
+            </div>
+            <div id="tasksList" style="overflow: hidden; width: 100%;">
+                <div class="empty-state">
+                    <div class="empty-state-icon" id="tasksEmptyIcon"></div>
+                    <div>No tasks yet</div>
+                </div>
+            </div>
+        </div>
+        </section>
+
+    </main>
+
+    <script src="/static/shared.js?v=2"></script>
+    <script src="/static/engagement.js"></script>
+    <script src="/static/sidebar.js"></script>
+    <script src="/static/composer.js"></script>
+    <script>
+        const API_BASE = window.location.origin;
+        const MAX_TASK_COMMAND_LENGTH = 10000; // must match MaxTaskCommandLength in Archon/db.go
+        const MAX_SINGLE_CHUNK_PAYLOAD = 150; // must match MaxTaskChunkPayload in Archon/db.go
+        let currentBeaconId = '';
+        let currentBeaconHostname = '';
+        let selectedTaskId = null;
+        // Last rendered inline task result: { taskId, html, text }. Kept outside the
+        // DOM because loadTasks() re-renders the list (and therefore #inlineResult)
+        // on every poll, which would otherwise wipe a result that was just painted.
+        let inlineResultState = null;
+        // Result panel defaults to wrapping long lines; the toggle switches to
+        // terminal-fidelity output (no wrap, horizontal scroll).
+        let wrapResultOutput = true;
+        let autoRefreshInterval = null;
+        let isCreatingTask = false; // Prevent multiple simultaneous task creations
+
+        // Get URL parameters
+        function getUrlParams() {
+            const params = new URLSearchParams(window.location.search);
+            return {
+                beaconId: params.get('id'),
+                hostname: params.get('hostname')
+            };
+        }
+
+        // Note: getCookie, authFetch, escapeHtml, formatTimestamp, isOnline, logout,
+        // showToast, showLoading, hideLoading, debounce are all in shared.js
+
+        async function loadBeaconDomains() {
+            try {
+                const response = await authFetch(`/api/beacons/${currentBeaconId}/domains`);
+                if (!response) return;
+                const result = await response.json();
+                if (!result.success) return;
+
+                const container = document.getElementById('beaconDomainsContainer');
+                const domains = result.data.domains || [];
+
+                if (domains.length === 0) {
+                    container.innerHTML = '<span style="color: #555;">No domains available. Beacon will register domains on next check-in.</span>';
+                    domainSnapshot = {};
+                } else {
+                    domainSnapshot = {};
+                    container.innerHTML = domains.map(d => {
+                        domainSnapshot[d.domain] = !!d.active;
+                        return `<label style="display: flex; align-items: center; gap: 8px; padding: 5px; cursor: pointer; color: #ddd;">
+                            <input type="checkbox" ${d.active ? 'checked' : ''} data-domain="${escapeHtml(d.domain)}" onchange="onTransportSelectionChange()" style="width: 14px; height: 14px;">
+                            ${escapeHtml(d.domain)}
+                        </label>`;
+                    }).join('');
+                }
+                applyActiveMarkers();
+                updateTransportComputed();
+                transportDirty = false;
+            } catch (error) {
+                console.error('Failed to load beacon domains:', error);
+            }
+        }
+
+        // ---- Transport selection: the mode is derived from the endpoints kept ----
+        let domainSnapshot = {};
+        let transportInitialized = false;
+        let transportDirty = false;
+        let transportActiveInterval = null;
+        let activeDomainSet = new Set();
+        let activeListenerSet = new Set();
+
+        function selectedDomains() {
+            return Array.from(document.querySelectorAll('#beaconDomainsContainer input[type=checkbox]:checked'))
+                .map(box => box.dataset.domain);
+        }
+
+        function selectedListeners() {
+            return Array.from(document.querySelectorAll('#beaconHTTPListenersContainer input[type=checkbox]:checked'))
+                .map(box => box.dataset.listener);
+        }
+
+        // The operator never picks a mode: the endpoints they keep selected define
+        // it (DNS only, HTTP only, or both -> dual).
+        function computeTransportMode() {
+            const dnsCount = selectedDomains().length;
+            const httpCount = selectedListeners().length;
+            if (dnsCount > 0 && httpCount > 0) return 'dual';
+            if (dnsCount > 0) return 'dns';
+            if (httpCount > 0) return 'http';
+            return '';
+        }
+
+        function onTransportSelectionChange() {
+            transportDirty = true;
+            updateTransportComputed();
+        }
+
+        function updateTransportComputed() {
+            const label = document.getElementById('beaconTransportComputed');
+            const button = document.getElementById('beaconTransportApply');
+            if (!label || !button) return;
+
+            const mode = computeTransportMode();
+            const dnsCount = selectedDomains().length;
+            const httpCount = selectedListeners().length;
+
+            if (!mode) {
+                label.style.color = '#ff6b6b';
+                label.textContent = 'Select at least one DNS domain or HTTP listener.';
+                button.disabled = true;
+                return;
+            }
+            const name = mode === 'dual' ? 'Dual' : mode === 'dns' ? 'DNS only' : 'HTTP only';
+            label.style.color = '#888';
+            label.textContent = `Selected: ${name} (${dnsCount} DNS · ${httpCount} HTTP)`;
+            button.disabled = false;
+        }
+
+        // Mirror the endpoints the beacon is actually contacting into the checkbox
+        // selection, unless the operator has unsaved edits.
+        function syncSelectionToActive() {
+            if (activeDomainSet.size === 0 && activeListenerSet.size === 0) return;
+            document.querySelectorAll('#beaconDomainsContainer input[type=checkbox]').forEach(box => {
+                box.checked = activeDomainSet.has(box.dataset.domain);
+            });
+            document.querySelectorAll('#beaconHTTPListenersContainer input[type=checkbox]').forEach(box => {
+                box.checked = activeListenerSet.has(box.dataset.listener);
+            });
+            updateTransportComputed();
+        }
+
+        // Dim endpoints the beacon is not currently contacting.
+        function applyActiveMarkers() {
+            document.querySelectorAll('#beaconDomainsContainer input[type=checkbox]').forEach(box => {
+                const active = activeDomainSet.has(box.dataset.domain);
+                box.title = active ? 'active' : 'no recent contact';
+                const label = box.closest('label');
+                if (label) label.style.opacity = active ? '1' : '0.55';
+            });
+            document.querySelectorAll('#beaconHTTPListenersContainer input[type=checkbox]').forEach(box => {
+                const active = activeListenerSet.has(box.dataset.listener);
+                box.title = active ? 'active' : 'no recent contact';
+                const label = box.closest('label');
+                if (label) label.style.opacity = active ? '1' : '0.55';
+            });
+        }
+
+        // The Active badge and the endpoint markers come from contact history, so
+        // they follow the beacon as it checks in over DNS and/or HTTP.
+        async function loadTransportActive() {
+            if (!currentBeaconId) return;
+            try {
+                const [dnsResponse, httpResponse] = await Promise.all([
+                    authFetch(`/api/beacons/${currentBeaconId}/dns-contacts`),
+                    authFetch(`/api/beacons/${currentBeaconId}/http-contacts`)
+                ]);
+                const dnsContacts = dnsResponse && dnsResponse.ok ? await dnsResponse.json() : [];
+                const httpContacts = httpResponse && httpResponse.ok ? await httpResponse.json() : [];
+
+                activeDomainSet = new Set((dnsContacts || [])
+                    .filter(c => c.dns_status === 'active')
+                    .map(c => c.dns_domain));
+                activeListenerSet = new Set((httpContacts || [])
+                    .filter(c => c.status === 'active')
+                    .map(c => c.listener_name));
+
+                // Listener/profile assignments, so an operator can see which server
+                // serves which profile without opening each listener.
+                try {
+                    const assignResp = await authFetch('/api/http/assignments');
+                    if (assignResp && assignResp.ok) {
+                        const assignData = await assignResp.json();
+                        const rows = (assignData.data && assignData.data.assignments) || [];
+                        let host = document.getElementById('beaconTransportAssignments');
+                        if (!host) {
+                            host = document.createElement('div');
+                            host.id = 'beaconTransportAssignments';
+                            host.className = 'muted';
+                            host.style.marginTop = '8px';
+                            host.style.fontSize = '11px';
+                            const pillEl = document.getElementById('beaconTransportActive');
+                            if (pillEl && pillEl.parentElement) pillEl.parentElement.appendChild(host);
+                        }
+                        if (host) {
+                            host.innerHTML = rows.length
+                                ? 'Assignments: ' + rows.map(r => `<code>${escapeHtml(r.dns_server_id)}</code> → ${escapeHtml(r.profile_name)}`).join(' · ')
+                                : 'No HTTP profile assignments.';
+                        }
+                    }
+                } catch (e) { /* assignments are informational only */ }
+
+                const pill = document.getElementById('beaconTransportActive');
+                if (pill) {
+                    const hasDns = activeDomainSet.size > 0;
+                    const hasHttp = activeListenerSet.size > 0;
+                    if (!hasDns && !hasHttp) {
+                        pill.style.color = '#888';
+                        pill.textContent = 'Active: no recent contact';
+                    } else {
+                        const name = hasDns && hasHttp ? 'Dual' : hasDns ? 'DNS only' : 'HTTP only';
+                        pill.style.color = '#4CAF50';
+                        pill.textContent = `Active: ${name} (${activeDomainSet.size} DNS · ${activeListenerSet.size} HTTP)`;
+                    }
+                }
+
+                applyActiveMarkers();
+
+                // On first load, and whenever the operator has no unsaved edits,
+                // whatever the beacon is actually using is selected.
+                if (!transportInitialized) {
+                    transportInitialized = true;
+                    syncSelectionToActive();
+                } else if (!transportDirty) {
+                    syncSelectionToActive();
+                }
+            } catch (error) {
+                console.error('Failed to load active transport:', error);
+            }
+        }
+
+        // ---- HTTP listeners (per-beacon) ----
+        let beaconHTTPTransport = null;
+        let beaconHTTPPending = false;
+
+        async function loadBeaconHTTPListeners() {
+            const container = document.getElementById('beaconHTTPListenersContainer');
+            if (!container || !currentBeaconId) return;
+
+            try {
+                const response = await authFetch(`/api/beacons/${currentBeaconId}/http-listeners`);
+                if (!response || !response.ok) throw new Error('request failed');
+                const payload = await response.json();
+                if (!payload.success) throw new Error(friendlyMessage(payload.message) || 'request failed');
+
+                const data = payload.data || {};
+                beaconHTTPTransport = data.transport || '';
+                beaconHTTPPending = !!data.pending;
+                renderBeaconHTTPListeners(data.listeners || []);
+                updateBOFAvailability();
+            } catch (error) {
+                container.innerHTML = '<span style="color: #ff6b6b;">Failed to load HTTP listeners.</span>';
+            }
+        }
+
+        function renderBeaconHTTPListeners(listeners) {
+            const container = document.getElementById('beaconHTTPListenersContainer');
+
+            if (listeners.length === 0) {
+                container.innerHTML = '<span style="color: #555;">No HTTP profiles stored. Create one on the HTTP Listeners page.</span>';
+                return;
+            }
+
+            container.innerHTML = listeners.map(listener => {
+                const checked = listener.active ? 'checked' : '';
+                const target = listener.beacon_host ? `${listener.scheme || 'http'}://${listener.beacon_host}` : 'no beacon_host';
+                const disabled = listener.enabled === false ? ' <span style="color:#ff6b6b;">(disabled)</span>' : '';
+                return `<label style="display: flex; align-items: center; gap: 8px; padding: 5px; cursor: pointer; color: #ddd;">
+                    <input type="checkbox" ${checked} data-listener="${escapeHtml(listener.name)}" onchange="onTransportSelectionChange()" style="width: 14px; height: 14px;">
+                    <span style="font-family: 'Courier New', monospace;">${escapeHtml(listener.name)}</span>
+                    <span style="color: #666; font-size: 11px;">${escapeHtml(target)}</span>${disabled}
+                </label>`;
+            }).join('');
+
+            applyActiveMarkers();
+            updateTransportComputed();
+            transportDirty = false;
+        }
+
+        // Persist the checked domains, then push the transport that follows from
+        // them. Domains go first because the transport endpoint refuses a DNS-only
+        // switch with no active domain.
+        async function persistDomains(selected) {
+            const wanted = new Set(selected);
+            for (const domain of Object.keys(domainSnapshot)) {
+                const active = wanted.has(domain);
+                if (!!domainSnapshot[domain] === active) continue;
+                const response = await authFetch(`/api/beacons/${currentBeaconId}/domains`, {
+                    method: 'PUT',
+                    body: JSON.stringify({ domain: domain, active: active })
+                });
+                if (!response || !response.ok) {
+                    throw new Error(`failed to update domain ${domain}`);
+                }
+                domainSnapshot[domain] = active;
+            }
+        }
+
+        async function applyBeaconTransport() {
+            const status = document.getElementById('beaconHTTPStatus');
+            const mode = computeTransportMode();
+            if (!mode) {
+                status.style.color = '#ff6b6b';
+                status.textContent = 'Select at least one DNS domain or HTTP listener.';
+                return;
+            }
+
+            // DNS mode carries no listeners; anything else carries the selection.
+            const names = mode === 'dns' ? [] : selectedListeners();
+            const domains = selectedDomains();
+
+            try {
+                status.style.color = '#888';
+                status.textContent = 'Applying…';
+
+                await persistDomains(domains);
+
+                const response = await authFetch(`/api/beacons/${currentBeaconId}/http-listeners`, {
+                    method: 'POST',
+                    body: JSON.stringify({ names: names, mode: mode })
+                });
+                const payload = await response.json();
+                if (!response.ok || !payload.success) {
+                    status.style.color = '#ff6b6b';
+                    status.textContent = friendlyMessage(payload.message) || 'Apply failed.';
+                    return;
+                }
+
+                status.style.color = '#4CAF50';
+                status.textContent = `Queued: ${mode}. The beacon applies it on its next poll; the Active badge confirms it.`;
+                showToast('Transport update queued', 'success');
+                transportDirty = false;
+                await loadBeaconDomains();
+                await loadBeaconHTTPListeners();
+                await loadTransportActive();
+            } catch (error) {
+                status.style.color = '#ff6b6b';
+                status.textContent = 'Apply failed: ' + error.message;
+            }
+        }
+
+        // ---- Create Task: command / BOF share one card ----
+        function setTaskType(type) {
+            const isBof = type === 'bof';
+            const commandPanel = document.getElementById('commandTaskPanel');
+            const bofPanel = document.getElementById('bofSection');
+            const commandTab = document.getElementById('taskTypeCommand');
+            const bofTab = document.getElementById('taskTypeBof');
+            if (!commandPanel || !bofPanel) return;
+
+            commandPanel.style.display = isBof ? 'none' : '';
+            bofPanel.style.display = isBof ? '' : 'none';
+            if (commandTab) commandTab.classList.toggle('active', !isBof);
+            if (bofTab) bofTab.classList.toggle('active', isBof);
+
+            if (isBof) updateBOFAvailability();
+        }
+
+        // ---- HTTP contact history ----
+        async function loadBeaconHTTPContacts() {
+            const container = document.getElementById('httpContactsSection');
+            if (!currentBeaconId) return;
+
+            try {
+                const response = await authFetch(`/api/beacons/${currentBeaconId}/http-contacts`);
+                if (!response) return;
+                const contacts = await response.json();
+                window.__bkHttp = contacts || []; updateBkActivity();
+                if (!container) return;
+
+                if (!contacts || contacts.length === 0) {
+                    container.innerHTML = `
+                        <div class="empty-state">
+                            <div class="empty-state-icon">${icons.listDashes}</div>
+                            <div>No HTTP listener contacts yet</div>
+                        </div>`;
+                    return;
+                }
+
+                const lastHttp = contacts.reduce((max, c) => Math.max(max, c.last_contact || 0), 0);
+                const httpSummary = `<div class="muted" style="margin-bottom:8px;">Last answered ${formatTimestamp(lastHttp)}</div>`;
+                container.innerHTML = httpSummary + contacts.map(contact => {
+                    // The listener reports the address; a profile name is only present
+                    // when the listener names the profile it served, so fall back to the
+                    // listener's own id rather than showing nothing.
+                    const title = contact.listener_name || contact.listener_address || contact.listener_id || 'unknown listener';
+                    const address = (contact.listener_name && contact.listener_address)
+                        ? `<span style="color:#666; font-size:11px; margin-left:8px;">${escapeHtml(contact.listener_address)}</span>`
+                        : '';
+                    const statusColor = contact.status === 'active' ? '#4CAF50' : '#666';
+                    return `
+                        <div class="dns-contact-item">
+                            <div class="dns-contact-header">
+                                <div class="dns-contact-domain">${escapeHtml(title)}${address}</div>
+                                <span style="color:${statusColor}; font-size:11px;">${escapeHtml(contact.status || '')}</span>
+                            </div>
+                            <div class="dns-contact-details">
+                                <div class="dns-contact-detail">
+                                    <span class="detail-label">First Contact:</span>
+                                    <span class="detail-value">${formatAbsoluteTimestamp(contact.first_contact)}</span>
+                                </div>
+                                <div class="dns-contact-detail">
+                                    <span class="detail-label">Last Contact:</span>
+                                    <span class="detail-value">${formatTimestamp(contact.last_contact)}</span>
+                                </div>
+                                <div class="dns-contact-detail">
+                                    <span class="detail-label">Total Contacts:</span>
+                                    <span class="detail-value">${(contact.contact_count || 0).toLocaleString()}</span>
+                                </div>
+                            </div>
+                        </div>`;
+                }).join('');
+            } catch (error) {
+                console.error('Error loading HTTP contacts:', error);
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">${icons.warning}</div>
+                        <div>Failed to load HTTP contact history</div>
+                    </div>`;
+            }
+        }
+
+        // ---- BOF ----
+        function updateBOFAvailability() {
+            const note = document.getElementById('bofTransportNote');
+            const button = document.getElementById('bofRunButton');
+            if (!note || !button) return;
+
+            if (beaconHTTPTransport === 'dns') {
+                note.style.color = '#ffa500';
+                note.textContent = 'This beacon is on DNS only. Select an HTTP listener above and apply it before running a BOF.';
+                button.disabled = true;
+                return;
+            }
+
+            note.style.color = '#888';
+            note.textContent = beaconHTTPTransport
+                ? `Beacon transport: ${beaconHTTPTransport}.`
+                : 'Beacon transport not recorded for this build; the beacon will refuse the task if it is DNS-only.';
+            button.disabled = false;
+
+            const summary = document.getElementById('beaconTransportSummary');
+            if (summary) {
+                summary.textContent = beaconHTTPTransport
+                    ? (beaconHTTPPending ? `pending: ${beaconHTTPTransport} (not yet confirmed)` : `current: ${beaconHTTPTransport}`)
+                    : 'current: not recorded';
+            }
+        }
+
+        function readFileAsBase64(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = () => {
+                    const result = String(reader.result || '');
+                    const comma = result.indexOf(',');
+                    resolve(comma >= 0 ? result.slice(comma + 1) : result);
+                };
+                reader.onerror = () => reject(new Error('could not read the file'));
+                reader.readAsDataURL(file);
+            });
+        }
+
+        async function runBOF() {
+            const fileInput = document.getElementById('bofFile');
+            const argsInput = document.getElementById('bofArgs');
+            const status = document.getElementById('bofStatus');
+            const file = fileInput.files && fileInput.files[0];
+
+            if (!file) {
+                status.style.color = '#ff6b6b';
+                status.textContent = 'Choose a .bof or .o file first.';
+                return;
+            }
+
+            status.style.color = '#888';
+            status.textContent = 'Uploading...';
+
+            try {
+                const data = await readFileAsBase64(file);
+                const response = await authFetch(`/api/beacons/${currentBeaconId}/bof`, {
+                    method: 'POST',
+                    body: JSON.stringify({ name: file.name, args: argsInput.value || '', data: data })
+                });
+                const payload = await response.json();
+                if (!response.ok || !payload.success) {
+                    status.style.color = '#ff6b6b';
+                    status.textContent = friendlyMessage(payload.message) || 'BOF was refused.';
+                    return;
+                }
+
+                const task = payload.data || {};
+                status.style.color = '#4CAF50';
+                const queuedAt = Date.now();
+                status.textContent = `Queued task ${task.task_id} (${task.bytes} bytes).`;
+                const bofTimer = setInterval(() => {
+                    const secs = Math.floor((Date.now() - queuedAt) / 1000);
+                    status.textContent = `Task ${task.task_id} queued (${task.bytes} bytes) - ${secs}s elapsed`;
+                }, 1000);
+                setTimeout(() => clearInterval(bofTimer), 600000);
+                showToast('BOF task queued', 'success');
+                loadTasks();
+            } catch (error) {
+                status.style.color = '#ff6b6b';
+                status.textContent = 'BOF failed to queue: ' + error.message;
+            }
+        }
+
+        // Show alert message
+        function showAlert(message, type = 'success') {
+            const container = document.getElementById('alertContainer');
+            const alert = document.createElement('div');
+            alert.className = `alert alert-${type}`;
+            alert.textContent = message;
+            container.innerHTML = '';
+            container.appendChild(alert);
+
+            setTimeout(() => {
+                alert.remove();
+            }, 5000);
+        }
+
+        // ---------- Beacon management page: tabs, activity, console, details, notes ----------
+        function setBkTab(name) {
+            if (!document.querySelector('.bk-tabs .lt-tab[data-bktab="' + name + '"]')) name = 'overview';
+            document.querySelectorAll('.bk-tabs .lt-tab').forEach(b => {
+                const on = b.dataset.bktab === name;
+                b.classList.toggle('active', on);
+                b.setAttribute('aria-selected', on ? 'true' : 'false');
+            });
+            document.querySelectorAll('.bk-panel').forEach(p => { p.hidden = p.dataset.bkpanel !== name; });
+            try { localStorage.setItem('unkn0wnc2.beacon.tab', name); } catch (e) {}
+            if (name === 'console') setTimeout(() => { const el = document.getElementById('bkCmd'); if (el) el.focus(); }, 40);
+        }
+
+        function refreshBeaconPage() {
+            loadBeaconInfo();
+            loadBeaconDomains();
+            loadBeaconHTTPListeners();
+            loadTransportActive();
+            loadTasks();
+        }
+
+        async function deleteBeacon() {
+            const b = window.__beacon || {};
+            if (!(await confirmDialog({ title: 'Delete beacon?', message: `Delete beacon ${b.hostname || currentBeaconId}? This cannot be undone.`, confirmLabel: 'Delete' }))) return;
+            try {
+                const r = await authFetch(`/api/beacons/${encodeURIComponent(currentBeaconId)}/delete`, { method: 'POST', body: JSON.stringify({ id: currentBeaconId }) });
+                if (!r || !r.ok) throw new Error('request failed');
+                showToast('Beacon deleted', 'success');
+                setTimeout(() => { window.location.href = '/dashboard'; }, 500);
+            } catch (e) { showToast('Failed to delete beacon', 'error'); }
+        }
+
+        function renderBeaconDetails(beacon) {
+            const host = document.getElementById('bkDetails');
+            if (!host) return;
+            const item = (label, value) => `<div class="beacon-info-item"><div class="beacon-info-label">${label}</div><div class="beacon-info-value">${value}</div></div>`;
+            host.innerHTML =
+                item('Beacon ID', `<code>${escapeHtml(beacon.id)}</code>`) +
+                item('Name', beacon.beacon_name ? escapeHtml(beacon.beacon_name) : '<em style="color:#555">unnamed</em>') +
+                item('Hostname', beacon.hostname ? escapeHtml(beacon.hostname) : '<em style="color:#555">pending</em>') +
+                item('User', beacon.username ? escapeHtml(beacon.username) : '<em style="color:#555">pending</em>') +
+                item('Operating System', beacon.os ? escapeHtml(beacon.os) : '<em style="color:#555">pending</em>') +
+                item('Architecture', beacon.arch ? escapeHtml(beacon.arch) : '<em style="color:#555">pending</em>') +
+                item('IP Address', escapeHtml(beacon.ip_address || '-')) +
+                item('Last Seen', formatAbsoluteTimestamp(beacon.last_seen)) +
+                item('First Seen', formatAbsoluteTimestamp(beacon.first_seen)) +
+                item('DNS Server', `<code>${escapeHtml(beacon.dns_server_id || '-')}</code>`) +
+                item('Build ID', beacon.build_id ? `<code style="color:#4ade80">${escapeHtml(beacon.build_id)}</code>` : '-') +
+                item('Registration', beacon.registration_stage != null ? escapeHtml(String(beacon.registration_stage)) + '/3' : '-') +
+                item('Payload Format', beacon.payload_format ? `<code>${escapeHtml(beacon.payload_format)}</code>` : '<em style="color:#555">default</em>') +
+                (beacon.encoding ? item('Encoding', `<code>${escapeHtml(beacon.encoding)}</code>`) : '');
+        }
+
+        function updateBkActivity() {
+            const host = document.getElementById('bkActivity');
+            if (!host) return;
+            const rows = [];
+            (window.__bkDns || []).forEach(c => rows.push({ kind: 'DNS', name: c.dns_domain, count: c.contact_count || 0, last: c.last_contact, first: c.first_contact, active: c.dns_status === 'active' }));
+            (window.__bkHttp || []).forEach(c => rows.push({ kind: 'HTTP', name: c.listener_name || c.listener_address || 'listener', count: c.contact_count || 0, last: c.last_contact, first: c.first_contact, active: c.status === 'active' }));
+            if (!rows.length) { host.innerHTML = '<span class="muted">No check-ins recorded yet.</span>'; return; }
+            host.innerHTML = `<div class="beacon-table-wrap"><table class="table bk-act-table">
+                <thead><tr>
+                    <th style="width: 64px;">Type</th>
+                    <th>Endpoint</th>
+                    <th style="width: 110px; text-align: right;">Check-ins</th>
+                    <th style="width: 160px;">Last contact</th>
+                    <th style="width: 180px;">First contact</th>
+                </tr></thead>
+                <tbody>` + rows.map(r => `<tr${r.active ? '' : ' class="bk-act-inactive"'}>
+                    <td><span class="bk-act-kind">${r.kind}</span></td>
+                    <td class="bk-act-name">${escapeHtml(r.name)}</td>
+                    <td class="bk-act-num">${r.count.toLocaleString()}</td>
+                    <td>${formatTimestamp(r.last)}</td>
+                    <td>${formatAbsoluteTimestamp(r.first)}</td>
+                </tr>`).join('') + `</tbody></table></div>`;
+        }
+
+        function syncBkTransportChip() {
+            const el = document.getElementById('bkTransportChip');
+            if (!el) return;
+            const c = document.getElementById('beaconTransportComputed');
+            const t = c ? c.textContent.replace(/^Selected:\s*/i, '').trim() : '';
+            if (t && !/…|\.\.\./.test(t)) el.textContent = 'Transport: ' + t;
+        }
+
+        function bkLoadNotes() { const el = document.getElementById('bkNotes'); if (el) el.value = localStorage.getItem('unkn0wnc2.beacon.notes.' + currentBeaconId) || ''; }
+        function bkSaveNotes() {
+            const el = document.getElementById('bkNotes');
+            if (!el) return;
+            try { localStorage.setItem('unkn0wnc2.beacon.notes.' + currentBeaconId, el.value); } catch (e) {}
+            const st = document.getElementById('bkNotesStatus');
+            if (st) { st.textContent = 'Saved'; setTimeout(() => { st.textContent = ''; }, 1800); }
+        }
+
+        // Load beacon information
+        async function loadBeaconInfo() {
+            try {
+                const response = await authFetch(`/api/beacons/${currentBeaconId}`);
+                if (!response) return;
+
+                const beacon = await response.json();
+
+                const isOnlineStatus = isOnline(beacon.last_seen);
+                let statusBadge;
+                if (beacon.status === 'exfiltrating') {
+                    statusBadge = '<span class="status-badge status-exfiltrating">Exfiltrating</span>';
+                } else if (beacon.registration_stage != null && beacon.registration_stage < 3) {
+                    statusBadge = '<span class="status-badge status-registering">Registering ' + beacon.registration_stage + '/3</span>';
+                } else if (isOnlineStatus) {
+                    statusBadge = '<span class="status-badge status-online">Online</span>';
+                } else {
+                    statusBadge = '<span class="status-badge status-offline">Offline</span>';
+                }
+
+                window.__beacon = beacon;
+                const bkTitle = beacon.hostname || currentBeaconHostname || beacon.id;
+                document.getElementById('beaconHeader').innerHTML = `
+                    <div class="bk-head-top">
+                        <div class="bk-head-id">
+                            <div class="bk-title">${escapeHtml(bkTitle)} ${statusBadge}</div>
+                            <div class="bk-sub">
+                                <code>${escapeHtml(beacon.id)}</code>${beacon.beacon_name ? ' · ' + escapeHtml(beacon.beacon_name) : ''}${beacon.username ? ' · ' + escapeHtml(beacon.username) : ''} · ${escapeHtml(beacon.os || '?')}${beacon.arch ? ' ' + escapeHtml(beacon.arch) : ''}${beacon.ip_address ? ' · ' + escapeHtml(beacon.ip_address) : ''}
+                            </div>
+                        </div>
+                        <div class="bk-head-actions">
+                            <button class="btn btn-primary" type="button" onclick="Composer.open({ beaconIds: [currentBeaconId] })">Send command</button>
+                            <button class="btn-refresh" type="button" onclick="refreshBeaconPage()">Refresh</button>
+                            <button class="btn btn-danger" type="button" onclick="deleteBeacon()">Delete</button>
+                        </div>
+                    </div>
+                    <div class="bk-meta">
+                        <span class="bk-meta-item">Last seen <b id="bkLastSeen">${formatTimestamp(beacon.last_seen)}</b></span>
+                        <span class="bk-meta-item">First seen ${formatAbsoluteTimestamp(beacon.first_seen)}</span>
+                        <span class="bk-meta-item" id="bkTransportChip">Transport: ...</span>
+                        ${beacon.build_id ? `<span class="bk-meta-item">Build <code style="color:#4ade80">${escapeHtml(beacon.build_id)}</code></span>` : ''}
+                    </div>
+                `;
+                renderBeaconDetails(beacon);
+
+                // Load and display build config if available
+                if (beacon.build_config) {
+                    renderBuildConfig(beacon.build_config);
+                }
+
+                // Load DNS contact history
+                loadDNSContacts();
+
+                loadBeaconHTTPContacts();
+            } catch (error) {
+                console.error('Error loading beacon info:', error);
+                showAlert('Failed to load beacon information', 'error');
+            }
+        }
+
+        function renderBuildConfig(config) {
+            const section = document.getElementById('buildConfigSection');
+            const content = document.getElementById('buildConfigContent');
+            if (!section || !content) return;
+
+            const sleepMin = config.sleep_min || 0;
+            const sleepMax = config.sleep_max || 0;
+            const jitterMin = config.exfil_jitter_min_ms || 0;
+            const jitterMax = config.exfil_jitter_max_ms || 0;
+            const chunksPerBurst = config.exfil_chunks_per_burst || 0;
+            const burstPause = config.exfil_burst_pause_ms || 0;
+            const maxSubdomain = config.max_subdomain_length || 0;
+            const payloadFmt = config.payload_format || '';
+            const encrypted = config.encrypted !== false;
+            const beaconName = config.beacon_name || '';
+            const resolver = config.resolver || 'system default';
+            const stagedReg = config.staged_registration || false;
+
+            content.innerHTML = `
+                <div class="beacon-info" style="flex-wrap: wrap;">
+                    <div class="beacon-info-item">
+                        <div class="beacon-info-label">Sleep Interval</div>
+                        <div class="beacon-info-value">${sleepMin}s - ${sleepMax}s</div>
+                    </div>
+                    <div class="beacon-info-item">
+                        <div class="beacon-info-label">Exfil Jitter</div>
+                        <div class="beacon-info-value">${jitterMin}ms - ${jitterMax}ms</div>
+                    </div>
+                    <div class="beacon-info-item">
+                        <div class="beacon-info-label">Chunks/Burst</div>
+                        <div class="beacon-info-value">${chunksPerBurst || 'default'}</div>
+                    </div>
+                    <div class="beacon-info-item">
+                        <div class="beacon-info-label">Burst Pause</div>
+                        <div class="beacon-info-value">${burstPause ? burstPause + 'ms' : 'default'}</div>
+                    </div>
+                    <div class="beacon-info-item">
+                        <div class="beacon-info-label">Max Subdomain</div>
+                        <div class="beacon-info-value">${maxSubdomain || 'auto'}</div>
+                    </div>
+                    <div class="beacon-info-item">
+                        <div class="beacon-info-label">Payload Format</div>
+                        <div class="beacon-info-value"><code>${payloadFmt ? escapeHtml(payloadFmt) : 'default'}</code></div>
+                    </div>
+                    <div class="beacon-info-item">
+                        <div class="beacon-info-label">Encrypted</div>
+                        <div class="beacon-info-value">${encrypted ? '<span style="color:#0f0">Yes</span>' : '<span style="color:#f33">No</span>'}</div>
+                    </div>
+                    <div class="beacon-info-item">
+                        <div class="beacon-info-label">Resolver</div>
+                        <div class="beacon-info-value">${escapeHtml(resolver)}</div>
+                    </div>
+                    <div class="beacon-info-item">
+                        <div class="beacon-info-label">Staged Registration</div>
+                        <div class="beacon-info-value">${stagedReg ? '<span style="color:#4fc3f7">Yes</span>' : 'No'}</div>
+                    </div>
+                    ${beaconName ? `
+                    <div class="beacon-info-item">
+                        <div class="beacon-info-label">Original Name</div>
+                        <div class="beacon-info-value">${escapeHtml(beaconName)}</div>
+                    </div>` : ''}
+                </div>
+                ${renderMalleablePhases(config)}
+            `;
+            section.style.display = '';
+        }
+
+        function renderMalleablePhases(config) {
+            const reg = config.registration_phase;
+            const poll = config.poll_phase;
+            const exfil = config.data_exfil_phase;
+            if (!reg && !poll && !exfil) return '';
+
+            function phaseRow(label, phase) {
+                if (!phase) return '';
+                const qt = phase.query_type || 'TXT';
+                const enc = phase.encrypted !== false ? '<span style="color:#0f0">AES</span>' : '<span style="color:#f33">plain</span>';
+                const fmt = phase.payload_format || 'default';
+                let extra = '';
+                if (qt === 'A') {
+                    const ack = phase.a_record_ack_ip || '127.0.0.1';
+                    extra = ' ACK=' + ack;
+                    if (phase.a_record_task_ip) extra += ' Task=' + phase.a_record_task_ip;
+                    if (phase.txt_follow_up_secs) extra += ' follow-up=' + phase.txt_follow_up_secs + 's';
+                }
+                return '<div class="beacon-info-item" style="min-width:220px;">' +
+                    '<div class="beacon-info-label">' + label + '</div>' +
+                    '<div class="beacon-info-value" style="font-size:11px;">' + qt + ' / ' + enc +
+                    (fmt !== 'default' ? ' / <code>' + escapeHtml(fmt) + '</code>' : '') +
+                    (extra ? ' <span style="color:#888;">' + extra + '</span>' : '') +
+                    '</div></div>';
+            }
+
+            return '<div style="grid-column:1/-1; margin-top:12px; padding-top:8px; border-top:1px solid rgba(255,51,51,0.1);">' +
+                '<div style="color:rgba(255,51,51,0.5); font-size:10px; text-transform:uppercase; letter-spacing:0.5px; margin-bottom:6px;">Malleable Phases</div>' +
+                '<div class="beacon-info" style="flex-wrap:wrap;">' +
+                phaseRow('Registration', reg) +
+                phaseRow('Poll', poll) +
+                phaseRow('Data Exfil', exfil) +
+                '</div></div>';
+        }
+
+        // Load DNS contact history for this beacon
+        async function loadDNSContacts() {
+            try {
+                const response = await authFetch(`/api/beacons/${currentBeaconId}/dns-contacts`);
+                if (!response) return;
+
+                const contacts = await response.json();
+                window.__bkDns = contacts || []; updateBkActivity();
+                if (!document.getElementById('dnsContactsSection')) return;
+
+                if (!contacts || contacts.length === 0) {
+                    document.getElementById('dnsContactsSection').innerHTML = `
+                        <div class="empty-state">
+                            <div class="empty-state-icon">${icons.listDashes}</div>
+                            <div>No DNS server contacts yet</div>
+                        </div>`;
+                    return;
+                }
+
+                const lastDns = contacts.reduce((max, c) => Math.max(max, c.last_contact || 0), 0);
+                const dnsSummary = `<div class="muted" style="margin-bottom:8px;">Last answered ${formatTimestamp(lastDns)}</div>`;
+                const contactsHtml = dnsSummary + contacts.map(contact => {
+                    return `
+                        <div class="dns-contact-item">
+                            <div class="dns-contact-header">
+                                <div class="dns-contact-domain">${escapeHtml(contact.dns_domain)}</div>
+                            </div>
+                            <div class="dns-contact-details">
+                                <div class="dns-contact-detail">
+                                    <span class="detail-label">First Contact:</span>
+                                    <span class="detail-value">${formatAbsoluteTimestamp(contact.first_contact)}</span>
+                                </div>
+                                <div class="dns-contact-detail">
+                                    <span class="detail-label">Last Contact:</span>
+                                    <span class="detail-value">${formatTimestamp(contact.last_contact)}</span>
+                                </div>
+                                <div class="dns-contact-detail">
+                                    <span class="detail-label">Total Contacts:</span>
+                                    <span class="detail-value">${contact.contact_count.toLocaleString()}</span>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+
+                document.getElementById('dnsContactsSection').innerHTML = contactsHtml;
+            } catch (error) {
+                console.error('Error loading DNS contacts:', error);
+                const dnsCatchHost = document.getElementById('dnsContactsSection');
+                if (!dnsCatchHost) return;
+                dnsCatchHost.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">${icons.warning}</div>
+                        <div>Failed to load DNS contact history</div>
+                    </div>`;
+            }
+        }
+
+        // Load tasks for this beacon
+        async function loadTasks() {
+            try {
+                const response = await authFetch('/api/tasks?limit=100');
+                if (!response) return;
+
+                const data = await response.json();
+                const allTasks = data.tasks || [];
+                
+                // Filter tasks for this beacon
+                const beaconTasks = allTasks.filter(task => task.beacon_id === currentBeaconId);
+                const tcEl = document.getElementById('bkTaskCount');
+                if (tcEl) tcEl.textContent = beaconTasks.length;
+
+                if (beaconTasks.length === 0) {
+                    document.getElementById('tasksList').innerHTML = `
+                        <div class="empty-state">
+                            <div class="empty-state-icon">${icons.listDashes}</div>
+                            <div>No tasks yet</div>
+                        </div>`;
+                    return;
+                }
+
+                const tasksHtml = beaconTasks.map(task => {
+                    // Determine display status and styling
+                    let displayStatus = task.status.toUpperCase();
+                    let statusClass = task.status;
+                    let progressHtml = '';
+
+                    // Enhanced status display for better clarity
+                    if (task.status === 'pending') {
+                        displayStatus = 'QUEUED';
+                    } else if (task.status === 'exfiltrating') {
+                        displayStatus = 'EXFILTRATING';
+                        statusClass = 'exfiltrating';
+                        // Show progress if available
+                        if (task.progress) {
+                            const prog = task.progress;
+                            progressHtml = `
+                                <div class="task-progress-inline">
+                                    <div class="progress-bar-container-small">
+                                        <div class="progress-bar-small" style="width: ${prog.progress}%"></div>
+                                    </div>
+                                    <div class="progress-text-small">${prog.received_chunks}/${prog.total_chunks} chunks (${prog.progress}%)</div>
+                                </div>`;
+                        }
+                    } else if (task.status === 'sent' && task.progress) {
+                        // Task is being executed and data is being exfiltrated
+                        const prog = task.progress;
+                        if (prog.received_chunks === 0) {
+                            displayStatus = 'EXECUTING';
+                        } else if (prog.received_chunks < prog.total_chunks) {
+                            displayStatus = 'EXFILTRATING';
+                            statusClass = 'exfiltrating';
+                            // Show inline progress bar
+                            progressHtml = `
+                                <div class="task-progress-inline">
+                                    <div class="progress-bar-container-small">
+                                        <div class="progress-bar-small" style="width: ${prog.progress}%"></div>
+                                    </div>
+                                    <div class="progress-text-small">${prog.received_chunks}/${prog.total_chunks} chunks (${prog.progress}%)</div>
+                                </div>`;
+                        } else {
+                            displayStatus = 'ASSEMBLING';
+                            statusClass = 'assembling';
+                        }
+                    } else if (task.status === 'sent') {
+                        displayStatus = 'SENT';
+                    } else if (task.status === 'failed') {
+                        displayStatus = 'FAILED';
+                        statusClass = 'failed';
+                    } else if (task.status === 'expired') {
+                        displayStatus = 'EXPIRED';
+                        statusClass = 'expired';
+                    } else if (task.status === 'partial') {
+                        displayStatus = 'PARTIAL';
+                        statusClass = 'partial';
+                        // Show what was received
+                        if (task.progress) {
+                            const prog = task.progress;
+                            progressHtml = `
+                                <div class="task-progress-inline">
+                                    <div style="color: #ff8c00; font-size: 11px;">
+                                        ${prog.received_chunks}/${prog.total_chunks} chunks received before failure
+                                    </div>
+                                </div>`;
+                        }
+                    } else if (task.status === 'timeout') {
+                        displayStatus = 'TIMEOUT';
+                        statusClass = 'timeout';
+                    }
+
+                    return `
+                        <div class="task-item ${selectedTaskId === task.id ? 'selected' : ''}" data-task-id="${escapeHtml(task.id)}" data-action="select-task">
+                            <div class="task-header">
+                                <span class="task-id">${escapeHtml(task.id)}</span>
+                                <span class="task-status ${statusClass}">${displayStatus}</span>
+                            </div>
+                            <div class="task-command">$ ${escapeHtml(task.command)}</div>
+                            ${progressHtml}
+                            <div class="task-time">Created: ${formatAbsoluteTimestamp(task.created_at)}</div>
+                            ${task.completed_at ? `<div class="task-time">Completed: ${formatAbsoluteTimestamp(task.completed_at)}</div>` : ''}
+                            <div class="task-actions" data-stop-propagation="true">
+                                ${task.status !== 'completed' && task.status !== 'failed' ? `<button class="task-action-btn fail-btn" data-task-id="${escapeHtml(task.id)}" data-action="fail-task" title="Mark as Failed">${icons.xCircle} Fail</button>` : ''}
+                                <button class="task-action-btn delete-btn" data-task-id="${escapeHtml(task.id)}" data-action="delete-task" title="Delete">${icons.trash} Delete</button>
+                            </div>
+                        </div>
+                        ${selectedTaskId === task.id ? '<div class="inline-result-container" id="inlineResult"></div>' : ''}
+                    `;
+                }).join('');
+
+                document.getElementById('tasksList').innerHTML = tasksHtml;
+
+                // That render just replaced #inlineResult: restore the result we
+                // already fetched for the selected task instead of losing it.
+                if (selectedTaskId) {
+                    renderInlineResult();
+                }
+            } catch (error) {
+                console.error('Error loading tasks:', error);
+            }
+        }
+
+        // Paint the cached inline result into the container created by the list render.
+        // Returns false when there is nothing to paint (no container, no selection,
+        // or the cached result belongs to a task that is no longer selected).
+        function renderInlineResult() {
+            const state = inlineResultState;
+            if (!state || !selectedTaskId || state.taskId !== selectedTaskId) return false;
+
+            const container = document.getElementById('inlineResult');
+            if (!container) return false;
+
+            container.innerHTML = state.html;
+            if (state.text !== null && state.text !== undefined) {
+                const contentEl = document.getElementById('inlineResultContent');
+                if (contentEl) {
+                    contentEl.textContent = state.text;
+                    contentEl.classList.toggle('nowrap', !wrapResultOutput);
+                    updateResultMeta(state.text);
+                }
+
+                const wrapBtn = document.getElementById('inlineResultWrap');
+                if (wrapBtn) {
+                    wrapBtn.textContent = wrapResultOutput ? 'Wrap: on' : 'Wrap: off';
+                }
+            }
+            return true;
+        }
+
+        // Text to paint for a task result.
+        //
+        // The sanitiser lives in shared.js, which is a cacheable asset while this
+        // page is served no-store - so a browser can pair this page with an older
+        // shared.js that has no sanitizeTerminalOutput(), and an unguarded call
+        // would throw inside loadTaskResult(), leaving the panel blank. Degrade to
+        // the raw output instead of showing nothing.
+        function taskOutputForDisplay(raw) {
+            if (typeof sanitizeTerminalOutput === 'function') {
+                try {
+                    return sanitizeTerminalOutput(raw);
+                } catch (err) {
+                    console.error('Failed to sanitise task output:', err);
+                }
+            }
+            return raw == null ? '' : String(raw);
+        }
+
+        // Line/character count for the current result.
+        function updateResultMeta(text) {
+            const meta = document.getElementById('inlineResultMeta');
+            if (!meta) return;
+            const lines = text.split('\n').length;
+            meta.textContent = `${lines} ${lines === 1 ? 'line' : 'lines'} / ${text.length} chars`;
+        }
+
+        // Toggle between wrapped output (default) and terminal-fidelity output.
+        function toggleResultWrap() {
+            wrapResultOutput = !wrapResultOutput;
+            renderInlineResult();
+        }
+
+        // Select a task and show its result inline (accordion toggle)
+        async function selectTask(taskId) {
+            if (selectedTaskId === taskId) {
+                selectedTaskId = null;
+                inlineResultState = null;
+                await loadTasks();
+                return;
+            }
+
+            selectedTaskId = taskId;
+            inlineResultState = null;
+            // Re-render first: the #inlineResult container for the selected task is
+            // only created by the render loadTasks() performs, so awaiting it is
+            // required before the result is fetched and painted.
+            await loadTasks();
+            await loadTaskResult(taskId);
+        }
+
+        // Load and display task result in the inline container
+        async function loadTaskResult(taskId) {
+            if (!taskId) return;
+
+            try {
+                const response = await authFetch(`/api/tasks/${taskId}`);
+                if (!response) return;
+
+                const task = await response.json();
+
+                // Selection changed (or was cleared) while the request was in
+                // flight - do not paint a stale result over the current view.
+                if (selectedTaskId !== taskId) return;
+
+                let contentHtml = '';
+
+                if (task.status === 'completed') {
+                    // Sanitise before painting: raw shell output carries ANSI
+                    // colour/cursor sequences and bare carriage returns that
+                    // render as unreadable junk in an HTML panel.
+                    const output = taskOutputForDisplay(task.result);
+
+                    if (output) {
+                        inlineResultState = {
+                            taskId: taskId,
+                            html: `
+                            <div class="result-viewer" style="margin-top:0">
+                                <div class="result-header">
+                                    <div class="result-title">Task ${escapeHtml(task.id)} Output</div>
+                                    <div class="result-actions">
+                                        <span class="result-meta" id="inlineResultMeta"></span>
+                                        <button class="btn-copy" id="inlineResultWrap" onclick="toggleResultWrap()" title="Toggle line wrapping"></button>
+                                        <button class="btn-copy" onclick="copyInlineResult()">${icons.copy} Copy</button>
+                                    </div>
+                                </div>
+                                <div class="result-content" id="inlineResultContent"></div>
+                            </div>`,
+                            text: output
+                        };
+                        renderInlineResult();
+                        return;
+                    }
+
+                    // Successful commands are allowed to have no output at all
+                    // (e.g. `true`); say so instead of showing an empty viewer.
+                    contentHtml = '<div class="no-result">Task completed with no output</div>';
+                } else if (task.status === 'exfiltrating' || (task.status === 'sent' && task.progress)) {
+                    const progress = task.progress;
+                    let statusMessage = '';
+                    let statusIcon = '';
+
+                    if (!progress || progress.received_chunks === 0) {
+                        statusIcon = icons.arrowUp;
+                        statusMessage = 'Beacon is sending results back...';
+                    } else if (progress.received_chunks < progress.total_chunks) {
+                        statusIcon = icons.arrowDown;
+                        statusMessage = `Exfiltrating results via Shadow Mesh (distributed across ${escapeHtml(String(task.dns_servers || 'multiple'))} DNS servers)`;
+                    } else {
+                        statusIcon = icons.dotsThree;
+                        statusMessage = 'All chunks received, assembling final result...';
+                    }
+
+                    if (progress) {
+                        contentHtml = `
+                            <div class="no-result">
+                                <div style="margin-bottom: 10px;">${statusIcon}</div>
+                                <div style="font-size: 14px; margin-bottom: 20px;">${statusMessage}</div>
+                                <div class="progress-bar-container">
+                                    <div class="progress-bar" style="width: ${progress.progress}%"></div>
+                                </div>
+                                <div class="progress-text" style="margin-top: 10px; font-size: 13px;">
+                                    <strong>${progress.received_chunks} / ${progress.total_chunks} chunks</strong> (${progress.progress}%)
+                                </div>
+                                ${progress.status ? `<div style="color: #555; font-size: 11px; margin-top: 5px;">Status: ${progress.status}</div>` : ''}
+                            </div>`;
+                    } else {
+                        contentHtml = `
+                            <div class="no-result">
+                                <div style="margin-bottom: 10px;">${statusIcon}</div>
+                                <div style="font-size: 14px;">${statusMessage}</div>
+                            </div>`;
+                    }
+                } else if (task.status === 'pending') {
+                    contentHtml = '<div class="no-result">Task queued, waiting for beacon check-in...</div>';
+                } else if (task.status === 'sent') {
+                    contentHtml = '<div class="no-result">Task sent, waiting for beacon to start execution...</div>';
+                } else if (task.status === 'failed') {
+                    const failureReason = task.result || 'Unknown failure reason';
+                    contentHtml = `
+                        <div class="no-result">
+                            <div style="margin-bottom: 10px;">${icon('xCircle', 32)}</div>
+                            <div style="font-size: 16px; margin-bottom: 10px; color: #ff6666;">Task Failed</div>
+                            <div style="color: #ff8888; margin: 15px 0; font-size: 13px; background: rgba(255,0,0,0.1); padding: 10px; border-radius: 4px;">
+                                ${escapeHtml(failureReason)}
+                            </div>
+                            <div style="color: #999; font-size: 12px; line-height: 1.6; margin-top: 15px;">
+                                Tasks are sent once and not retried automatically.<br>
+                                This task was marked as failed because the beacon did not execute it.<br>
+                                <br>
+                                <strong>Possible causes:</strong><br>
+                                • Beacon didn't receive the task (network issue)<br>
+                                • Beacon couldn't execute the command (permission/shell issue)<br>
+                                • Beacon crashed during execution<br>
+                                <br>
+                                You can create a new task if the beacon is still active.
+                            </div>
+                        </div>`;
+                } else if (task.status === 'expired') {
+                    contentHtml = `
+                        <div class="no-result">
+                            <div style="margin-bottom: 10px;">${icon('dotsThree', 32)}</div>
+                            <div style="font-size: 16px; margin-bottom: 10px;">Task Expired</div>
+                            <div style="color: #999; font-size: 13px;">
+                                Beacon did not check in within 48 hours
+                            </div>
+                            <div style="color: #444; margin-top: 15px; font-size: 12px; line-height: 1.6;">
+                                This task was automatically expired by the cleanup job.<br>
+                                The beacon may be offline or have a very long callback interval.<br>
+                                You can create a new task if the beacon comes back online.
+                            </div>
+                        </div>`;
+                } else if (task.status === 'partial') {
+                    const prog = task.progress || {received_chunks: 0, total_chunks: 0};
+                    const percentReceived = prog.total_chunks > 0
+                        ? Math.round((prog.received_chunks / prog.total_chunks) * 100)
+                        : 0;
+                    contentHtml = `
+                        <div class="no-result">
+                            <div style="margin-bottom: 10px;">${icon('warning', 32)}</div>
+                            <div style="font-size: 16px; margin-bottom: 10px;">Partial Result - Transfer Incomplete</div>
+                            <div style="color: #ff8c00; margin: 15px 0; font-size: 14px;">
+                                Received ${prog.received_chunks} of ${prog.total_chunks} chunks (${percentReceived}%)
+                            </div>
+                            <div style="color: #444; font-size: 12px; line-height: 1.6;">
+                                Beacon stopped responding before completing the transfer.<br>
+                                The beacon may have crashed, lost network, or been terminated.<br>
+                                <br>
+                                You can retry the task if the beacon comes back online.
+                            </div>
+                        </div>`;
+                } else if (task.status === 'timeout') {
+                    contentHtml = `
+                        <div class="no-result">
+                            <div style="margin-bottom: 10px;">${icon('dotsThree', 32)}</div>
+                            <div style="font-size: 16px; margin-bottom: 10px;">Task Timeout</div>
+                            <div style="color: #cd853f; margin: 15px 0; font-size: 13px;">
+                                Task execution exceeded the timeout limit
+                            </div>
+                            <div style="color: #444; font-size: 12px; line-height: 1.6;">
+                                The command may have hung or taken longer than expected.<br>
+                                Consider breaking down long-running tasks or increasing timeout limits.
+                            </div>
+                        </div>`;
+                } else {
+                    contentHtml = '<div class="no-result">No result available</div>';
+                }
+
+                inlineResultState = {
+                    taskId: taskId,
+                    html: `<div class="result-viewer" style="margin-top:0">${contentHtml}</div>`,
+                    text: null
+                };
+                renderInlineResult();
+            } catch (error) {
+                console.error('Error loading task result:', error);
+            }
+        }
+
+        // Create a new task
+        async function createTask() {
+            // Prevent multiple simultaneous task submissions
+            if (isCreatingTask) {
+                console.log('[Beacon] Task creation already in progress');
+                return;
+            }
+
+            const commandInput = document.getElementById('commandInput');
+            const command = commandInput.value.trim();
+
+            if (!command) {
+                showAlert('Please enter a command', 'error');
+                return;
+            }
+
+            const chunkCount = Math.ceil(command.length / MAX_SINGLE_CHUNK_PAYLOAD);
+            if (chunkCount > 1) {
+                if (!(await confirmDialog({
+                    title: 'Send a large command?',
+                    message: `This command is ${command.length} characters and will require ${chunkCount} DNS requests to deliver.`,
+                    confirmLabel: 'Send command'
+                }))) return;
+            }
+
+            try {
+                isCreatingTask = true;
+                showLoading();
+
+                // Pause auto-refresh during task creation
+                if (autoRefreshInterval) {
+                    clearInterval(autoRefreshInterval);
+                    autoRefreshInterval = null;
+                }
+
+                const response = await authFetch(`/api/beacons/${currentBeaconId}/task`, {
+                    method: 'POST',
+                    body: JSON.stringify({
+                        beacon_id: currentBeaconId,
+                        command: command
+                    })
+                });
+
+                if (!response) {
+                    throw new Error('Failed to create task');
+                }
+
+                const result = await response.json();
+
+                if (result.success) {
+                    showAlert(`Task created successfully: ${result.data.task_id}`, 'success');
+                    commandInput.value = '';
+                    
+                    // Reload tasks immediately
+                    await loadTasks();
+                    // Open the new task so its status and output update in place
+                    // as the beacon executes it, instead of needing a click.
+                    if (result.data && result.data.task_id && selectedTaskId !== result.data.task_id) {
+                        await selectTask(result.data.task_id);
+                    }
+                } else {
+                    showAlert(friendlyMessage(result.message) || 'Failed to create task', 'error');
+                }
+            } catch (error) {
+                console.error('Error creating task:', error);
+                showAlert('Failed to create task', 'error');
+            } finally {
+                isCreatingTask = false;
+                hideLoading();
+
+                // Resume auto-refresh after task creation
+                startAutoRefresh();
+            }
+        }
+
+        function handleEnterKey(event) {
+            if (event.key === 'Enter' && !event.shiftKey) {
+                event.preventDefault();
+                createTask();
+            }
+        }
+
+        function updateCommandCounter() {
+            const input = document.getElementById('commandInput');
+            const counter = document.getElementById('commandCounter');
+            const len = input.value.length;
+            const limit = MAX_TASK_COMMAND_LENGTH;
+            const chunks = Math.ceil(len / MAX_SINGLE_CHUNK_PAYLOAD) || 0;
+            if (chunks > 1) {
+                counter.textContent = `${len}/${limit} (${chunks} chunks)`;
+            } else {
+                counter.textContent = `${len}/${limit}`;
+            }
+            counter.style.color = len > limit * 0.8 ? (len >= limit ? '#f44336' : '#ff9800') : '#888';
+        }
+
+        // Copy inline result to clipboard
+        function copyInlineResult() {
+            const el = document.getElementById('inlineResultContent');
+            if (!el) return;
+            navigator.clipboard.writeText(el.textContent).then(() => {
+                showAlert('Result copied to clipboard', 'success');
+            }).catch(err => {
+                showAlert('Failed to copy result', 'error');
+            });
+        }
+
+        // Note: formatTimestamp, isOnline, escapeHtml are in shared.js
+
+        // Start auto-refresh, always clearing any previous interval first
+        function startAutoRefresh() {
+            if (autoRefreshInterval) {
+                clearInterval(autoRefreshInterval);
+                autoRefreshInterval = null;
+            }
+            autoRefreshInterval = setInterval(async () => {
+                // Ordered on purpose: render first (which restores the cached
+                // result), then refresh it. Firing both unawaited let the list
+                // render land after the result and wipe it.
+                await loadTasks();
+                if (selectedTaskId) {
+                    await loadTaskResult(selectedTaskId);
+                }
+            }, 5000);
+        }
+
+        // Initialize page
+        async function initializePage() {
+            document.querySelectorAll('#dnsEmptyIcon, #tasksEmptyIcon').forEach(el => { el.innerHTML = icons.listDashes; });
+            const cmdInput = document.getElementById('commandInput');
+            if (cmdInput) cmdInput.maxLength = MAX_TASK_COMMAND_LENGTH;
+            const cmdHint = document.getElementById('cmdLimitHint');
+            if (cmdHint) cmdHint.textContent = MAX_TASK_COMMAND_LENGTH;
+            updateCommandCounter();
+
+            const params = getUrlParams();
+
+            if (!params.beaconId) {
+                showAlert('No beacon ID specified', 'error');
+                setTimeout(() => {
+                    window.location.href = '/dashboard';
+                }, 2000);
+                return;
+            }
+
+            currentBeaconId = params.beaconId;
+            currentBeaconHostname = params.hostname || 'Unknown';
+
+            // Beacon management page: tabs, console, notes, live last-seen
+            document.querySelectorAll('.bk-tabs .lt-tab').forEach(b => b.addEventListener('click', () => setBkTab(b.dataset.bktab)));
+            setBkTab(localStorage.getItem('unkn0wnc2.beacon.tab') || 'overview');
+            bkLoadNotes();
+            setInterval(() => {
+                const el = document.getElementById('bkLastSeen');
+                const b = window.__beacon;
+                if (el && b) el.textContent = formatTimestamp(b.last_seen);
+                syncBkTransportChip();
+            }, 1000);
+
+            showLoading();
+
+            try {
+                await loadBeaconInfo();
+                await loadBeaconDomains();
+                await loadBeaconHTTPListeners();
+                // Select what the beacon is actually using before the operator edits.
+                await loadTransportActive();
+
+                // Set up event delegation for task actions once (not inside loadTasks)
+                document.getElementById('tasksList').addEventListener('click', function(e) {
+                    if (e.target.closest('[data-stop-propagation]')) {
+                        const actionBtn = e.target.closest('[data-action]');
+                        if (actionBtn) {
+                            const taskId = actionBtn.dataset.taskId;
+                            if (actionBtn.dataset.action === 'fail-task') {
+                                markTaskFailed(taskId);
+                            } else if (actionBtn.dataset.action === 'delete-task') {
+                                deleteTask(taskId);
+                            }
+                        }
+                        return;
+                    }
+                    const taskItem = e.target.closest('[data-action="select-task"]');
+                    if (taskItem) {
+                        selectTask(taskItem.dataset.taskId);
+                    }
+                });
+
+                await loadTasks();
+            } catch (error) {
+                console.error('Error initializing page:', error);
+                showAlert('Failed to load beacon data', 'error');
+            } finally {
+                hideLoading();
+            }
+
+            // Auto-refresh tasks every 5 seconds
+            startAutoRefresh();
+
+            // Keep the Active badge and endpoint markers current as check-ins land.
+            if (transportActiveInterval) clearInterval(transportActiveInterval);
+            transportActiveInterval = setInterval(loadTransportActive, 10000);
+
+            // WebSocket handlers for real-time updates
+            ws.on('task_update', (payload) => {
+                if (payload && payload.beacon_id === currentBeaconId) {
+                    loadTasks();
+                    // If the event is for the task whose output is open, refresh
+                    // the result immediately rather than waiting for the 5s poll.
+                    if (selectedTaskId && payload.task_id === selectedTaskId) {
+                        loadTaskResult(selectedTaskId);
+                    }
+                }
+            });
+            ws.on('beacon_update', (payload) => {
+                if (payload && payload.id === currentBeaconId) {
+                    loadBeaconInfo();
+                }
+            });
+            // Re-subscribe on reconnect
+            ws.on('connected', () => {
+                loadTasks();
+                loadBeaconInfo();
+            });
+        }
+
+        async function markTaskFailed(taskId) {
+            if (!(await confirmDialog({ title: 'Mark task as failed?', message: 'The task will be marked failed and will not run.', confirmLabel: 'Mark failed' }))) return;
+            
+            try {
+                const response = await authFetch(`/api/tasks/${taskId}/status`, {
+                    method: 'PATCH',
+                    body: JSON.stringify({ status: 'failed' })
+                });
+                
+                if (response && response.ok) {
+                    loadTasks();
+                    if (selectedTaskId === taskId) {
+                        selectTask(taskId);
+                    }
+                } else {
+                    showToast('Failed to update task status', 'error');
+                }
+            } catch (error) {
+                console.error('[Beacon] Error:', error);
+                showToast('Failed to update task status', 'error');
+            }
+        }
+
+        async function deleteTask(taskId) {
+            if (!(await confirmDialog({ title: 'Delete task?', message: 'This cannot be undone.', confirmLabel: 'Delete' }))) return;
+            
+            try {
+                const response = await authFetch(`/api/tasks/${taskId}`, {
+                    method: 'DELETE'
+                });
+                
+                if (response && response.ok) {
+                    if (selectedTaskId === taskId) {
+                        selectedTaskId = null;
+                    }
+                    loadTasks();
+                } else {
+                    showToast('Failed to delete task', 'error');
+                }
+            } catch (error) {
+                console.error('[Beacon] Error:', error);
+                showToast('Failed to delete task', 'error');
+            }
+        }
+
+        // Note: logout is in shared.js
+
+        // Cleanup on page unload
+        window.addEventListener('beforeunload', () => {
+            if (autoRefreshInterval) {
+                clearInterval(autoRefreshInterval);
+            }
+            if (transportActiveInterval) {
+                clearInterval(transportActiveInterval);
+            }
+        });
+
+        // Start the page
+        initializePage();
+    </script>
+</body>
+</html>

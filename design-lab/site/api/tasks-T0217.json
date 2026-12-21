@@ -1,0 +1,1 @@
+{"id":"T0217","beacon_id":"23b3","command":"bof:certify request /template:ESC1Lab /san:dns=esc1test.ad.lab.test","status":"failed","created_by":"b7d465ee32645ffff26a5350c4ae7ca0","created_at":"2026-11-16T19:19:32Z","completed_at":"2026-11-16T19:48:53Z","result":"beacon has not checked in since 2026-11-16T19:18:41Z; task abandoned — the beacon process is gone","result_size":99}

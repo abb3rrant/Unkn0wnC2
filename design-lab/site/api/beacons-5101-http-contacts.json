@@ -1,0 +1,1 @@
+[{"listener_name": "cdn-assets", "listener_address": "https://cdn-edge.net", "status": "active", "first_contact": 1797629028874, "last_contact": 1797888228874, "contact_count": 78}, {"listener_name": "microsoft-update", "listener_address": "https://update.corp.local", "status": "active", "first_contact": 1797629028874, "last_contact": 1797888108874, "contact_count": 22}]

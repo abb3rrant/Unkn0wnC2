@@ -1,0 +1,1 @@
+{"id": "D0010", "beacon_id": "0e72", "hostname": "SRV-FILE-01", "username": "CORP\\svc.backup", "os": "linux", "command": "id", "status": "completed", "created_at": "2026-12-21T21:24:48Z", "completed_at": "2026-12-21T21:24:50Z", "result": "uid=1002(svc.backup) gid=1002(svc.backup) groups=1002(svc.backup),100(users)", "result_size": 76}

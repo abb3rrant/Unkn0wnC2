@@ -1,0 +1,1 @@
+{"id": "D0014", "beacon_id": "487c", "hostname": "SRV-DC-02", "username": "CORP\\adm.jdoe", "os": "windows", "command": "bof:ldap whoami", "status": "completed", "created_at": "2026-12-21T21:39:48Z", "completed_at": "2026-12-21T21:39:54Z", "result": "dn: CN=adm.jdoe,OU=Admins,OU=Corp,DC=corp,DC=local\ngroups: Domain Admins, Enterprise Admins, Schema Admins", "result_size": 106}

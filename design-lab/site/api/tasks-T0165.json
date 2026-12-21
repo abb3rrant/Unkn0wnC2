@@ -1,0 +1,1 @@
+{"id":"T0165","beacon_id":"ba2c","command":"whoami","status":"completed","created_by":"b7d465ee32645ffff26a5350c4ae7ca0","created_at":"2026-11-07T17:15:42Z","sent_at":"2026-11-07T17:15:52Z","completed_at":"2026-11-07T17:15:52Z","result":"User: NT AUTHORITY\\SYSTEM\r\nAuth: NTLM\r\nImpersonation: None\r\nAdmin: True\r\n","result_size":73}

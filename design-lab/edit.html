@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unkn0wnC2 - HTML/CSS Lab</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body { display: flex; flex-direction: column; background: #0a0a0c; color: #e6e6e6;
+         font: 13px/1.4 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  .bar { display: flex; gap: 8px; align-items: center; padding: 8px 12px; background: #121217; border-bottom: 1px solid #26262d; flex-wrap: wrap; }
+  .bar .brand { font-weight: 700; font-size: 12px; letter-spacing: .05em; text-transform: uppercase; }
+  .bar .brand span { color: #ff4d4f; }
+  .bar select, .bar button { font: inherit; color: #e6e6e6; background: #1a1a21; border: 1px solid #2c2c35; border-radius: 6px; padding: 5px 9px; }
+  .bar button { cursor: pointer; }
+  .bar button:hover { border-color: #ff4d4f; }
+  .bar button.primary { background: #ff4d4f; border-color: #ff4d4f; color: #fff; }
+  .bar .status { color: #8a8a93; font-size: 12px; margin-left: auto; }
+  .split { flex: 1; display: grid; grid-template-columns: 1fr 1fr; min-height: 0; }
+  .editcol { display: flex; flex-direction: column; min-width: 0; border-right: 1px solid #26262d; }
+  .editcol textarea { flex: 1; width: 100%; resize: none; border: 0; outline: none; background: #0f0f13; color: #d8d8e0;
+        padding: 12px 14px; font: 12px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; tab-size: 2; white-space: pre; }
+  .prev { display: flex; flex-direction: column; min-width: 0; background: #000; }
+  .prev iframe { flex: 1; border: 0; width: 100%; background: #0b0b0d; }
+  .note { padding: 4px 12px; color: #6f6f79; font-size: 11px; border-bottom: 1px solid #26262d; background: #0f0f12; }
+</style>
+</head>
+<body>
+  <div class="bar">
+    <span class="brand">Unkn0wn<span>C2</span> · HTML/CSS Lab</span>
+    <select id="file" title="File to edit"></select>
+    <button id="save" class="primary">Save (Ctrl+S)</button>
+    <span style="width:1px;height:20px;background:#2c2c35"></span>
+    <select id="page" title="Preview page"></select>
+    <button id="reload">Reload preview</button>
+    <span class="status" id="status"></span>
+  </div>
+  <div class="note">This is a static copy of Archon's real pages (site/) - no live instance. Edits save to those files; fixtures in site/api drive the data.</div>
+  <div class="split">
+    <div class="editcol"><textarea id="code" spellcheck="false"></textarea></div>
+    <div class="prev"><iframe id="frame" src="/dashboard"></iframe></div>
+  </div>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const PAGES = [['dashboard','Dashboard'],['builder','Builder'],['listeners','Listeners'],['stager','Stager'],
+                 ['exfils','Exfils'],['logs','Logs'],['report','Report'],['users','Users'],['beacon','Beacon'],['login','Login']];
+  PAGES.forEach(([p, label]) => { const o = document.createElement('option'); o.value = p; o.textContent = label; $('page').appendChild(o); });
+  $('page').addEventListener('change', () => { $('frame').src = '/' + $('page').value; });
+
+  async function loadFiles() {
+    const r = await fetch('/__api/files'); const j = await r.json();
+    $('file').innerHTML = j.files.map(f => `<option>${f}</option>`).join('');
+    const cur = $('file').value;
+    if (j.files.includes(cur)) $('file').value = cur;
+    await loadFile();
+  }
+  async function loadFile() {
+    const path = $('file').value; if (!path) return;
+    const r = await fetch('/__api/file?path=' + encodeURIComponent(path));
+    const j = await r.json();
+    $('code').value = j.content || '';
+    if (path.startsWith('static/') === false && path.endsWith('.html')) {
+      const base = path.replace(/\.html$/, '');
+      if ([...$('page').options].some(o => o.value === base)) { $('page').value = base; $('frame').src = '/' + base; }
+    }
+    status('loaded ' + path);
+  }
+  $('file').addEventListener('change', loadFile);
+  $('reload').addEventListener('click', () => { const f = $('frame'); f.src = f.src; });
+
+  async function save() {
+    const path = $('file').value;
+    const r = await fetch('/__save', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ path, content: $('code').value }) });
+    const j = await r.json();
+    if (j.ok) { status('saved ' + j.path); $('reload').click(); } else status('save failed: ' + j.error);
+  }
+  $('save').addEventListener('click', save);
+  document.addEventListener('keydown', e => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); save(); }
+  });
+  function status(t) { $('status').textContent = t; clearTimeout(status._t); status._t = setTimeout(() => { $('status').textContent = ''; }, 3000); }
+
+  loadFiles();
+})();
+</script>
+</body>
+</html>
