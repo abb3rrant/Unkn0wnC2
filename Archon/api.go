@@ -4040,10 +4040,6 @@ func (api *APIServer) handleTasksPage(w http.ResponseWriter, r *http.Request) {
 	serveNoCache(w, r, filepath.Join(api.config.WebRoot, "tasks.html"))
 }
 
-func (api *APIServer) handleUsersPage(w http.ResponseWriter, r *http.Request) {
-	api.handleSettingsPage(w, r)
-}
-
 func (api *APIServer) handleExfilsPage(w http.ResponseWriter, r *http.Request) {
 	serveNoCache(w, r, filepath.Join(api.config.WebRoot, "exfils.html"))
 }
