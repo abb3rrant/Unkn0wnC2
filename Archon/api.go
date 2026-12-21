@@ -1649,7 +1649,12 @@ func (api *APIServer) handleListBeacons(w http.ResponseWriter, r *http.Request) 
 		total = len(beacons) // fallback to current page size
 	}
 
+	// Canonical envelope: `data` is the collection clients should read. `beacons`
+	// is kept for existing consumers and the web UI. New surfaces (the MCP server)
+	// should depend only on data/meta.
 	api.sendJSON(w, map[string]interface{}{
+		"success": true,
+		"data":    beacons,
 		"beacons": beacons,
 		"pagination": map[string]interface{}{
 			"total":  total,

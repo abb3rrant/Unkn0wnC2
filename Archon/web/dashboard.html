@@ -83,22 +83,22 @@
         <div class="stats-grid">
             <div class="stat-card">
                 <div class="label">Active Beacons</div>
-                <div class="value" id="beaconCount">0</div>
+                <div class="value" id="beaconCount">–</div>
                 <div class="subtitle">Connected clients</div>
             </div>
             <div class="stat-card">
                 <div class="label">DNS-Servers</div>
-                <div class="value" id="serverCount">0</div>
+                <div class="value" id="serverCount">–</div>
                 <div class="subtitle">DNS servers</div>
             </div>
             <div class="stat-card">
                 <div class="label">Pending Tasks</div>
-                <div class="value" id="taskCount">0</div>
+                <div class="value" id="taskCount">–</div>
                 <div class="subtitle">Queued commands</div>
             </div>
             <div class="stat-card">
                 <div class="label">Total Results</div>
-                <div class="value" id="resultCount">0</div>
+                <div class="value" id="resultCount">–</div>
                 <div class="subtitle">Completed tasks</div>
             </div>
         </div>
@@ -107,7 +107,7 @@
         <div class="section">
             <div class="section-header">
                 <h2 class="section-title">Active Beacons</h2>
-                <button class="btn-refresh" onclick="loadBeacons()">↻ Refresh</button>
+                <button class="btn-refresh" onclick="loadBeacons()"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="vertical-align:-1px;margin-right:4px"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><polyline points="21 3 21 9 15 9"/></svg>Refresh</button>
             </div>
             <input type="text" id="beaconSearch" placeholder="Filter by hostname, IP, user, OS..." aria-label="Filter beacons" style="width: 100%; padding: 10px 14px; margin-bottom: 15px; background: rgba(0,0,0,0.5); border: 1px solid rgba(255,51,51,0.2); border-left: 3px solid rgba(255,51,51,0.4); color: #e0e0e0; font-size: 14px; border-radius: 0;">
             <div id="bulkActionBar" class="bulk-action-bar">
@@ -128,7 +128,7 @@
         <div class="section">
             <div class="section-header">
                 <h2 class="section-title">DNS-Servers</h2>
-                <button class="btn-refresh" onclick="loadServers()">↻ Refresh</button>
+                <button class="btn-refresh" onclick="loadServers()"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="vertical-align:-1px;margin-right:4px"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><polyline points="21 3 21 9 15 9"/></svg>Refresh</button>
             </div>
             <div id="serversTable">
                 <div class="empty-state">
