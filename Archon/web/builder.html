@@ -3,8 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="icon" type="image/png" href="/static/logo.png">
-    <title>Builder - Unkn0wnC2</title>
+    <link rel="icon" href="/static/icons/favicon.ico" sizes="any">
+    <link rel="icon" type="image/png" sizes="32x32" href="/static/icons/archon-32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/static/icons/archon-16.png">
+    <link rel="apple-touch-icon" href="/static/icons/archon-180.png">
+    <title>Payloads - Unkn0wnC2</title>
     <link rel="stylesheet" href="/static/style.css">
     <style>
         .container {
@@ -22,11 +25,11 @@
 
         .builder-card-full {
             grid-column: 1 / -1;
-            order: 1;
+            order: -1;
         }
 
         .builder-card {
-            background: rgba(10, 10, 10, 0.98);
+            background: #08080a;
             border: 1px solid rgba(255, 51, 51, 0.15);
             border-top: 2px solid rgba(255, 51, 51, 0.3);
             border-radius: 0;
@@ -312,6 +315,7 @@
             color: #fff;
         }
     </style>
+    <link rel="stylesheet" href="/static/theme.css">
 </head>
 <body>
     <div class="loading-overlay" id="loadingOverlay">
@@ -320,81 +324,83 @@
     </div>
 
     <a class="skip-link" href="#main-content">Skip to content</a>
-    <nav class="navbar">
-        <div class="navbar-brand">Unkn0wnC2</div>
-        <div class="navbar-right">
+
+    <!-- Navigation Menu -->
+    <aside class="sidebar" id="sidebar">
+        <a class="sidebar-brand" href="/dashboard" aria-label="Unkn0wnC2 home">
+            <img class="brand-img" src="/static/icons/archon-64-t.png" alt="" width="36" height="36">
+            <span class="brand-name">Unkn0wn<b>C2</b></span>
+        </a>
+        <div class="eng-wrap" id="engWrap">
+            <button type="button" class="eng-current" id="engBtn" aria-haspopup="listbox" aria-expanded="false">
+                <span class="eng-dot" aria-hidden="true"></span>
+                <span class="eng-text"><span class="eng-kicker">Engagement</span><span class="eng-name" id="engName">Loading…</span></span>
+                <svg class="eng-chev" viewBox="0 0 24 24" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <div class="eng-menu" id="engMenu" role="listbox" hidden></div>
+        </div>
+        <nav class="sidebar-nav" aria-label="Primary">
+        <a href="/dashboard" class="side-link" title="Dashboard">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+            <span>Dashboard</span>
+        </a>
+        <a href="/tasks" class="side-link" title="Tasks">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+            <span>Tasks</span>
+        </a>
+        <a href="/builder" class="side-link active" aria-current="page" title="Payloads">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+            <span>Payloads</span>
+        </a>
+        <a href="/listeners" class="side-link" title="Listeners">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="2"/><path d="M16.24 7.76a6 6 0 0 1 0 8.49m-8.48-.01a6 6 0 0 1 0-8.49m11.31-2.82a10 10 0 0 1 0 14.14m-14.14 0a10 10 0 0 1 0-14.14"/></svg>
+            <span>Listeners</span>
+        </a>
+        <a href="/exfils" class="side-link" title="Exfils">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            <span>Exfils</span>
+        </a>
+        <a href="/logs" class="side-link" title="Logs">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+            <span>Logs</span>
+        </a>
+        <a href="/report" class="side-link" title="Report">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+            <span>Report</span>
+        </a>
+        <a href="/settings" class="side-link" id="usersNavBtn" title="Settings">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            <span>Settings</span>
+        </a>
+        </nav>
+        <div class="sidebar-foot">
+            <a class="side-bug" href="https://github.com/abb3rrant/Unkn0wnC2/issues" target="_blank" rel="noopener" title="Report a bug on GitHub" aria-label="Report a bug on GitHub">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l-1.5-2M15 6l1.5-2"/><rect x="8" y="6" width="8" height="12" rx="4"/><path d="M8 10H4M8 14H4M20 10h-4M20 14h-4M8 18l-3 2M16 18l3 2"/></svg>
+                <span>Report a bug</span>
+            </a>
             <div class="ws-status" id="wsStatus">
                 <div class="ws-status-dot"></div>
                 <span class="ws-status-text">Connecting...</span>
             </div>
             <div class="user-info">Logged in as <strong id="username">admin</strong></div>
             <button class="btn-logout" onclick="logout()">Logout</button>
+            <button type="button" class="side-toggle" id="sideToggle" aria-expanded="true" title="Collapse sidebar" aria-label="Collapse sidebar">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+                <span>Collapse</span>
+            </button>
         </div>
-    </nav>
-
-    <!-- Navigation Menu -->
-    <nav class="nav-menu" aria-label="Primary">
-        <a href="/dashboard" class="nav-btn">Dashboard</a>
-        <a href="/builder" class="nav-btn active" aria-current="page">Builder</a>
-        <a href="/listeners" class="nav-btn">HTTP Listeners</a>
-        <a href="/stager" class="nav-btn">Stager Sessions</a>
-        <a href="/exfils" class="nav-btn">Exfils</a>
-        <a href="/logs" class="nav-btn">Logs</a>
-        <a href="/report" class="nav-btn">Report</a>
-        <a href="/users" class="nav-btn" id="usersNavBtn">Users</a>
-
-    </nav>
+    </aside>
 
     <main class="container" id="main-content" tabindex="-1">
-        <h1 class="section-title">Component Builder</h1>
+        <header class="page-head">
+            <div class="page-head-main">
+                <h1 class="page-title">Payloads</h1>
+                <p class="page-desc">Build beacon clients that check in through your DNS servers.</p>
+            </div>
+        </header>
         <div id="alertContainer"></div>
 
         <div class="builder-grid">
-            <!-- DNS Server Builder -->
-            <div class="builder-card">
-                <div class="builder-title">DNS-Server</div>
-                <div class="builder-description">
-                    Build a new DNS C2 server for a specific domain. The server will connect to this Archon and handle beacon communications. Ensure you configure glue records.
-                </div>
-
-                <div class="form-group">
-                    <label class="form-label">Domain *</label>
-                    <input type="text" id="dnsServerDomain" class="form-input" placeholder="example.com" required>
-                    <div class="help-text">Domain this server will be authoritative for (NS records will be auto-generated as ns1/ns2.domain)</div>
-                </div>
-
-                <div class="form-group">
-                    <label class="form-label">Server Address *</label>
-                    <input type="text" id="dnsServerAddress" class="form-input" placeholder="1.2.3.4" required>
-                    <div class="help-text">Public IP address for A record responses (REQUIRED)</div>
-                </div>
-
-                <div class="advanced-toggle" onclick="toggleAdvanced('dnsServerAdvanced')">
-                    ▶ Advanced Options
-                </div>
-                <div id="dnsServerAdvanced" class="advanced-section">
-                    <div class="form-group">
-                        <label class="form-label">Encryption Key</label>
-                        <input type="text" id="dnsServerEncKey" class="form-input" placeholder="Auto-generated">
-                        <div class="help-text">Leave empty to auto-generate(recommended)</div>
-                    </div>
-                    <div class="form-group">
-                        <label class="form-label" style="display: flex; align-items: center; gap: 10px;">
-                            <input type="checkbox" id="dnsServerForwardDNS" style="width: 16px; height: 16px;">
-                            Enable DNS Forwarding
-                        </label>
-                        <div class="help-text">Forward non-C2 queries to upstream DNS. Disable to only respond to C2 traffic.</div>
-                    </div>
-                    <div class="form-group" id="dnsServerUpstreamGroup">
-                        <label class="form-label">Upstream DNS</label>
-                        <input type="text" id="dnsServerUpstream" class="form-input" placeholder="8.8.8.8:53" value="8.8.8.8:53">
-                        <div class="help-text">DNS server to forward non-C2 queries to</div>
-                    </div>
-                </div>
-
-                <button class="btn-build" onclick="buildDNSServer()">Build DNS-Server</button>
-            </div>
-
             <!-- Client Builder -->
             <div class="builder-card builder-card-full">
                 <div class="builder-title">Beacon Client</div>
@@ -407,7 +413,7 @@
                     <div id="clientDNSServersList" style="background: rgba(255, 255, 255, 0.05); padding: 10px; border-radius: 4px; min-height: 40px; color: #444;">
                         Loading DNS servers...
                     </div>
-                    <div class="help-text">Select which DNS servers to embed. Beacon will rotate through selected domains.</div>
+                    <div class="help-text">Select which DNS servers to embed. Beacon will rotate through selected domains. DNS servers are added and managed in <a href="/listeners" style="color: rgba(255, 51, 51, 0.9);">Listeners</a>.</div>
                 </div>
 
                 <div class="form-group">
@@ -554,7 +560,7 @@
                         </label>
                         <div class="form-hint" style="font-size:11px; color:#666; margin-top:4px;">
                             Splits the initial CHK into 3 smaller DNS queries sent across consecutive check-in
-                            intervals. Works with Shadow Mesh — stages can hit different DNS servers.
+                            intervals. Works with Shadow Mesh - stages can hit different DNS servers.
                         </div>
                     </div>
 
@@ -744,88 +750,6 @@
                 </div>
             </div>
 
-            <!-- Stager Builder -->
-            <div class="builder-card">
-                <div class="builder-title">Stager</div>
-                <div class="builder-description">
-                    Build a DNS-based stager that downloads and executes the full beacon. Used for initial access with minimal footprint.
-                </div>
-
-                <div class="form-group">
-                    <label class="form-label">Client Binary *</label>
-                    <select id="stagerClientBinary" class="form-select">
-                        <option value="" disabled selected>Loading...</option>
-                    </select>
-                    <div class="help-text">Pre-built beacon to deploy via stager 
-                        <button onclick="loadClientBinaries(); return false;" style="background: none; border: none; color: rgba(255, 51, 51, 0.8); cursor: pointer; padding: 0 5px;">Refresh</button>
-                    </div>
-                </div>
-
-                <div class="form-group">
-                    <label class="form-label">Platform *</label>
-                    <select id="stagerPlatform" class="form-select">
-                        <option value="linux">Linux</option>
-                        <option value="windows">Windows</option>
-                    </select>
-                </div>
-
-                <div class="form-group">
-                    <label class="form-label">Architecture *</label>
-                    <select id="stagerArchitecture" class="form-select">
-                        <option value="amd64">x86_64 (amd64)</option>
-                        <option value="386">x86 (32-bit)</option>
-                        <option value="arm64">ARM 64-bit (arm64)</option>
-                        <option value="armv7l">ARM v7 (armv7l)</option>
-                        <option value="arm">ARM (generic)</option>
-                    </select>
-                </div>
-
-                <div class="form-group">
-                    <label class="form-label" style="display: flex; align-items: center; gap: 10px;">
-                        <input type="checkbox" id="stagerStaticLink" checked style="width: 16px; height: 16px;">
-                        Static Linking
-                    </label>
-                    <div class="help-text">Static binaries work on any glibc version but are ~50-100KB larger</div>
-                </div>
-
-                <div class="form-group">
-                    <label class="form-label">Payload URL</label>
-                    <input type="text" id="stagerPayloadURL" class="form-input" placeholder="http://example.com/beacon.bin">
-                    <div class="help-text">Optional: Download from HTTP instead of DNS</div>
-                </div>
-
-                <div class="form-group">
-                    <label class="form-label">DNS Resolver</label>
-                    <input type="text" id="stagerResolver" class="form-input" placeholder="Leave empty for system resolver">
-                    <div class="help-text">Specify resolver IP (e.g., 8.8.8.8) or leave empty to use host's configured DNS</div>
-                </div>
-
-                <div class="advanced-toggle" onclick="toggleAdvanced('stagerAdvanced')">
-                    ▶ Advanced Options
-                </div>
-                <div id="stagerAdvanced" class="advanced-section">
-                    <div class="form-group">
-                        <label class="form-label">Jitter Between Bursts (ms)</label>
-                        <div class="form-row">
-                            <input type="number" id="stagerJitterMin" class="form-input" placeholder="Min (ms)" value="60000" min="0">
-                            <input type="number" id="stagerJitterMax" class="form-input" placeholder="Max (ms)" value="120000" min="0">
-                        </div>
-                        <div class="help-text">Random delay between bursts (60-120s default for stealth)</div>
-                    </div>
-                    <div class="form-group">
-                        <label class="form-label">Chunks Per Burst</label>
-                        <input type="number" id="stagerChunksPerBurst" class="form-input" value="5" min="1">
-                        <div class="help-text">Number of chunks to request rapidly before pausing (5 default)</div>
-                    </div>
-                    <div class="form-group">
-                        <label class="form-label">Burst Pause (ms)</label>
-                        <input type="number" id="stagerBurstPause" class="form-input" value="120000" min="0">
-                        <div class="help-text">Additional fixed pause between bursts (120s default)</div>
-                    </div>
-                </div>
-
-                <button class="btn-build" onclick="buildStager()">Build Stager</button>
-            </div>
         </div>
 
         <!-- Saved Builds Section -->
@@ -834,7 +758,7 @@
             <div class="builder-description">
                 Download or delete previously built binaries
             </div>
-            <div id="buildsContainer" style="margin-top: 20px;">
+            <div id="buildsContainer" style="margin-top: 20px;" data-skeleton="3" data-skeleton-cols="4">
                 <div style="text-align: center; color: #444; padding: 20px;">Loading builds...</div>
             </div>
         </div>
@@ -842,9 +766,12 @@
     </main>
 
     <script src="/static/shared.js"></script>
+    <script src="/static/engagement.js"></script>
+    <script src="/static/sidebar.js"></script>
+    <script src="/static/composer.js"></script>
     <script>
         const API_BASE = window.location.origin;
-        const BUILD_TYPES_WITH_TIMING = new Set(['client', 'stager']);
+        const BUILD_TYPES_WITH_TIMING = new Set(['client']);
 
         // Use escapeHtml from shared.js; alias for backward compat within this file
         const escapeHTML = escapeHtml;
@@ -974,120 +901,6 @@
 
             } catch (error) {
                 console.error('Failed to load DNS servers:', error);
-            }
-        }
-
-        async function loadClientBinaries() {
-            try {
-                console.log('[Builder] Fetching client binaries');
-                const response = await authFetch('/api/builder/client-binaries');
-                if (!response) {
-                    console.error('[Builder] Failed to fetch client binaries - no response');
-                    return;
-                }
-
-                const binaries = await response.json();
-                console.log('[Builder] Loaded', binaries.length, 'client binaries');
-                
-                const stagerSelect = document.getElementById('stagerClientBinary');
-
-                stagerSelect.innerHTML = '<option value="">Select a client binary</option>';
-                
-                if (!binaries || binaries.length === 0) {
-                    console.warn('[Builder] No client binaries available');
-                    stagerSelect.innerHTML = '<option value="" disabled>No client binaries available - build a client first</option>';
-                    return;
-                }
-
-                binaries.forEach((binary) => {
-                    const option = document.createElement('option');
-                    option.value = binary.id;
-                    const sizeMB = (binary.compressed_size / 1024 / 1024).toFixed(2);
-                    const createdDate = new Date(binary.created_at * 1000).toLocaleDateString();
-                    option.textContent = `${binary.os}/${binary.arch} - ${sizeMB}MB (${binary.total_chunks} chunks) - ${createdDate}`;
-                    stagerSelect.appendChild(option);
-                });
-            } catch (error) {
-                console.error('[Builder] Failed to load client binaries:', error);
-                showAlert('Failed to load client binaries. Check console for details.', 'error');
-            }
-        }
-
-        async function buildDNSServer() {
-            const domain = document.getElementById('dnsServerDomain').value.trim();
-            const upstream = document.getElementById('dnsServerUpstream').value.trim();
-            const address = document.getElementById('dnsServerAddress').value.trim();
-            const encKey = document.getElementById('dnsServerEncKey').value.trim();
-            const forwardDNS = document.getElementById('dnsServerForwardDNS').checked;
-
-            if (!domain) {
-                showAlert('Domain is required', 'error');
-                return;
-            }
-
-            if (!address) {
-                showAlert('Server address is required for A records', 'error');
-                return;
-            }
-
-            if (forwardDNS) {
-                _pendingBuild = () => executeDNSServerBuild(domain, upstream, address, encKey, forwardDNS);
-                document.getElementById('buildWarningBody').innerHTML =
-                    '<p><strong style="color:#f44336;">DNS forwarding is enabled.</strong> ' +
-                    'An open DNS forwarder on a public IP can be abused for <strong>DNS amplification attacks</strong>. ' +
-                    'Only enable this if you need the server to blend in as a legitimate resolver. ' +
-                    'Consider rate-limiting or firewall rules on UDP/53.</p>';
-                document.getElementById('buildWarningModal').style.display = 'flex';
-                return;
-            }
-
-            executeDNSServerBuild(domain, upstream, address, encKey, forwardDNS);
-        }
-
-        async function executeDNSServerBuild(domain, upstream, address, encKey, forwardDNS) {
-            showBuildLoading('Building DNS server... This may take a minute');
-
-            try {
-                const response = await authFetch('/api/builder/dns-server', {
-                    method: 'POST',
-                    body: JSON.stringify({
-                        domain,
-                        ns1: '', // Will be auto-generated as ns1.domain
-                        ns2: '', // Will be auto-generated as ns2.domain
-                        upstream_dns: upstream || '8.8.8.8:53',
-                        server_address: address,
-                        encryption_key: encKey || '',
-                        forward_dns: forwardDNS
-                    })
-                });
-
-                if (!response) {
-                    throw new Error('Authentication failed or network error');
-                }
-
-                if (response.ok) {
-                    const payload = await response.json();
-                    const info = (payload && payload.data) || {};
-                    const note = info.download_path ? ` Saved at ${info.download_path}.` : '';
-                    const message = (payload && payload.message) || 'DNS server build saved.';
-                    showAlert(`${message}${note}`, 'success');
-                    await loadDNSServers(); // Refresh server list
-                    await loadBuilds(); // Refresh builds list
-                } else {
-                    let errorMsg = 'Build failed';
-                    try {
-                        const error = await response.json();
-                        errorMsg = error.message || error.error || errorMsg;
-                    } catch (e) {
-                        errorMsg = `HTTP ${response.status}: ${response.statusText}`;
-                    }
-                    throw new Error(errorMsg);
-                }
-            } catch (error) {
-                console.error('Build error:', error);
-                showAlert(`Build failed: ${error.message}`, 'error');
-            } finally {
-                hideBuildLoading();
             }
         }
 
@@ -1323,20 +1136,20 @@
                 const encLabel = phaseEnc ? 'AES-GCM' : 'plain base36';
 
                 if (maxPayload > 0 && enc > maxPayload) {
-                    extra = '\nWARN: encoded query ~' + enc + ' chars exceeds max payload ' + maxPayload + ' — query will fail!';
+                    extra = '\nWARN: encoded query ~' + enc + ' chars exceeds max payload ' + maxPayload + ' - query will fail!';
                     color = '#f44336';
                 } else if (fqdn.length > 253) {
-                    extra = '\nWARN: FQDN ' + fqdn.length + ' chars — exceeds 253 limit!';
+                    extra = '\nWARN: FQDN ' + fqdn.length + ' chars - exceeds 253 limit!';
                     color = '#f44336';
                 } else if (phaseFmt && !usedFormat) {
-                    extra = '\n↳ format too small (' + xSlots + ' X-slots, need ' + enc + ') — falls back to default labels';
+                    extra = '\n↳ format too small (' + xSlots + ' X-slots, need ' + enc + ') - falls back to default labels';
                     color = '#ff9800';
                 }
 
                 const fmtNote = usedFormat ? 'uses format' : 'default labels';
                 return '<div style="margin-bottom:8px;">' +
                     '<div style="color:rgba(255,51,51,0.6);font-size:11px;margin-bottom:4px;text-transform:uppercase;letter-spacing:0.5px;">' +
-                    label + ' <span style="color:#555">— ' + subtitle + ' (' + fmtNote + ', ' + encLabel + qtLabel + ')</span></div>' +
+                    label + ' <span style="color:#555">- ' + subtitle + ' (' + fmtNote + ', ' + encLabel + qtLabel + ')</span></div>' +
                     '<code style="display:block;background:rgba(0,0,0,0.5);border:1px solid rgba(255,51,51,0.1);padding:8px 10px;border-radius:4px;' +
                     'font-family:monospace;font-size:11px;color:' + color + ';word-break:break-all;white-space:pre-wrap;">' +
                     fqdn + extra + '</code></div>';
@@ -1415,7 +1228,7 @@
             const exfilQTLabel = exfilQT === 'A' ? ' [A record]' : ' [TXT]';
             const exfilEncLabel = exfilEnc ? 'AES-GCM' : 'plain base36';
             document.getElementById('previewCheckinInterval').textContent =
-                sleepMin === sleepMax ? sleepMin + 's' : sleepMin + 's – ' + sleepMax + 's';
+                sleepMin === sleepMax ? sleepMin + 's' : sleepMin + 's - ' + sleepMax + 's';
             document.getElementById('previewMaxBytes').textContent = maxRawBytes + ' bytes (' + exfilEncLabel + exfilQTLabel + ')';
 
             const numChunks = 100;
@@ -1493,7 +1306,7 @@
             if (unencPhases.length > 0) {
                 warnings.push(
                     '<p><strong style="color:#f44336;">Encryption disabled for: ' + unencPhases.join(', ') + '.</strong> ' +
-                    'Traffic for those phases will be plain base36 — readable in DNS logs.</p>'
+                    'Traffic for those phases will be plain base36 - readable in DNS logs.</p>'
                 );
             }
 
@@ -1601,89 +1414,6 @@
             }
         }
 
-        async function buildStager() {
-            const clientBinaryID = document.getElementById('stagerClientBinary').value;
-            const platform = document.getElementById('stagerPlatform').value;
-            const architecture = document.getElementById('stagerArchitecture').value;
-            const payloadURL = document.getElementById('stagerPayloadURL').value.trim();
-            const jitterMin = parseInt(document.getElementById('stagerJitterMin').value, 10) || 60000;
-            const jitterMax = parseInt(document.getElementById('stagerJitterMax').value, 10) || 120000;
-            const chunksPerBurst = parseInt(document.getElementById('stagerChunksPerBurst').value, 10) || 5;
-            const burstPause = parseInt(document.getElementById('stagerBurstPause').value, 10) || 120000;
-            const staticLink = document.getElementById('stagerStaticLink').checked;
-            const resolver = document.getElementById('stagerResolver').value.trim();
-
-            if (!clientBinaryID) {
-                showAlert('Please select a client binary', 'error');
-                return;
-            }
-
-            if (jitterMin > jitterMax) {
-                showAlert('Jitter min must be <= jitter max', 'error');
-                return;
-            }
-
-            showBuildLoading('Building stager... This may take a minute');
-
-            try {
-                const response = await authFetch('/api/builder/stager', {
-                    method: 'POST',
-                    body: JSON.stringify({
-                        client_binary_id: clientBinaryID,
-                        platform,
-                        architecture,
-                        payload_url: payloadURL,
-                        jitter_min_ms: jitterMin,
-                        jitter_max_ms: jitterMax,
-                        chunks_per_burst: chunksPerBurst,
-                        burst_pause_ms: burstPause,
-                        static_link: staticLink,
-                        resolver: resolver
-                    })
-                });
-
-                if (!response) {
-                    throw new Error('Build failed');
-                }
-
-                if (response.ok) {
-                    const payload = await response.json();
-                    const info = (payload && payload.data) || {};
-                    const note = info.download_path ? ` Saved at ${info.download_path}.` : '';
-                    const message = (payload && payload.message) || 'Stager build saved.';
-                    showAlert(`${message}${note}`, 'success');
-                    await loadBuilds(); // Refresh builds list
-                } else {
-                    const error = await response.json();
-                    throw new Error(error.message || 'Build failed');
-                }
-            } catch (error) {
-                showAlert(`Build failed: ${error.message}`, 'error');
-            } finally {
-                hideBuildLoading();
-            }
-        }
-
-        // Toggle upstream DNS field visibility based on forwarding checkbox
-        function setupForwardDNSToggle() {
-            const checkbox = document.getElementById('dnsServerForwardDNS');
-            const upstreamGroup = document.getElementById('dnsServerUpstreamGroup');
-
-            function updateVisibility() {
-                upstreamGroup.style.display = checkbox.checked ? 'block' : 'none';
-            }
-
-            checkbox.addEventListener('change', updateVisibility);
-            updateVisibility(); // Set initial state
-        }
-
-        // Initialize
-        loadDNSServers();
-        loadClientBinaries();
-        loadBuilds();
-        loadHTTPProfiles();
-        setupForwardDNSToggle();
-
         async function loadBuilds() {
             try {
                 const response = await authFetch('/api/builder/builds');
@@ -1710,7 +1440,6 @@
                 const typeNames = {
                     'dns-server': 'DNS Servers',
                     'client': 'Clients',
-                    'stager': 'Stagers',
                     'exfil': 'Exfil Clients (legacy)'
                 };
 
@@ -1784,9 +1513,7 @@
         }
 
         async function deleteBuild(path, name) {
-            if (!confirm(`Delete build "${name}"?`)) {
-                return;
-            }
+            if (!(await confirmDialog({ title: 'Delete build?', message: `Delete build "${name}"? This cannot be undone.`, confirmLabel: 'Delete' }))) return;
 
             try {
                 const response = await authFetch(`/api/builder/builds/delete?path=${encodeURIComponent(path)}`, {

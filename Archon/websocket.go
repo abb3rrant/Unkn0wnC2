@@ -34,6 +34,7 @@ type WebSocketClient struct {
 	send      chan []byte
 	userID    string
 	username  string
+	scope     string // engagement id the client is viewing; "" = global (admin)
 	authorize func() bool
 	expiresAt time.Time
 }
@@ -101,8 +102,16 @@ func (h *WebSocketHub) Run() {
 				continue
 			}
 
+			// Engagement-scoped clients only receive events for objects that
+			// belong to their engagement. Global events (logs, notifications)
+			// are reserved for unscoped admin sessions.
+			eventScope, scoped := wsMessageEngagement(message.Type, message.Payload)
+
 			h.mutex.RLock()
 			for client := range h.clients {
+				if client.scope != "" && (!scoped || eventScope != client.scope) {
+					continue
+				}
 				select {
 				case client.send <- data:
 				default:
@@ -244,6 +253,67 @@ func (api *APIServer) websocketSessionAuthorized(claims *Claims) bool {
 	return err == nil && allowed
 }
 
+// wsScopeResolver resolves the engagement that owns the object an event refers
+// to. It is installed by the API server (it needs the database). ok=false means
+// the event is global (logs, notifications) and is only sent to unscoped admins.
+var wsScopeResolver func(msgType string, payload interface{}) (string, bool)
+
+func wsMessageEngagement(msgType string, payload interface{}) (string, bool) {
+	if wsScopeResolver == nil {
+		return "", false
+	}
+	return wsScopeResolver(msgType, payload)
+}
+
+func (api *APIServer) resolveWSMessageScope(msgType string, payload interface{}) (string, bool) {
+	raw, err := json.Marshal(payload)
+	if err != nil {
+		return "", false
+	}
+	var m map[string]interface{}
+	if err := json.Unmarshal(raw, &m); err != nil {
+		return "", false
+	}
+	str := func(keys ...string) string {
+		for _, k := range keys {
+			if v, ok := m[k].(string); ok && v != "" {
+				return v
+			}
+		}
+		return ""
+	}
+	var scope string
+	switch msgType {
+	case "beacon_update":
+		id := str("id", "beacon_id")
+		if id == "" {
+			return "", false
+		}
+		_ = api.db.db.QueryRow(`SELECT COALESCE(engagement_id,'') FROM beacons WHERE id=?`, id).Scan(&scope)
+	case "task_update":
+		if id := str("beacon_id"); id != "" {
+			_ = api.db.db.QueryRow(`SELECT COALESCE(engagement_id,'') FROM beacons WHERE id=?`, id).Scan(&scope)
+		} else if tid := str("task_id", "id"); tid != "" {
+			_ = api.db.db.QueryRow(`SELECT COALESCE(b.engagement_id,'') FROM tasks t JOIN beacons b ON b.id=t.beacon_id WHERE t.id=?`, tid).Scan(&scope)
+		}
+	case "exfil_update":
+		sid := str("session_id", "id")
+		if sid == "" {
+			return "", false
+		}
+		_ = api.db.db.QueryRow(`SELECT COALESCE(d.engagement_id,'') FROM exfil_transfers t JOIN dns_servers d ON d.id=t.source_dns WHERE t.session_id=?`, sid).Scan(&scope)
+	case "dns_server_update":
+		id := str("id", "server_id")
+		if id == "" {
+			return "", false
+		}
+		_ = api.db.db.QueryRow(`SELECT COALESCE(engagement_id,'') FROM dns_servers WHERE id=?`, id).Scan(&scope)
+	default:
+		return "", false
+	}
+	return scope, scope != ""
+}
+
 // handleWebSocket handles WebSocket upgrade requests
 func (api *APIServer) handleWebSocket(w http.ResponseWriter, r *http.Request) {
 	// Verify authentication from cookie
@@ -278,6 +348,16 @@ func (api *APIServer) handleWebSocket(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	// The client tells us which engagement view it is showing. Non-admin
+	// operators must be members of that engagement; admins may stay unscoped.
+	scope := strings.TrimSpace(r.URL.Query().Get("engagement"))
+	if operator.Role != "admin" {
+		if scope == "" || !api.db.IsEngagementMember(scope, operator.ID) {
+			http.Error(w, "engagement scope required", http.StatusForbidden)
+			return
+		}
+	}
+
 	conn, err := upgrader.Upgrade(w, r, nil)
 	if err != nil {
 		LogError("WebSocket upgrade failed: %v", err)
@@ -290,6 +370,7 @@ func (api *APIServer) handleWebSocket(w http.ResponseWriter, r *http.Request) {
 		send:      make(chan []byte, 256),
 		userID:    operator.ID,
 		username:  operator.Username,
+		scope:     scope,
 		authorize: func() bool { return api.websocketSessionAuthorized(claims) },
 	}
 	if claims.ExpiresAt != nil {
@@ -384,6 +465,9 @@ type LogEntry struct {
 
 // handleGetLogs returns log file contents
 func (api *APIServer) handleGetLogs(w http.ResponseWriter, r *http.Request) {
+	if !api.requireAdminScope(w, r) {
+		return
+	}
 	logType := r.URL.Query().Get("type") // "archon" or "dns-server"
 	lines := r.URL.Query().Get("lines")
 	if lines == "" {
@@ -589,6 +673,9 @@ func logFileMetadata(entry os.DirEntry) (map[string]interface{}, error) {
 }
 
 func (api *APIServer) handleListLogFiles(w http.ResponseWriter, r *http.Request) {
+	if !api.requireAdminScope(w, r) {
+		return
+	}
 	logDirs := []string{"/opt/unkn0wnc2/logs", "./logs"}
 
 	var files []map[string]interface{}
@@ -626,6 +713,9 @@ func (api *APIServer) handleListLogFiles(w http.ResponseWriter, r *http.Request)
 
 // handleGetInfrastructure returns infrastructure map data
 func (api *APIServer) handleGetInfrastructure(w http.ResponseWriter, r *http.Request) {
+	if !api.requireAdminScope(w, r) {
+		return
+	}
 	// Get Archon info
 	archon := map[string]interface{}{
 		"id":      "archon",
@@ -770,6 +860,20 @@ func (api *APIServer) handleBulkTaskAction(w http.ResponseWriter, r *http.Reques
 		return
 	}
 
+	scope, scopeErr := api.engagementScope(r)
+	if scopeErr != nil {
+		api.sendError(w, http.StatusForbidden, scopeErr.Error())
+		return
+	}
+	if scope != "" {
+		for _, taskID := range req.TaskIDs {
+			if !api.scopedTaskExists(taskID, scope) {
+				api.sendError(w, http.StatusNotFound, "task not found")
+				return
+			}
+		}
+	}
+
 	var successCount, failCount int
 
 	for _, taskID := range req.TaskIDs {
@@ -834,6 +938,20 @@ func (api *APIServer) handleBulkBeaconTask(w http.ResponseWriter, r *http.Reques
 	if api.db == nil {
 		api.sendError(w, http.StatusInternalServerError, "Database not initialized")
 		return
+	}
+
+	scope, scopeErr := api.engagementScope(r)
+	if scopeErr != nil {
+		api.sendError(w, http.StatusForbidden, scopeErr.Error())
+		return
+	}
+	if scope != "" {
+		for _, beaconID := range req.BeaconIDs {
+			if !api.scopedBeaconExists(beaconID, scope) {
+				api.sendError(w, http.StatusNotFound, "beacon not found")
+				return
+			}
+		}
 	}
 
 	// Get operator info from request headers (set by auth middleware)

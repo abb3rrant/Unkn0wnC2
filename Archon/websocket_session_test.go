@@ -20,7 +20,11 @@ func TestWebSocketSessionAuthorizationLifetime(t *testing.T) {
 			idle := strings.HasSuffix(scenario, "-idle")
 			const secret = "0123456789abcdef0123456789abcdef" //gitleaks:allow -- deterministic test fixture
 			db := newTestProfileDB(t)
-			if err := db.CreateOperator("ws-auth-user", "ws-auth-user", "test-password", "viewer", ""); err != nil {
+			if err := db.CreateOperator("ws-auth-user", "ws-auth-user", "test-password", "admin", ""); err != nil {
+				t.Fatal(err)
+			}
+			// Keep a second admin so the "disable" scenario can deactivate the first.
+			if err := db.CreateOperator("ws-other-admin", "ws-other-admin", "test-password", "admin", ""); err != nil {
 				t.Fatal(err)
 			}
 			expiry := time.Now().Add(time.Hour)

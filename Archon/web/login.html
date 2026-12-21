@@ -3,7 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="icon" type="image/png" href="/static/logo.png">
+    <link rel="icon" href="/static/icons/favicon.ico" sizes="any">
+    <link rel="icon" type="image/png" sizes="32x32" href="/static/icons/archon-32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/static/icons/archon-16.png">
+    <link rel="apple-touch-icon" href="/static/icons/archon-180.png">
     <title>Unkn0wnC2 - Archon Controller</title>
     <style>
         * {
@@ -23,7 +26,7 @@
         }
 
         .login-container {
-            background: rgba(10, 10, 10, 0.98);
+            background: #08080a;
             border: 1px solid rgba(255, 51, 51, 0.2);
             border-left: 3px solid rgba(255, 51, 51, 0.4);
             clip-path: polygon(0 0, 100% 0, 100% calc(100% - 20px), calc(100% - 20px) 100%, 0 100%);
@@ -94,7 +97,7 @@
             width: 100%;
             padding: 12px 15px;
             padding-left: 20px;
-            background: rgba(10, 10, 10, 0.98);
+            background: #08080a;
             border: none;
             border-left: 2px solid rgba(255, 51, 51, 0.3);
             border-bottom: 1px solid rgba(255, 51, 51, 0.1);
@@ -212,11 +215,14 @@
             color: #666;
             font-size: 12px;
         }
+            .login-logo { width: 96px; height: 96px; display: block; margin: 0 auto 12px; border-radius: 12px; }
     </style>
+    <link rel="stylesheet" href="/static/theme.css">
 </head>
 <body>
     <div class="login-container">
         <div class="logo">
+            <img src="/static/icons/archon-128-t.png" alt="" class="login-logo">
             <h1>Unkn0wnC2</h1>
             <div class="subtitle">ARCHON CONTROLLER</div>
         </div>

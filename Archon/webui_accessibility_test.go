@@ -11,19 +11,19 @@ func TestWebUIAccessibleNavigation(t *testing.T) {
 	pages := map[string]string{
 		"dashboard.html": "/dashboard", "beacon.html": "/dashboard",
 		"builder.html": "/builder", "listeners.html": "/listeners",
-		"listener.html": "/listeners", "stager.html": "/stager",
+		"listener.html": "/listeners", "tasks.html": "/tasks",
 		"exfils.html": "/exfils", "logs.html": "/logs",
-		"report.html": "/report", "users.html": "/users",
+		"report.html": "/report", "settings.html": "/settings",
 	}
-	navRe := regexp.MustCompile(`(?s)<nav class="nav-menu" aria-label="Primary">(.*?)</nav>`)
+	navRe := regexp.MustCompile(`(?s)<aside class="sidebar"[^>]*>(.*?)</aside>`)
 	linkRe := regexp.MustCompile(`<a href="([^"]+)"[^>]*>`)
-	wantLinks := "/dashboard,/builder,/listeners,/stager,/exfils,/logs,/report,/users"
+	wantLinks := "/dashboard,/tasks,/builder,/listeners,/exfils,/logs,/report,/settings"
 	for page, active := range pages {
 		t.Run(page, func(t *testing.T) {
 			html := readWebFile(t, page)
 			nav := navRe.FindStringSubmatch(html)
 			if len(nav) != 2 {
-				t.Fatal("missing labelled primary navigation landmark")
+				t.Fatal("missing sidebar navigation landmark")
 			}
 			var links []string
 			current := ""
@@ -43,8 +43,8 @@ func TestWebUIAccessibleNavigation(t *testing.T) {
 				t.Errorf("current section = %q, want %q", current, active)
 			}
 			skip := strings.Index(html, `<a class="skip-link" href="#main-content">Skip to content</a>`)
-			if skip < 0 || skip > strings.Index(html, `<nav class="navbar">`) {
-				t.Error("skip link must precede header controls")
+			if skip < 0 || skip > strings.Index(html, `<aside class="sidebar"`) {
+				t.Error("skip link must precede sidebar controls")
 			}
 			if strings.Count(html, `<main class="container" id="main-content" tabindex="-1">`) != 1 || strings.Count(html, "</main>") != 1 {
 				t.Error("expected one focusable main content landmark")

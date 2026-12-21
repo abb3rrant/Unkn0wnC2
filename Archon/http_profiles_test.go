@@ -6,11 +6,18 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 )
 
 // newTestProfileDB creates a migrated database in a temp file.
 func newTestProfileDB(t *testing.T) *MasterDatabase {
 	t.Helper()
+
+	// Each test gets its own database, so the beacon persist throttle must not
+	// carry state between tests that reuse fixture beacon ids.
+	beaconPersistGate.Lock()
+	beaconPersistGate.last = make(map[string]time.Time)
+	beaconPersistGate.Unlock()
 
 	path := filepath.Join(t.TempDir(), "profiles-test.db")
 	db, err := NewMasterDatabase(path)
