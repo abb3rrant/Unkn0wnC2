@@ -16,6 +16,7 @@ import (
 var knownCapabilities = map[string]bool{
 	"admin":             true,
 	"beacons:read":      true,
+	"beacons:write":     true,
 	"tasks:read":        true,
 	"tasks:write":       true,
 	"results:read":      true,
@@ -34,8 +35,13 @@ var knownCapabilities = map[string]bool{
 // being reachable by every token by default.
 func requiredCapability(method, path string) string {
 	p := strings.TrimPrefix(path, "/api")
+	get := method == http.MethodGet || method == http.MethodHead
 
 	switch {
+	// Any valid token may read its own identity and metadata (caps, egress,
+	// engagement) so an MCP server can discover what it is allowed to do.
+	case p == "/auth/me", p == "/auth/logout":
+		return ""
 	case strings.HasPrefix(p, "/tokens"):
 		return "admin"
 	case strings.HasPrefix(p, "/operators"):
@@ -43,22 +49,38 @@ func requiredCapability(method, path string) string {
 	case strings.HasPrefix(p, "/engagements"):
 		return "engagements:write"
 	case strings.HasPrefix(p, "/builder"), strings.HasPrefix(p, "/builds"):
-		if method == http.MethodGet {
+		if get {
 			return "builds:read"
 		}
 		return "builds:write"
-	case strings.HasPrefix(p, "/listeners"), strings.HasPrefix(p, "/http-profiles"),
-		strings.HasPrefix(p, "/http/profiles"), strings.HasPrefix(p, "/profiles"):
-		if method == http.MethodGet {
+	case strings.HasPrefix(p, "/listeners"), strings.HasPrefix(p, "/dns-servers"):
+		if get {
 			return "listeners:read"
 		}
+		return "listeners:write"
+	case strings.HasPrefix(p, "/http/profiles"), strings.HasPrefix(p, "/http/profile-template"),
+		strings.HasPrefix(p, "/http/assignments"), strings.HasPrefix(p, "/http-profiles"),
+		strings.HasPrefix(p, "/profiles"):
+		if get {
+			return "listeners:read"
+		}
+		return "listeners:write"
+	case strings.HasPrefix(p, "/http/transport"):
 		return "listeners:write"
 	case strings.HasPrefix(p, "/logs"):
 		return "logs:read"
 	case strings.HasPrefix(p, "/exfil"):
-		return "exfil:read"
+		if get {
+			return "exfil:read"
+		}
+		return "admin"
+	case strings.HasPrefix(p, "/stats"), strings.HasPrefix(p, "/timeline"):
+		if get {
+			return "beacons:read"
+		}
+		return "admin"
 	case strings.HasPrefix(p, "/tasks"):
-		if method == http.MethodGet {
+		if get {
 			if strings.HasSuffix(p, "/result") {
 				return "results:read"
 			}
@@ -66,14 +88,16 @@ func requiredCapability(method, path string) string {
 		}
 		return "tasks:write"
 	case strings.HasPrefix(p, "/beacons"):
-		if method == http.MethodGet {
+		if get {
 			return "beacons:read"
 		}
-		// tasking a beacon is a write: /beacons/{id}/task
-		if strings.HasSuffix(p, "/task") || strings.Contains(p, "/task") {
+		// Tasking a beacon (a shell command or a BOF) is a task write.
+		if strings.Contains(p, "/task") || strings.HasSuffix(p, "/bof") {
 			return "tasks:write"
 		}
-		return "beacons:read"
+		// Everything else that mutates a beacon (delete, domains, listeners)
+		// needs beacons:write rather than riding on beacons:read.
+		return "beacons:write"
 	}
 	return "admin"
 }

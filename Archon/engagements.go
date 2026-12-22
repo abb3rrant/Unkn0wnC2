@@ -292,6 +292,18 @@ func (api *APIServer) engagementAdmin(w http.ResponseWriter, r *http.Request) bo
 	return true
 }
 func (api *APIServer) handleListEngagements(w http.ResponseWriter, r *http.Request) {
+	// A token is bound to one engagement, so it only ever sees that engagement
+	// (the operator account's admin role does not widen a scoped token).
+	if r.Header.Get("X-Session-Kind") == "mcp" {
+		if scope := r.Header.Get("X-Engagement-ID"); scope != "" {
+			es := []Engagement{}
+			if e, err := api.db.GetEngagement(scope); err == nil && e.ID != "" {
+				es = append(es, e)
+			}
+			api.sendJSON(w, map[string]interface{}{"success": true, "data": map[string]interface{}{"engagements": es}})
+			return
+		}
+	}
 	es, err := api.db.ListEngagementsForOperator(r.Header.Get("X-Operator-ID"), r.Header.Get("X-Operator-Role") == "admin")
 	if err != nil {
 		api.sendError(w, 500, "failed to list engagements")

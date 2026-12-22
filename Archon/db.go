@@ -5522,6 +5522,7 @@ func (d *MasterDatabase) migration28AddEngagementsAndAPITokens() error {
 
 // APISessionMeta is the per-request authorization state for a token.
 type APISessionMeta struct {
+	Name         string
 	Caps         []string
 	Egress       string
 	EngagementID string
@@ -5548,12 +5549,12 @@ func (d *MasterDatabase) CreateAPISession(sessionID, operatorID, jti, tokenHash,
 // GetSessionMeta returns the authorization metadata for a token's JTI.
 func (d *MasterDatabase) GetSessionMeta(jti string) (APISessionMeta, error) {
 	var meta APISessionMeta
-	var caps, egress, engagement, kind sql.NullString
+	var name, caps, egress, engagement, kind sql.NullString
 	var revoked int
 	err := d.db.QueryRow(`
-		SELECT caps, egress, engagement_id, kind, is_revoked, expires_at
+		SELECT name, caps, egress, engagement_id, kind, is_revoked, expires_at
 		FROM sessions WHERE jti = ?
-	`, jti).Scan(&caps, &egress, &engagement, &kind, &revoked, &meta.ExpiresAt)
+	`, jti).Scan(&name, &caps, &egress, &engagement, &kind, &revoked, &meta.ExpiresAt)
 	if err == sql.ErrNoRows {
 		return meta, nil
 	}
@@ -5563,6 +5564,7 @@ func (d *MasterDatabase) GetSessionMeta(jti string) (APISessionMeta, error) {
 	if caps.String != "" {
 		_ = json.Unmarshal([]byte(caps.String), &meta.Caps)
 	}
+	meta.Name = name.String
 	meta.Egress = egress.String
 	meta.EngagementID = engagement.String
 	meta.Kind = kind.String

@@ -482,3 +482,84 @@ func TestEngagementScopedTimelineAndExfil(t *testing.T) {
 		}
 	}
 }
+
+func TestMCPTokenMetadataAndCapabilities(t *testing.T) {
+	f, cleanup := setupEngagementScope(t)
+	defer cleanup()
+	exp := time.Now().Add(time.Hour).Unix()
+
+	// A read-only token bound to red-team.
+	if err := f.db.CreateAPISession("mcp-read-sess", "eng-alice", "mcp-read-jti", "hash", "mcp-reader",
+		[]string{"beacons:read", "tasks:read"}, "truncated", "red-team", exp); err != nil {
+		t.Fatal(err)
+	}
+	readTok := signEngagementTestToken(t, "eng-alice", "alice", "operator", "mcp-read-jti")
+
+	// /api/auth/me works for any valid token and returns its metadata.
+	w := engagementRequest(f.router, http.MethodGet, "/api/auth/me", readTok, nil, "")
+	if w.Code != http.StatusOK {
+		t.Fatalf("me status=%d body=%s", w.Code, w.Body.String())
+	}
+	me, _ := decodeBody(t, w)["data"].(map[string]interface{})
+	tok, _ := me["token"].(map[string]interface{})
+	if tok["engagement_id"] != "red-team" || tok["egress"] != "truncated" || tok["name"] != "mcp-reader" {
+		t.Fatalf("token metadata = %v", tok)
+	}
+
+	// Read caps cannot mutate a beacon or send a BOF.
+	w = engagementRequest(f.router, http.MethodPut, "/api/beacons/beacon-red/domains", readTok, nil, `{"domain":"red.test","active":true}`)
+	if w.Code != http.StatusForbidden {
+		t.Fatalf("read token domain toggle status=%d want 403 body=%s", w.Code, w.Body.String())
+	}
+	w = engagementRequest(f.router, http.MethodPost, "/api/beacons/beacon-red/bof", readTok, nil, `{"name":"x","args":"","data":""}`)
+	if w.Code != http.StatusForbidden {
+		t.Fatalf("read token bof status=%d want 403 body=%s", w.Code, w.Body.String())
+	}
+
+	// DNS servers are listener data: listeners:read reaches them, scoped.
+	if err := f.db.CreateAPISession("mcp-list-sess", "eng-alice", "mcp-list-jti", "hash", "mcp-listener",
+		[]string{"listeners:read"}, "truncated", "red-team", exp); err != nil {
+		t.Fatal(err)
+	}
+	listTok := signEngagementTestToken(t, "eng-alice", "alice", "operator", "mcp-list-jti")
+	w = engagementRequest(f.router, http.MethodGet, "/api/dns-servers", listTok, nil, "")
+	if w.Code != http.StatusOK {
+		t.Fatalf("listeners:read dns-servers status=%d body=%s", w.Code, w.Body.String())
+	}
+	if servers, _ := decodeBody(t, w)["servers"].([]interface{}); len(servers) != 1 {
+		t.Fatalf("token dns-servers = %d want 1", len(servers))
+	}
+
+	// beacons:write allows a domain toggle.
+	if err := f.db.CreateAPISession("mcp-bw-sess", "eng-alice", "mcp-bw-jti", "hash", "mcp-writer",
+		[]string{"beacons:read", "beacons:write"}, "truncated", "red-team", exp); err != nil {
+		t.Fatal(err)
+	}
+	bwTok := signEngagementTestToken(t, "eng-alice", "alice", "operator", "mcp-bw-jti")
+	w = engagementRequest(f.router, http.MethodPut, "/api/beacons/beacon-red/domains", bwTok, nil, `{"domain":"red.test","active":true}`)
+	if w.Code == http.StatusForbidden || w.Code == http.StatusUnauthorized {
+		t.Fatalf("beacons:write domain toggle status=%d body=%s", w.Code, w.Body.String())
+	}
+
+	// An admin operator's token bound to red-team still sees only red-team.
+	if err := f.db.CreateAPISession("mcp-admin-sess", "eng-admin", "mcp-admin-jti", "hash", "mcp-admin",
+		[]string{"admin"}, "full", "red-team", exp); err != nil {
+		t.Fatal(err)
+	}
+	adminTok := signEngagementTestToken(t, "eng-admin", "engadmin", "admin", "mcp-admin-jti")
+	w = engagementRequest(f.router, http.MethodGet, "/api/engagements", adminTok, nil, "")
+	if w.Code != http.StatusOK {
+		t.Fatalf("engagements status=%d body=%s", w.Code, w.Body.String())
+	}
+	data, _ := decodeBody(t, w)["data"].(map[string]interface{})
+	list, _ := data["engagements"].([]interface{})
+	if len(list) != 1 {
+		t.Fatalf("bound token saw %d engagements want 1: %v", len(list), list)
+	}
+
+	// A transport push cannot reach a beacon outside the token's engagement.
+	w = engagementRequest(f.router, http.MethodPost, "/api/http/transport", adminTok, nil, `{"beacon_id":"beacon-blue","mode":"dns"}`)
+	if w.Code != http.StatusNotFound {
+		t.Fatalf("cross-scope transport push status=%d want 404 body=%s", w.Code, w.Body.String())
+	}
+}
