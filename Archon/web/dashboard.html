@@ -482,7 +482,7 @@
                 document.getElementById('resultCount').textContent = done;
 
                 const meta = document.getElementById('dashEngMeta');
-                if (meta) meta.textContent = dnsTotal + ' DNS servers · ' + totalBeacons + ' beacons';
+                if (meta) meta.textContent = dnsTotal + (dnsTotal === 1 ? ' DNS server' : ' DNS servers') + ' · ' + totalBeacons + (totalBeacons === 1 ? ' beacon' : ' beacons');
             } catch (error) {
                 console.error('[Dashboard] Error loading stats:', error);
                 ['taskCount', 'resultCount', 'serverCount', 'beaconCount'].forEach(id => {

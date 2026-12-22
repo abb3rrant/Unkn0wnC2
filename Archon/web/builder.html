@@ -1541,6 +1541,12 @@
                 deleteBuild(btn.dataset.path, btn.dataset.name);
             }
         });
+
+        // Initial load
+        loadDNSServers();
+        loadHTTPProfiles();
+        loadBuilds();
+        onTransportChange();
     </script>
 </body>
 </html>
