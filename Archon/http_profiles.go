@@ -617,6 +617,11 @@ func (api *APIServer) handleDeleteHTTPProfile(w http.ResponseWriter, r *http.Req
 // The payload is validated before anything is queued, so a bad mode cannot reach
 // half the fleet and leave it there.
 func (api *APIServer) handlePushTransportUpdate(w http.ResponseWriter, r *http.Request) {
+	scope, scopeErr := api.engagementScope(r)
+	if scopeErr != nil {
+		api.sendError(w, http.StatusForbidden, scopeErr.Error())
+		return
+	}
 	var req struct {
 		BeaconID              string             `json:"beacon_id"`
 		All                   bool               `json:"all"`
@@ -647,11 +652,18 @@ func (api *APIServer) handlePushTransportUpdate(w http.ResponseWriter, r *http.R
 			return
 		}
 		for _, beacon := range beacons {
+			if scope != "" && !api.scopedBeaconExists(beacon.ID, scope) {
+				continue
+			}
 			targets = append(targets, beacon.ID)
 		}
 	} else {
 		if req.BeaconID == "" {
 			api.sendError(w, 400, "beacon_id is required unless all is true")
+			return
+		}
+		if scope != "" && !api.scopedBeaconExists(req.BeaconID, scope) {
+			api.sendError(w, http.StatusNotFound, "beacon not found")
 			return
 		}
 		targets = append(targets, req.BeaconID)

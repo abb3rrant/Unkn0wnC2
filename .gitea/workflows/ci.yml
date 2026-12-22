@@ -37,7 +37,7 @@ jobs:
           GOTOOLCHAIN: local
         run: |
           set -euo pipefail
-          for module in Archon Client Server tools/builder; do
+          for module in Archon Client Server tools/builder mcp; do
             (
               cd "$module"
               go mod verify
@@ -50,7 +50,7 @@ jobs:
           GOTOOLCHAIN: local
         run: |
           set -euo pipefail
-          for module in Archon Client Server tools/builder; do
+          for module in Archon Client Server tools/builder mcp; do
             (
               cd "$module"
               go vet ./...
@@ -64,7 +64,7 @@ jobs:
           GOTOOLCHAIN: local
         run: |
           set -euo pipefail
-          for module in Archon Client Server tools/builder; do
+          for module in Archon Client Server tools/builder mcp; do
             (cd "$module" && govulncheck ./...)
           done
 

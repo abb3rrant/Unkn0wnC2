@@ -848,6 +848,21 @@ func (api *APIServer) handleCurrentUser(w http.ResponseWriter, r *http.Request) 
 		"role":     role,
 	}
 
+	// A token-scoped session also gets its own metadata: capabilities, egress
+	// level and engagement binding. MCP servers read this to decide which tools
+	// to expose and how much result text to return.
+	if r.Header.Get("X-Session-Kind") == "mcp" {
+		if meta, err := api.db.GetSessionMeta(r.Header.Get("X-JWT-ID")); err == nil {
+			userData["token"] = map[string]interface{}{
+				"name":          meta.Name,
+				"caps":          meta.Caps,
+				"egress":        meta.Egress,
+				"engagement_id": meta.EngagementID,
+				"expires_at":    meta.ExpiresAt,
+			}
+		}
+	}
+
 	api.sendSuccess(w, "current user retrieved", userData)
 }
 

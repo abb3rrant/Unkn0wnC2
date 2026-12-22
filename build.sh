@@ -188,6 +188,16 @@ fi
 echo -e "${GREEN}✓ Archon server compiled: $(du -h unkn0wnc2 | cut -f1)${NC}"
 echo ""
 
+echo -e "${YELLOW}[1/7] Building MCP server...${NC}"
+cd "${SCRIPT_DIR}/mcp"
+if ! go build ${BUILDFLAGS} -ldflags="${LDFLAGS}" -o unkn0wnc2-mcp .; then
+  echo -e "${RED}Failed to build MCP server${NC}"
+  exit 1
+fi
+echo -e "${GREEN}✓ MCP server compiled: $(du -h unkn0wnc2-mcp | cut -f1)${NC}"
+cd "${SCRIPT_DIR}/Archon"
+echo ""
+
 echo -e "${YELLOW}[2/7] Creating directory structure...${NC}"
 mkdir -p /opt/unkn0wnc2/{certs,web,configs,builders,builds/dns-server,builds/client,builds/stager,src}
 echo -e "${GREEN}✓ Created /opt/unkn0wnc2/${NC}"
@@ -203,6 +213,10 @@ echo -e "${GREEN}✓ Installed binary to /usr/bin/unkn0wnc2${NC}"
 cd ..
 install -m 755 update.sh /usr/bin/unkn0wnc2-update
 echo -e "${GREEN}✓ Installed update script to /usr/bin/unkn0wnc2-update${NC}"
+
+# Install MCP server
+install -m 755 mcp/unkn0wnc2-mcp /usr/bin/unkn0wnc2-mcp
+echo -e "${GREEN}✓ Installed MCP server to /usr/bin/unkn0wnc2-mcp${NC}"
 
 # Copy web files
 cd Archon
@@ -379,6 +393,7 @@ echo "  - Create stagers with timing parameters"
 echo ""
 echo -e "${CYAN}FILES INSTALLED:${NC}"
 echo "  Binary:       /usr/bin/unkn0wnc2"
+echo "  MCP Server:   /usr/bin/unkn0wnc2-mcp"
 echo "  Update:       /usr/bin/unkn0wnc2-update"
 echo "  Config:       /opt/unkn0wnc2/master_config.json"
 echo "  Certificates: /opt/unkn0wnc2/certs/"
