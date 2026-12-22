@@ -527,39 +527,85 @@
 
         <section class="lt-panel" id="tab-mcp" role="tabpanel" hidden>
             <div class="lt-hint">
-                The Archon MCP server (<code>unkn0wnc2-mcp</code>) authenticates with the tokens below. Each token is limited to the capabilities you tick and to one engagement. Setup guide: <a href="https://github.com/abb3rrant/Unkn0wnC2/wiki/MCP" target="_blank" rel="noopener">MCP server wiki</a>.
-            </div>
-<div class="section">
-            <div class="section-header">
-                <h1 class="section-title">MCP API Tokens</h1>
-                <button class="btn btn-primary" onclick="openTokenModal()" id="createTokenBtn">
-                    Create API Token
-                </button>
+                Agents connect to Archon's hosted MCP endpoint with a scoped API token, or launch the local
+                <code>unkn0wnc2-mcp</code> binary. Setup guide:
+                <a href="https://github.com/abb3rrant/Unkn0wnC2/wiki/MCP" target="_blank" rel="noopener">MCP server wiki</a>.
             </div>
 
-            <div id="tokenLoading" class="loading" data-skeleton="3" data-skeleton-cols="5">Loading tokens...</div>
-            <div id="tokenNoData" class="no-data" style="display: none;">No API tokens have been minted</div>
+            <div class="section">
+                <div class="section-header">
+                    <h1 class="section-title">MCP Endpoint</h1>
+                    <span id="mcpStateLabel" class="lt-hint" style="margin:0;"></span>
+                </div>
+                <p class="page-desc">
+                    The hosted endpoint speaks Streamable HTTP inside Archon, so an agent only needs the URL and a token.
+                    Nothing is exposed until you enable it.
+                </p>
+                <div style="display:flex; flex-direction:column; gap:12px; margin-top:14px;">
+                    <label style="display:flex; align-items:flex-start; gap:8px; cursor:pointer;">
+                        <input type="checkbox" id="mcpEnabled" onchange="saveMCPConfig()" style="margin-top:2px;">
+                        <span>
+                            <strong>Enable MCP endpoint</strong><br>
+                            <span class="lt-hint" style="margin:0;">Serves <code>POST /mcp</code> for scoped API tokens. Disabled by default.</span>
+                        </span>
+                    </label>
+                    <label style="display:flex; align-items:flex-start; gap:8px; cursor:pointer;">
+                        <input type="checkbox" id="mcpAllowRemote" onchange="saveMCPConfig()" style="margin-top:2px;">
+                        <span>
+                            <strong>Allow remote agents</strong><br>
+                            <span class="lt-hint" style="margin:0;">Off: only clients on the Archon host (loopback) can connect. On: any host that can reach Archon may connect with a valid token.</span>
+                        </span>
+                    </label>
+                    <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                        <span class="lt-hint" style="margin:0;">Endpoint URL</span>
+                        <code id="mcpEndpointUrl">/mcp</code>
+                        <button type="button" class="btn" onclick="copyMcpEndpoint()">Copy URL</button>
+                    </div>
+                    <div id="mcpCfgMsg" class="lt-hint" style="display:none; margin:0;"></div>
+                </div>
+            </div>
 
-            <div style="overflow-x: auto;">
-            <table class="table" id="tokensTable" style="display: none;">
-                <thead>
-                    <tr>
-                        <th>Name</th>
-                        <th>Capabilities</th>
-                        <th>Egress</th>
-                        <th>Engagement</th>
-                        <th>Created</th>
-                        <th>Expires</th>
-                        <th>Status</th>
-                        <th>Actions</th>
-                    </tr>
-                </thead>
-                <tbody id="tokensTableBody">
-                </tbody>
-            </table>
-        </div>
-</div>
+            <div class="section">
+                <div class="section-header">
+                    <h1 class="section-title">Connect an Agent</h1>
+                    <button class="btn btn-primary" onclick="openWizard()" id="connectAgentBtn">Connect an Agent</button>
+                </div>
+                <p class="page-desc">
+                    Choose a client and a permission preset. Archon mints a scoped token and fills in the exact
+                    configuration to paste, with a one-click connection test.
+                </p>
+            </div>
 
+            <div class="section">
+                <div class="section-header">
+                    <h1 class="section-title">MCP API Tokens</h1>
+                    <button class="btn" onclick="openTokenModal()" id="createTokenBtn">
+                        Create API Token
+                    </button>
+                </div>
+
+                <div id="tokenLoading" class="loading" data-skeleton="3" data-skeleton-cols="5">Loading tokens...</div>
+                <div id="tokenNoData" class="no-data" style="display: none;">No API tokens have been minted</div>
+
+                <div style="overflow-x: auto;">
+                <table class="table" id="tokensTable" style="display: none;">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Capabilities</th>
+                            <th>Egress</th>
+                            <th>Engagement</th>
+                            <th>Created</th>
+                            <th>Expires</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tokensTableBody">
+                    </tbody>
+                </table>
+            </div>
+            </div>
         </section>
     </main>
 
@@ -626,6 +672,96 @@
             <div class="form-actions">
                 <button type="button" class="btn" onclick="copyTokenValue()">Copy</button>
                 <button type="button" class="btn btn-primary" onclick="closeTokenReveal()">Done</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Connect an Agent Wizard -->
+    <div id="wizardModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Connect an Agent</h2>
+                <button class="close-btn" onclick="closeWizard()">&times;</button>
+            </div>
+            <form id="wizardForm" onsubmit="createWizardToken(event)">
+                <div class="form-group">
+                    <label for="wizClient">Client</label>
+                    <select id="wizClient">
+                        <option value="hermes-http">Hermes Agent (hosted endpoint, YAML)</option>
+                        <option value="claude-http">Claude Code / mcpServers JSON (hosted endpoint)</option>
+                        <option value="codex-http">Codex CLI (hosted endpoint, TOML)</option>
+                        <option value="hermes-stdio">Hermes Agent (local stdio binary, YAML)</option>
+                        <option value="generic-stdio">Other MCP client (local stdio binary, JSON)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="wizName">Token name</label>
+                    <input type="text" id="wizName" placeholder="mcp-workstation">
+                </div>
+                <div class="form-group">
+                    <label for="wizPreset">Permissions</label>
+                    <select id="wizPreset" onchange="wizSetPresetCaps()">
+                        <option value="observer">Observer - read beacons, tasks and results</option>
+                        <option value="operator">Operator - observer plus send commands, BOFs and beacon writes</option>
+                        <option value="admin">Admin - every tool and capability</option>
+                        <option value="custom">Custom - pick capabilities</option>
+                    </select>
+                </div>
+                <div class="form-group" id="wizCapsWrap" style="display:none;">
+                    <label>Capabilities</label>
+                    <div id="wizCaps"></div>
+                </div>
+                <div class="form-group">
+                    <label for="wizEngagement">Engagement</label>
+                    <select id="wizEngagement"></select>
+                </div>
+                <div class="form-group">
+                    <label for="wizEgress">Result egress</label>
+                    <select id="wizEgress">
+                        <option value="truncated" selected>Truncated - default, safe for any model</option>
+                        <option value="full">Full - local model routes only</option>
+                        <option value="local-only">Local only - never leaves the host</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="wizTTL">TTL hours (max 24)</label>
+                    <input type="number" id="wizTTL" value="24" min="1" max="24">
+                </div>
+                <div id="wizError" class="error-message" style="display:none;"></div>
+                <div class="form-actions">
+                    <button type="button" class="btn" onclick="closeWizard()">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Create Token and Config</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Connect an Agent Result -->
+    <div id="wizardResultModal" class="modal">
+        <div class="modal-content" style="max-width:760px;">
+            <div class="modal-header">
+                <h2>Agent Ready</h2>
+                <button class="close-btn" onclick="closeWizardResult()">&times;</button>
+            </div>
+            <p style="color:#ffb020; margin-bottom:8px;">Copy the token and config now. The token is not stored and cannot be shown again.</p>
+            <div id="wizResultMeta" class="lt-hint"></div>
+            <label class="form-label" for="wizTokenValue">Token</label>
+            <textarea id="wizTokenValue" readonly rows="3" aria-label="MCP token" style="width:100%; font-family:monospace; font-size:12px;"></textarea>
+            <div style="margin:6px 0 12px;"><button type="button" class="btn" onclick="copyWizardField('wizTokenValue')">Copy token</button></div>
+            <label class="form-label" for="wizConfigValue">Client config</label>
+            <textarea id="wizConfigValue" readonly rows="12" aria-label="Client configuration" style="width:100%; font-family:monospace; font-size:12px;"></textarea>
+            <div style="margin:6px 0 12px; display:flex; gap:8px; flex-wrap:wrap;">
+                <button type="button" class="btn" onclick="copyWizardField('wizConfigValue')">Copy config</button>
+                <button type="button" class="btn" id="wizTestBtn" onclick="testMCPEndpoint()">Test endpoint with this token</button>
+            </div>
+            <div id="wizTestOut" class="lt-hint" style="display:none;"></div>
+            <p class="lt-hint" style="margin-top:10px;">
+                Hosted endpoint configs need the client to trust Archon's TLS certificate. The stock installer certificate is
+                self-signed; put Archon behind a trusted certificate for remote clients, or use the local stdio binary
+                (<code>ARCHON_INSECURE_SKIP_VERIFY=1</code> works for that on a trusted network).
+            </p>
+            <div class="form-actions">
+                <button type="button" class="btn btn-primary" onclick="closeWizardResult()">Done</button>
             </div>
         </div>
     </div>
@@ -1207,13 +1343,13 @@
         });
 
         // Load users on page load
-        window.addEventListener('DOMContentLoaded', () => { loadUsers(); loadTokens(); });
+        window.addEventListener('DOMContentLoaded', () => { loadUsers(); loadTokens(); loadMCPStatus(); });
     
         // ---------------------------------------------------------------
         // API tokens (MCP and other automation)
         // ---------------------------------------------------------------
         const TOKEN_CAPABILITIES = [
-            'beacons:read', 'tasks:read', 'tasks:write', 'results:read',
+            'beacons:read', 'beacons:write', 'tasks:read', 'tasks:write', 'results:read',
             'builds:read', 'builds:write', 'listeners:read', 'listeners:write',
             'operators:write', 'logs:read', 'exfil:read', 'engagements:write', 'admin'
         ];
@@ -1338,11 +1474,317 @@
                         <td>${fmtTs(t.created_at)}</td>
                         <td>${fmtTs(t.expires_at)}</td>
                         <td style="color:${color};">${status}</td>
-                        <td>${t.revoked ? '' : `<button class="btn" onclick="revokeToken('${t.jti}')">Revoke</button>`}</td>
+                        <td>${t.revoked ? '' : `<button class="btn" onclick="renewToken('${t.jti}')" title="Mint a replacement with the same scope and revoke this one">Renew</button> <button class="btn" onclick="revokeToken('${t.jti}')">Revoke</button>`}</td>
                     </tr>`;
                 }).join('');
             } catch (e) {
                 loading.textContent = 'Failed to load tokens: ' + e.message;
+            }
+        }
+
+
+        // ---------------------------------------------------------------
+        // Hosted MCP endpoint + Connect an Agent wizard
+        // ---------------------------------------------------------------
+        function mcpEndpointURL() {
+            return window.location.origin + '/mcp';
+        }
+
+        function mcpShowMsg(text, isError) {
+            const el = document.getElementById('mcpCfgMsg');
+            if (!el) return;
+            el.textContent = text || '';
+            el.style.display = text ? 'block' : 'none';
+            el.style.color = isError ? '#ff6b6b' : '#4ade80';
+        }
+
+        function renderMCPState(enabled, allowRemote) {
+            const en = document.getElementById('mcpEnabled');
+            const rem = document.getElementById('mcpAllowRemote');
+            if (en) en.checked = !!enabled;
+            if (rem) { rem.checked = !!allowRemote; rem.disabled = !enabled; }
+            const label = document.getElementById('mcpStateLabel');
+            if (label) {
+                label.textContent = !enabled ? 'Disabled' : (allowRemote ? 'Enabled - remote clients allowed' : 'Enabled - loopback only');
+                label.style.color = !enabled ? '#9a9a9a' : (allowRemote ? '#ffb020' : '#4ade80');
+            }
+            const url = document.getElementById('mcpEndpointUrl');
+            if (url) url.textContent = mcpEndpointURL();
+        }
+
+        async function loadMCPStatus() {
+            try {
+                const res = await authFetch('/api/mcp/status');
+                if (!res || !res.ok) return;
+                const payload = await res.json();
+                const d = payload.data || {};
+                renderMCPState(d.enabled, d.allow_remote);
+            } catch (e) { /* leave the card at its defaults */ }
+        }
+
+        async function saveMCPConfig() {
+            const en = document.getElementById('mcpEnabled');
+            const rem = document.getElementById('mcpAllowRemote');
+            if (!en || !rem) return;
+            const allowRemote = en.checked && rem.checked;
+            try {
+                const res = await authFetch('/api/mcp/config', {
+                    method: 'PUT',
+                    body: JSON.stringify({ enabled: en.checked, allow_remote: allowRemote })
+                });
+                if (!res) return;
+                const payload = await res.json();
+                if (payload.success) {
+                    const d = payload.data || {};
+                    renderMCPState(d.enabled, d.allow_remote);
+                    mcpShowMsg(d.enabled
+                        ? (d.allow_remote ? 'Endpoint enabled for remote clients.' : 'Endpoint enabled for loopback clients only.')
+                        : 'Endpoint disabled.', false);
+                    setTimeout(() => mcpShowMsg('', false), 4000);
+                } else {
+                    mcpShowMsg(payload.message || payload.error || 'Failed to save endpoint settings', true);
+                    await loadMCPStatus();
+                }
+            } catch (e) {
+                mcpShowMsg('Request failed: ' + e.message, true);
+            }
+        }
+
+        function copyMcpEndpoint() {
+            navigator.clipboard.writeText(mcpEndpointURL()).catch(() => {});
+            mcpShowMsg('Endpoint URL copied.', false);
+            setTimeout(() => mcpShowMsg('', false), 2500);
+        }
+
+        const WIZARD_PRESETS = {
+            observer: ['beacons:read', 'tasks:read', 'results:read'],
+            operator: ['beacons:read', 'tasks:read', 'results:read', 'tasks:write', 'beacons:write', 'listeners:read', 'exfil:read'],
+            admin: ['admin'],
+            custom: []
+        };
+        const WIZARD_CAPS = [
+            'beacons:read', 'beacons:write', 'tasks:read', 'tasks:write', 'results:read',
+            'listeners:read', 'listeners:write', 'builds:read', 'builds:write',
+            'exfil:read', 'logs:read', 'operators:write', 'engagements:write', 'admin'
+        ];
+        let lastWizardToken = '';
+
+        function wizSetPresetCaps() {
+            const preset = document.getElementById('wizPreset').value;
+            const wrap = document.getElementById('wizCapsWrap');
+            wrap.style.display = preset === 'custom' ? 'block' : 'none';
+            if (preset === 'custom') {
+                const box = document.getElementById('wizCaps');
+                box.querySelectorAll('input[type=checkbox]').forEach(i => { i.checked = i.value === 'beacons:read'; });
+            }
+        }
+
+        function currentWizardCaps() {
+            const preset = document.getElementById('wizPreset').value;
+            if (preset !== 'custom') return (WIZARD_PRESETS[preset] || []).slice();
+            return Array.from(document.querySelectorAll('#wizCaps input:checked')).map(i => i.value);
+        }
+
+        async function openWizard() {
+            const box = document.getElementById('wizCaps');
+            if (box && box.dataset.rendered !== '1') {
+                box.innerHTML = WIZARD_CAPS.map(c =>
+                    `<label style="display:inline-flex; align-items:center; gap:5px; margin:2px 10px 2px 0; font-size:13px;">
+                       <input type="checkbox" value="${c}"> ${c}
+                     </label>`).join('');
+                box.dataset.rendered = '1';
+            }
+            document.getElementById('wizError').style.display = 'none';
+            document.getElementById('wizardModal').style.display = 'flex';
+            wizSetPresetCaps();
+            await populateWizardEngagements();
+        }
+
+        function closeWizard() {
+            document.getElementById('wizardModal').style.display = 'none';
+        }
+
+        async function populateWizardEngagements() {
+            const sel = document.getElementById('wizEngagement');
+            if (!sel) return;
+            const current = sel.value;
+            try {
+                const res = await authFetch('/api/engagements');
+                if (!res) return;
+                const payload = await res.json();
+                const list = ((payload.data || {}).engagements || []);
+                sel.innerHTML = '';
+                const unbound = document.createElement('option');
+                unbound.value = '';
+                unbound.textContent = '(unbound - admin tokens only)';
+                sel.appendChild(unbound);
+                list.forEach(e => {
+                    const o = document.createElement('option');
+                    o.value = e.id;
+                    o.textContent = `${e.name || e.id} (${e.id})`;
+                    sel.appendChild(o);
+                });
+                if (current && list.some(e => e.id === current)) sel.value = current;
+                else if (list.length) sel.value = list[0].id;
+            } catch (e) { /* keep the unbound option */ }
+        }
+
+        function buildClientConfig(client, url, token) {
+            if (client === 'hermes-http') {
+                return `mcp_servers:\n  unkn0wnc2:\n    url: "${url}"\n    headers:\n      Authorization: "Bearer ${token}"\n    timeout: 120`;
+            }
+            if (client === 'claude-http') {
+                return JSON.stringify({
+                    mcpServers: {
+                        unkn0wnc2: {
+                            type: 'http',
+                            url: url,
+                            headers: { Authorization: 'Bearer ' + token }
+                        }
+                    }
+                }, null, 2);
+            }
+            if (client === 'codex-http') {
+                return `[mcp_servers.unkn0wnc2]\nurl = "${url}"\nhttp_headers = { "Authorization" = "Bearer ${token}" }`;
+            }
+            if (client === 'hermes-stdio') {
+                return `mcp_servers:\n  unkn0wnc2:\n    command: "/usr/bin/unkn0wnc2-mcp"\n    env:\n      ARCHON_URL: "${window.location.origin}"\n      ARCHON_TOKEN: "${token}"\n    timeout: 120`;
+            }
+            return JSON.stringify({
+                mcpServers: {
+                    unkn0wnc2: {
+                        command: '/usr/bin/unkn0wnc2-mcp',
+                        args: [],
+                        env: { ARCHON_URL: window.location.origin, ARCHON_TOKEN: token }
+                    }
+                }
+            }, null, 2);
+        }
+
+        async function createWizardToken(event) {
+            event.preventDefault();
+            const client = document.getElementById('wizClient').value;
+            const name = document.getElementById('wizName').value.trim() || ('mcp-' + client);
+            const caps = currentWizardCaps();
+            const egress = document.getElementById('wizEgress').value;
+            const engagement_id = document.getElementById('wizEngagement').value;
+            const ttl_hours = parseInt(document.getElementById('wizTTL').value, 10) || 24;
+            const errEl = document.getElementById('wizError');
+            errEl.style.display = 'none';
+            if (!caps.length) {
+                errEl.textContent = 'Select at least one capability.';
+                errEl.style.display = 'block';
+                return;
+            }
+            try {
+                const res = await authFetch('/api/tokens', {
+                    method: 'POST',
+                    body: JSON.stringify({ name, caps, egress, engagement_id, ttl_hours })
+                });
+                if (!res) return;
+                const data = await res.json();
+                if (!(data.success || data.token)) {
+                    errEl.textContent = data.message || data.error || 'Failed to create token';
+                    errEl.style.display = 'block';
+                    return;
+                }
+                lastWizardToken = data.token;
+                const url = mcpEndpointURL();
+                const isStdio = client.endsWith('-stdio');
+                document.getElementById('wizTokenValue').value = data.token;
+                document.getElementById('wizConfigValue').value = buildClientConfig(client, url, data.token);
+                document.getElementById('wizResultMeta').textContent =
+                    `Token ${data.jti} - ${(data.caps || []).join(', ')} - egress ${data.egress} - engagement ${data.engagement_id || 'unbound'} - expires ${new Date(data.expires_at).toLocaleString()}`;
+                const testOut = document.getElementById('wizTestOut');
+                testOut.style.display = 'none';
+                testOut.textContent = '';
+                document.getElementById('wizTestBtn').style.display = isStdio ? 'none' : '';
+                closeWizard();
+                document.getElementById('wizardResultModal').style.display = 'flex';
+                loadTokens();
+            } catch (e) {
+                errEl.textContent = 'Request failed: ' + e.message;
+                errEl.style.display = 'block';
+            }
+        }
+
+        function closeWizardResult() {
+            document.getElementById('wizardResultModal').style.display = 'none';
+            document.getElementById('wizTokenValue').value = '';
+            document.getElementById('wizConfigValue').value = '';
+            lastWizardToken = '';
+        }
+
+        function copyWizardField(id) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            el.select();
+            navigator.clipboard.writeText(el.value).catch(() => document.execCommand('copy'));
+        }
+
+        async function testMCPEndpoint() {
+            const out = document.getElementById('wizTestOut');
+            out.style.display = 'block';
+            out.style.color = '#9a9a9a';
+            out.textContent = 'Testing the endpoint...';
+            if (!lastWizardToken) {
+                out.style.color = '#ff6b6b';
+                out.textContent = 'The token is no longer in memory; create a new one to run the test.';
+                return;
+            }
+            try {
+                const hdr = {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json, text/event-stream',
+                    'Authorization': 'Bearer ' + lastWizardToken
+                };
+                const initBody = JSON.stringify({
+                    jsonrpc: '2.0', id: 1, method: 'initialize',
+                    params: { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'archon-ui-test', version: '1' } }
+                });
+                const r1 = await fetch('/mcp', { method: 'POST', headers: hdr, body: initBody });
+                if (!r1.ok) {
+                    let msg = 'HTTP ' + r1.status;
+                    try { const j = await r1.json(); msg += ': ' + (j.message || j.error || ''); } catch (e) {}
+                    out.style.color = '#ff6b6b';
+                    out.textContent = 'Endpoint test failed - ' + msg;
+                    return;
+                }
+                const listBody = JSON.stringify({ jsonrpc: '2.0', id: 2, method: 'tools/list' });
+                const r2 = await fetch('/mcp', { method: 'POST', headers: hdr, body: listBody });
+                const j2 = await r2.json();
+                const tools = ((j2.result || {}).tools || []).map(t => t.name);
+                out.style.color = '#4ade80';
+                out.textContent = `Connected. This token exposes ${tools.length} tool${tools.length === 1 ? '' : 's'}: ${tools.join(', ')}`;
+            } catch (e) {
+                out.style.color = '#ff6b6b';
+                out.textContent = 'Endpoint test failed - ' + e.message;
+            }
+        }
+
+        async function renewToken(jti) {
+            if (!(await confirmDialog({
+                title: 'Renew token?',
+                message: 'A replacement token with the same name, capabilities, egress and engagement is created now. The current token stops working immediately.',
+                confirmLabel: 'Renew'
+            }))) return;
+            try {
+                const res = await authFetch('/api/tokens/' + encodeURIComponent(jti) + '/renew', {
+                    method: 'POST',
+                    body: '{}'
+                });
+                if (!res) return;
+                const data = await res.json();
+                if (data.token) {
+                    closeWizardResult();
+                    document.getElementById('tokenRevealValue').value = data.token;
+                    document.getElementById('tokenRevealModal').style.display = 'flex';
+                    loadTokens();
+                } else {
+                    alert(data.message || data.error || 'Renew failed');
+                }
+            } catch (e) {
+                alert('Renew failed: ' + e.message);
             }
         }
 

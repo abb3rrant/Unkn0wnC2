@@ -1,4 +1,4 @@
-package main
+package mcp
 
 import (
 	"bytes"
@@ -14,27 +14,35 @@ import (
 	"time"
 )
 
-// Client talks to the Archon REST API with a scoped bearer token. The token
-// (not this process) decides what the calls are allowed to touch: Archon
-// enforces capabilities and the engagement binding on every request.
-type Client struct {
+// Caller is the Archon API surface the MCP tools use. The stdio server talks
+// over HTTPS to a remote Archon (HTTPCaller); the hosted /mcp endpoint calls
+// the Archon router in-process with the same bearer token (LocalCaller).
+type Caller interface {
+	Do(method, path string, body interface{}) (interface{}, error)
+	Get(path string) (map[string]interface{}, error)
+}
+
+// APIError is a non-2xx answer from Archon.
+type APIError struct {
+	Status  int
+	Message string
+}
+
+func (e *APIError) Error() string {
+	return fmt.Sprintf("Archon API %d: %s", e.Status, e.Message)
+}
+
+// HTTPCaller talks to the Archon REST API with a scoped bearer token. The
+// token (not this process) decides what the calls are allowed to touch:
+// Archon enforces capabilities and the engagement binding on every request.
+type HTTPCaller struct {
 	baseURL string
 	token   string
 	http    *http.Client
 }
 
-// apiError is a non-2xx answer from Archon.
-type apiError struct {
-	Status  int
-	Message string
-}
-
-func (e *apiError) Error() string {
-	return fmt.Sprintf("Archon API %d: %s", e.Status, e.Message)
-}
-
-// NewClient validates the configuration and builds an HTTP client.
-func NewClient(baseURL, token, caCertPath string, insecureSkipVerify bool, timeout time.Duration) (*Client, error) {
+// NewHTTPCaller validates the configuration and builds an HTTP client.
+func NewHTTPCaller(baseURL, token, caCertPath string, insecureSkipVerify bool, timeout time.Duration) (*HTTPCaller, error) {
 	baseURL = strings.TrimRight(strings.TrimSpace(baseURL), "/")
 	if baseURL == "" {
 		return nil, fmt.Errorf("ARCHON_URL is required (for example https://archon.example:8443)")
@@ -70,15 +78,15 @@ func NewClient(baseURL, token, caCertPath string, insecureSkipVerify bool, timeo
 		TLSClientConfig:       tlsCfg,
 		ResponseHeaderTimeout: timeout,
 	}
-	return &Client{
+	return &HTTPCaller{
 		baseURL: baseURL,
 		token:   token,
 		http:    &http.Client{Transport: transport, Timeout: timeout},
 	}, nil
 }
 
-// do issues a request and returns the decoded JSON body (nil for an empty body).
-func (c *Client) do(method, path string, body interface{}) (interface{}, error) {
+// Do issues a request and returns the decoded JSON body (nil for an empty body).
+func (c *HTTPCaller) Do(method, path string, body interface{}) (interface{}, error) {
 	var reader io.Reader
 	if body != nil {
 		b, err := json.Marshal(body)
@@ -106,20 +114,7 @@ func (c *Client) do(method, path string, body interface{}) (interface{}, error) 
 		return nil, err
 	}
 	if resp.StatusCode >= 400 {
-		msg := strings.TrimSpace(string(data))
-		var e struct {
-			Error   string `json:"error"`
-			Message string `json:"message"`
-		}
-		if json.Unmarshal(data, &e) == nil {
-			switch {
-			case e.Message != "":
-				msg = e.Message
-			case e.Error != "":
-				msg = e.Error
-			}
-		}
-		return nil, &apiError{Status: resp.StatusCode, Message: msg}
+		return nil, NewAPIError(resp.StatusCode, data)
 	}
 	if len(bytes.TrimSpace(data)) == 0 {
 		return nil, nil
@@ -131,9 +126,9 @@ func (c *Client) do(method, path string, body interface{}) (interface{}, error) 
 	return out, nil
 }
 
-// getJSON is do() for callers that want the raw decoded document.
-func (c *Client) getJSON(path string) (map[string]interface{}, error) {
-	v, err := c.do(http.MethodGet, path, nil)
+// Get fetches a JSON document and always returns a map.
+func (c *HTTPCaller) Get(path string) (map[string]interface{}, error) {
+	v, err := c.Do(http.MethodGet, path, nil)
 	if err != nil {
 		return nil, err
 	}
@@ -142,4 +137,23 @@ func (c *Client) getJSON(path string) (map[string]interface{}, error) {
 		m = map[string]interface{}{}
 	}
 	return m, nil
+}
+
+// newAPIError builds an APIError from a non-2xx response body, preferring the
+// human message Archon returns in the error envelope.
+func NewAPIError(status int, body []byte) *APIError {
+	msg := strings.TrimSpace(string(body))
+	var e struct {
+		Error   string `json:"error"`
+		Message string `json:"message"`
+	}
+	if json.Unmarshal(body, &e) == nil {
+		switch {
+		case e.Message != "":
+			msg = e.Message
+		case e.Error != "":
+			msg = e.Error
+		}
+	}
+	return &APIError{Status: status, Message: msg}
 }

@@ -20,7 +20,7 @@ import (
 
 const (
 	// MasterDatabaseSchemaVersion tracks the current schema version
-	MasterDatabaseSchemaVersion = 30
+	MasterDatabaseSchemaVersion = 31
 
 	// MaxTaskCommandLength is the maximum length for task commands.
 	// DNS TXT responses are limited to ~512 bytes UDP. After encryption (AES-GCM adds 28 bytes)
@@ -375,6 +375,13 @@ func (d *MasterDatabase) applyMigrations(fromVersion int) error {
 	if fromVersion < 30 {
 		if err := d.migration30EngagementSeparation(); err != nil {
 			return fmt.Errorf("migration 30 failed: %w", err)
+		}
+	}
+
+	// Migration 31: server settings (hosted MCP endpoint switches)
+	if fromVersion < 31 {
+		if err := d.migration31AddServerSettings(); err != nil {
+			return fmt.Errorf("migration 31 failed: %w", err)
 		}
 	}
 
@@ -5676,4 +5683,32 @@ func (d *MasterDatabase) ListAPITokens() ([]APITokenRow, error) {
 		out = append(out, r)
 	}
 	return out, rows.Err()
+}
+
+// migration31AddServerSettings stores small server-wide switches (such as the
+// hosted MCP endpoint) in the database so they survive restarts and container
+// recreation.
+func (d *MasterDatabase) migration31AddServerSettings() error {
+	_, err := d.db.Exec(`CREATE TABLE IF NOT EXISTS server_settings (
+		key TEXT PRIMARY KEY,
+		value TEXT NOT NULL,
+		updated_at INTEGER NOT NULL
+	)`)
+	return err
+}
+
+// GetSetting returns the stored value for key, or def when unset.
+func (d *MasterDatabase) GetSetting(key, def string) string {
+	var v string
+	if err := d.db.QueryRow(`SELECT value FROM server_settings WHERE key = ?`, key).Scan(&v); err != nil {
+		return def
+	}
+	return v
+}
+
+// SetSetting stores key/value.
+func (d *MasterDatabase) SetSetting(key, value string) error {
+	_, err := d.db.Exec(`INSERT INTO server_settings (key, value, updated_at) VALUES (?, ?, ?)
+		ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at`, key, value, time.Now().Unix())
+	return err
 }

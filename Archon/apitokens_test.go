@@ -40,6 +40,10 @@ func TestRequiredCapabilityMapsRoutesFailClosed(t *testing.T) {
 		{"GET", "/api/stats", "beacons:read"},
 		{"GET", "/api/timeline", "beacons:read"},
 		{"GET", "/api/auth/me", ""},
+		{"POST", "/mcp", ""},
+		{"GET", "/api/mcp/status", "admin"},
+		{"PUT", "/api/mcp/config", "admin"},
+		{"POST", "/api/tokens/abc123/renew", "admin"},
 		{"POST", "/api/operators", "operators:write"},
 		{"POST", "/api/tokens", "admin"},
 		// unknown route must not fall open

@@ -1,4 +1,4 @@
-package main
+package mcp
 
 import (
 	"bytes"
@@ -68,15 +68,15 @@ func newFakeArchon(t *testing.T) *fakeArchon {
 
 func newTestServer(t *testing.T, f *fakeArchon) *Server {
 	t.Helper()
-	client, err := NewClient(f.server.URL, "tok-test", "", false, 5*time.Second)
+	caller, err := NewHTTPCaller(f.server.URL, "tok-test", "", false, 5*time.Second)
 	if err != nil {
 		t.Fatal(err)
 	}
-	s, err := NewServer(client, "test", log.New(io.Discard, "", 0))
+	identity, err := LoadIdentity(caller)
 	if err != nil {
 		t.Fatal(err)
 	}
-	return s
+	return NewServer(caller, "test", identity, log.New(io.Discard, "", 0))
 }
 
 func callLine(t *testing.T, s *Server, msg map[string]interface{}) *rpcResponse {
@@ -117,7 +117,7 @@ func TestInitializeNegotiatesVersion(t *testing.T) {
 		t.Fatalf("protocolVersion = %v, want echoed 2025-03-26", res["protocolVersion"])
 	}
 	info, _ := res["serverInfo"].(map[string]interface{})
-	if info["name"] != serverName {
+	if info["name"] != ServerName {
 		t.Fatalf("serverInfo = %v", info)
 	}
 	if _, ok := res["capabilities"].(map[string]interface{})["tools"]; !ok {
@@ -326,16 +326,16 @@ func TestServeFramingAndNotifications(t *testing.T) {
 }
 
 func TestClientRejectsBadConfiguration(t *testing.T) {
-	if _, err := NewClient("", "tok", "", false, time.Second); err == nil {
+	if _, err := NewHTTPCaller("", "tok", "", false, time.Second); err == nil {
 		t.Fatal("empty URL must fail")
 	}
-	if _, err := NewClient("ftp://host", "tok", "", false, time.Second); err == nil {
+	if _, err := NewHTTPCaller("ftp://host", "tok", "", false, time.Second); err == nil {
 		t.Fatal("non-http URL must fail")
 	}
-	if _, err := NewClient("https://host:8443", "", "", false, time.Second); err == nil {
+	if _, err := NewHTTPCaller("https://host:8443", "", "", false, time.Second); err == nil {
 		t.Fatal("empty token must fail")
 	}
-	if _, err := NewClient("https://host:8443", "tok", "/nonexistent/ca.pem", false, time.Second); err == nil {
+	if _, err := NewHTTPCaller("https://host:8443", "tok", "/nonexistent/ca.pem", false, time.Second); err == nil {
 		t.Fatal("missing CA file must fail")
 	}
 }

@@ -42,6 +42,11 @@ func requiredCapability(method, path string) string {
 	// engagement) so an MCP server can discover what it is allowed to do.
 	case p == "/auth/me", p == "/auth/logout":
 		return ""
+	// The hosted MCP endpoint. Any valid token may open it; the tool registry
+	// filters on the token's capabilities, and every tool call re-checks them
+	// on the API route it actually uses.
+	case p == "/mcp":
+		return ""
 	case strings.HasPrefix(p, "/tokens"):
 		return "admin"
 	case strings.HasPrefix(p, "/operators"):
@@ -245,4 +250,99 @@ func (api *APIServer) handleListAPITokens(w http.ResponseWriter, r *http.Request
 		return
 	}
 	api.sendJSON(w, map[string]interface{}{"success": true, "data": tokens})
+}
+
+// signAPIToken issues the JWT for a token session row.
+func (api *APIServer) signAPIToken(jti, operatorID, username, role string, expiresAt time.Time) (string, error) {
+	claims := &Claims{
+		OperatorID: operatorID,
+		Username:   username,
+		Role:       role,
+		JTI:        jti,
+		RegisteredClaims: jwt.RegisteredClaims{
+			ExpiresAt: jwt.NewNumericDate(expiresAt),
+			IssuedAt:  jwt.NewNumericDate(time.Now()),
+			Subject:   operatorID,
+		},
+	}
+	return jwt.NewWithClaims(jwt.SigningMethodHS256, claims).SignedString(api.jwtSecret)
+}
+
+// handleRenewAPIToken mints a replacement token with the same name,
+// capabilities, egress and engagement as an existing token, then revokes the
+// old one. A 24h token can be rolled without re-ticking every field; the new
+// value is shown once, like a freshly created token.
+func (api *APIServer) handleRenewAPIToken(w http.ResponseWriter, r *http.Request) {
+	if r.Header.Get("X-Operator-Role") != "admin" {
+		api.sendError(w, http.StatusForbidden, "admin role required to renew tokens")
+		return
+	}
+	jti := strings.TrimSuffix(strings.TrimPrefix(r.URL.Path, "/api/tokens/"), "/renew")
+	if jti == "" || strings.Contains(jti, "/") {
+		api.sendError(w, http.StatusBadRequest, "jti is required")
+		return
+	}
+	meta, err := api.db.GetSessionMeta(jti)
+	if err != nil {
+		api.sendError(w, http.StatusInternalServerError, "failed to load token")
+		return
+	}
+	if meta.Kind != "mcp" {
+		api.sendError(w, http.StatusNotFound, "token not found")
+		return
+	}
+	if meta.Revoked {
+		api.sendError(w, http.StatusBadRequest, "a revoked token cannot be renewed; create a new one")
+		return
+	}
+
+	ttlHours := 24
+	if r.Body != nil {
+		var req struct {
+			TTLHours int `json:"ttl_hours"`
+		}
+		if err := json.NewDecoder(r.Body).Decode(&req); err == nil {
+			if req.TTLHours < 0 || req.TTLHours > 24 {
+				api.sendError(w, http.StatusBadRequest, "ttl_hours cannot exceed 24")
+				return
+			}
+			if req.TTLHours > 0 {
+				ttlHours = req.TTLHours
+			}
+		}
+	}
+
+	operatorID := r.Header.Get("X-Operator-ID")
+	username := r.Header.Get("X-Operator-Username")
+	role := r.Header.Get("X-Operator-Role")
+	expiresAt := time.Now().Add(time.Duration(ttlHours) * time.Hour)
+	newJTI := generateID()
+	signed, err := api.signAPIToken(newJTI, operatorID, username, role, expiresAt)
+	if err != nil {
+		api.sendError(w, http.StatusInternalServerError, "failed to sign token")
+		return
+	}
+	if err := api.db.CreateAPISession(generateID(), operatorID, newJTI, sha256Hash(signed), meta.Name,
+		meta.Caps, meta.Egress, meta.EngagementID, expiresAt.Unix()); err != nil {
+		api.sendError(w, http.StatusInternalServerError, "failed to persist token")
+		return
+	}
+	if err := api.db.RevokeSessionByJTI(jti); err != nil {
+		api.sendError(w, http.StatusInternalServerError, "failed to revoke the previous token")
+		return
+	}
+	_ = api.db.LogAuditEvent(operatorID, "token.renew", "api_token", jti,
+		fmt.Sprintf("new_jti=%s name=%s caps=%v egress=%s engagement=%s", newJTI, meta.Name, meta.Caps, meta.Egress, meta.EngagementID),
+		r.RemoteAddr)
+
+	api.sendJSON(w, map[string]interface{}{
+		"token":         signed,
+		"jti":           newJTI,
+		"renewed_from":  jti,
+		"expires_at":    expiresAt.UTC(),
+		"caps":          meta.Caps,
+		"egress":        meta.Egress,
+		"engagement_id": meta.EngagementID,
+		"note":          "store this now; it is not retrievable later",
+	})
 }

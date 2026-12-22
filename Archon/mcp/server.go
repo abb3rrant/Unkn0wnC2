@@ -1,4 +1,10 @@
-package main
+// Package mcp implements the Model Context Protocol surface for Unkn0wnC2.
+//
+// It has no transport of its own beyond JSON-RPC message handling: the
+// unkn0wnc2-mcp binary serves stdio (Serve), and Archon mounts the same
+// server on POST /mcp (Streamable HTTP). Both use the same tool registry and
+// the same scoped API token checks, so the two transports cannot drift.
+package mcp
 
 import (
 	"bufio"
@@ -11,7 +17,8 @@ import (
 )
 
 const (
-	serverName = "unkn0wnc2-mcp"
+	// ServerName identifies this server in the MCP initialize handshake.
+	ServerName = "unkn0wnc2-mcp"
 
 	// JSON-RPC error codes
 	codeParseError     = -32700
@@ -48,7 +55,8 @@ type rpcResponse struct {
 	Error   *rpcError       `json:"error,omitempty"`
 }
 
-// Identity is what the token can do, read from /api/auth/me at startup.
+// Identity is what the token can do, read from /api/auth/me (stdio) or from
+// the authenticated session row (hosted endpoint).
 type Identity struct {
 	Operator     string
 	Role         string
@@ -59,54 +67,65 @@ type Identity struct {
 	ExpiresAt    int64
 }
 
-// Server is a stdio MCP server with a tools capability.
+// Server is an MCP server with a tools capability.
 type Server struct {
-	client   *Client
+	caller   Caller
 	version  string
 	identity Identity
 	tools    []*Tool
 	egress   string
 	logger   *log.Logger
-	out      io.Writer
 }
 
-// NewServer loads the token identity so tools can be filtered by capability.
-func NewServer(client *Client, version string, logger *log.Logger) (*Server, error) {
-	s := &Server{client: client, version: version, logger: logger}
-	if err := s.loadIdentity(); err != nil {
-		return nil, err
+// NewServer builds a server for one identity. The caller is how tool handlers
+// reach Archon; the identity decides which tools exist and how much output is
+// returned.
+func NewServer(caller Caller, version string, identity Identity, logger *log.Logger) *Server {
+	if logger == nil {
+		logger = log.New(io.Discard, "", 0)
 	}
-	s.tools = allTools()
-	return s, nil
+	egress := identity.Egress
+	if egress == "" {
+		egress = "truncated"
+	}
+	return &Server{
+		caller:   caller,
+		version:  version,
+		identity: identity,
+		tools:    allTools(),
+		egress:   egress,
+		logger:   logger,
+	}
 }
 
-func (s *Server) loadIdentity() error {
-	raw, err := s.client.getJSON("/api/auth/me")
+// LoadIdentity reads the token's operator, capabilities, egress level and
+// bound engagement from GET /api/auth/me.
+func LoadIdentity(caller Caller) (Identity, error) {
+	raw, err := caller.Get("/api/auth/me")
 	if err != nil {
-		return fmt.Errorf("could not authenticate with Archon (check ARCHON_URL and ARCHON_TOKEN): %w", err)
+		return Identity{}, fmt.Errorf("could not authenticate with Archon (check ARCHON_URL and ARCHON_TOKEN): %w", err)
 	}
 	data, _ := raw["data"].(map[string]interface{})
-	s.identity = Identity{
+	id := Identity{
 		Operator: str(data["username"]),
 		Role:     str(data["role"]),
 	}
 	if tok, ok := data["token"].(map[string]interface{}); ok {
-		s.identity.TokenName = str(tok["name"])
-		s.identity.Egress = str(tok["egress"])
-		s.identity.EngagementID = str(tok["engagement_id"])
-		s.identity.ExpiresAt = int64(num(tok["expires_at"]))
+		id.TokenName = str(tok["name"])
+		id.Egress = str(tok["egress"])
+		id.EngagementID = str(tok["engagement_id"])
+		id.ExpiresAt = int64(num(tok["expires_at"]))
 		if caps, ok := tok["caps"].([]interface{}); ok {
 			for _, c := range caps {
-				s.identity.Caps = append(s.identity.Caps, str(c))
+				id.Caps = append(id.Caps, str(c))
 			}
 		}
 	}
-	s.egress = s.identity.Egress
-	if s.egress == "" {
-		s.egress = "truncated"
-	}
-	return nil
+	return id, nil
 }
+
+// Identity returns the identity the server was built for.
+func (s *Server) Identity() Identity { return s.identity }
 
 // allowed reports whether the token's capabilities satisfy need.
 func (s *Server) allowed(need string) bool {
@@ -150,28 +169,39 @@ func (s *Server) findTool(name string) *Tool {
 	return nil
 }
 
+// ProcessMessage handles one JSON-RPC message. It returns the marshaled
+// response and true when the message expects one; notifications return
+// (nil, false).
+func (s *Server) ProcessMessage(raw []byte) ([]byte, bool) {
+	resp := s.handleMessage(raw)
+	if resp == nil {
+		return nil, false
+	}
+	b, err := json.Marshal(resp)
+	if err != nil {
+		s.logger.Printf("marshal response: %v", err)
+		return nil, false
+	}
+	return b, true
+}
+
 // Serve reads newline-delimited JSON-RPC from r and writes responses to w.
+// This is the stdio transport used by the unkn0wnc2-mcp binary.
 func (s *Server) Serve(r io.Reader, w io.Writer) error {
-	s.out = w
 	reader := bufio.NewReaderSize(r, 1<<20)
 	writer := bufio.NewWriter(w)
 	for {
 		line, err := reader.ReadBytes('\n')
 		if trimmed := bytes.TrimSpace(line); len(trimmed) > 0 {
-			if resp := s.handleMessage(trimmed); resp != nil {
-				b, mErr := json.Marshal(resp)
-				if mErr != nil {
-					s.logger.Printf("marshal response: %v", mErr)
-				} else {
-					if _, wErr := writer.Write(b); wErr != nil {
-						return wErr
-					}
-					if wErr := writer.WriteByte('\n'); wErr != nil {
-						return wErr
-					}
-					if wErr := writer.Flush(); wErr != nil {
-						return wErr
-					}
+			if out, ok := s.ProcessMessage(trimmed); ok {
+				if _, wErr := writer.Write(out); wErr != nil {
+					return wErr
+				}
+				if wErr := writer.WriteByte('\n'); wErr != nil {
+					return wErr
+				}
+				if wErr := writer.Flush(); wErr != nil {
+					return wErr
 				}
 			}
 		}
@@ -220,7 +250,7 @@ func (s *Server) handleMessage(raw []byte) *rpcResponse {
 			"capabilities": map[string]interface{}{
 				"tools": map[string]interface{}{"listChanged": false},
 			},
-			"serverInfo":   map[string]interface{}{"name": serverName, "version": s.version},
+			"serverInfo":   map[string]interface{}{"name": ServerName, "version": s.version},
 			"instructions": serverInstructions,
 		})
 	case "ping":
