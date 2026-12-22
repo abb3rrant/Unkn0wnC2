@@ -65,7 +65,7 @@ func NewAPIServer(db *MasterDatabase, config Config) *APIServer {
 		}
 	}
 
-	return &APIServer{
+	api := &APIServer{
 		db:                   db,
 		config:               config,
 		jwtSecret:            []byte(config.JWTSecret),
@@ -75,6 +75,9 @@ func NewAPIServer(db *MasterDatabase, config Config) *APIServer {
 		trustedProxyNets:     trustedProxyNets,
 		dnsServerDomainCache: make(map[string]string),
 	}
+	// WebSocket broadcasts are filtered per client by engagement ownership.
+	wsScopeResolver = api.resolveWSMessageScope
+	return api
 }
 
 func (api *APIServer) isTrustedProxy(ip net.IP) bool {
@@ -538,6 +541,7 @@ func (api *APIServer) authMiddleware(next http.Handler) http.Handler {
 			api.sendError(w, http.StatusInternalServerError, "authorization lookup failed")
 			return
 		}
+		r.Header.Set("X-Session-Kind", meta.Kind)
 		if meta.Kind == "mcp" {
 			if meta.Revoked || (meta.ExpiresAt > 0 && time.Now().Unix() > meta.ExpiresAt) {
 				api.sendError(w, http.StatusUnauthorized, "token revoked or expired")
@@ -549,6 +553,9 @@ func (api *APIServer) authMiddleware(next http.Handler) http.Handler {
 			}
 			r.Header.Set("X-Egress", meta.Egress)
 			r.Header.Set("X-Engagement-ID", meta.EngagementID)
+			if hasCapability(meta.Caps, "admin") {
+				r.Header.Set("X-Token-Admin", "1")
+			}
 		}
 
 		// Add current operator state to request headers for handlers to use.
@@ -1150,10 +1157,25 @@ func (api *APIServer) handleToggleOperatorStatus(w http.ResponseWriter, r *http.
 
 // handleListDNSServers returns all registered DNS servers
 func (api *APIServer) handleListDNSServers(w http.ResponseWriter, r *http.Request) {
+	scope, ok := api.engagementScopeError(w, r)
+	if !ok {
+		return
+	}
 	servers, err := api.db.GetDNSServers()
 	if err != nil {
 		api.sendError(w, http.StatusInternalServerError, "failed to retrieve DNS servers")
 		return
+	}
+
+	if scope != "" {
+		filtered := servers[:0]
+		for _, server := range servers {
+			var n int
+			if api.db.db.QueryRow(`SELECT COUNT(*) FROM dns_servers WHERE id=? AND engagement_id=?`, server.ID, scope).Scan(&n) == nil && n > 0 {
+				filtered = append(filtered, server)
+			}
+		}
+		servers = filtered
 	}
 
 	// Attach the assignment and the last reported state to each listener, so the page
@@ -1616,6 +1638,11 @@ func (api *APIServer) handleDNSServerLogs(w http.ResponseWriter, r *http.Request
 
 // handleListBeacons returns all beacons across all DNS servers
 func (api *APIServer) handleListBeacons(w http.ResponseWriter, r *http.Request) {
+	scope, scopeErr := api.engagementScope(r)
+	if scopeErr != nil {
+		api.sendError(w, http.StatusForbidden, scopeErr.Error())
+		return
+	}
 	// Parse pagination parameters
 	limit := 50 // default page size
 	if limitStr := r.URL.Query().Get("limit"); limitStr != "" {
@@ -1649,6 +1676,18 @@ func (api *APIServer) handleListBeacons(w http.ResponseWriter, r *http.Request) 
 		total = len(beacons) // fallback to current page size
 	}
 
+	if scope != "" {
+		filtered := beacons[:0]
+		for _, b := range beacons {
+			var n int
+			if api.db.db.QueryRow(`SELECT COUNT(*) FROM beacons WHERE id=? AND engagement_id=?`, b.ID, scope).Scan(&n) == nil && n > 0 {
+				filtered = append(filtered, b)
+			}
+		}
+		beacons = filtered
+		_ = api.db.db.QueryRow(`SELECT COUNT(*) FROM beacons WHERE engagement_id=?`, scope).Scan(&total)
+	}
+
 	// Canonical envelope: `data` is the collection clients should read. `beacons`
 	// is kept for existing consumers and the web UI. New surfaces (the MCP server)
 	// should depend only on data/meta.
@@ -1667,8 +1706,16 @@ func (api *APIServer) handleListBeacons(w http.ResponseWriter, r *http.Request) 
 
 // handleGetBeacon returns details for a specific beacon
 func (api *APIServer) handleGetBeacon(w http.ResponseWriter, r *http.Request) {
+	scope, ok := api.engagementScopeError(w, r)
+	if !ok {
+		return
+	}
 	vars := mux.Vars(r)
 	beaconID := vars["id"]
+	if !api.scopedBeaconExists(beaconID, scope) {
+		api.sendError(w, http.StatusNotFound, "beacon not found")
+		return
+	}
 
 	if api.config.Debug {
 		fmt.Printf("[API] Beacon details requested: %s\n", beaconID)
@@ -1951,6 +1998,11 @@ func (api *APIServer) handleCreateTask(w http.ResponseWriter, r *http.Request) {
 
 // handleListTasks returns all tasks
 func (api *APIServer) handleListTasks(w http.ResponseWriter, r *http.Request) {
+	scope, scopeErr := api.engagementScope(r)
+	if scopeErr != nil {
+		api.sendError(w, http.StatusForbidden, scopeErr.Error())
+		return
+	}
 	// Parse pagination parameters
 	limit := 100 // default page size
 	if limitStr := r.URL.Query().Get("limit"); limitStr != "" {
@@ -1981,6 +2033,18 @@ func (api *APIServer) handleListTasks(w http.ResponseWriter, r *http.Request) {
 			fmt.Printf("[API] Warning: Failed to count tasks: %v\n", err)
 		}
 		total = len(tasks) // fallback to current page size
+	}
+
+	if scope != "" {
+		filtered := tasks[:0]
+		for _, task := range tasks {
+			var n int
+			if api.db.db.QueryRow(`SELECT COUNT(*) FROM beacons WHERE id=? AND engagement_id=?`, task.BeaconID, scope).Scan(&n) == nil && n > 0 {
+				filtered = append(filtered, task)
+			}
+		}
+		tasks = filtered
+		_ = api.db.db.QueryRow(`SELECT COUNT(*) FROM tasks t JOIN beacons b ON b.id=t.beacon_id WHERE b.engagement_id=?`, scope).Scan(&total)
 	}
 
 	api.sendJSON(w, map[string]interface{}{
@@ -2871,7 +2935,18 @@ func (api *APIServer) handleDeleteDNSServer(w http.ResponseWriter, r *http.Reque
 
 // handleStats returns master server statistics
 func (api *APIServer) handleStats(w http.ResponseWriter, r *http.Request) {
-	stats, err := api.db.GetDatabaseStats()
+	scope, scopeErr := api.engagementScope(r)
+	if scopeErr != nil {
+		api.sendError(w, http.StatusForbidden, scopeErr.Error())
+		return
+	}
+	var stats DatabaseStats
+	var err error
+	if scope != "" {
+		stats, err = api.getDatabaseStatsForEngagement(scope)
+	} else {
+		stats, err = api.db.GetDatabaseStats()
+	}
 	if err != nil {
 		api.sendError(w, http.StatusInternalServerError, "failed to retrieve stats")
 		return
@@ -2882,6 +2957,11 @@ func (api *APIServer) handleStats(w http.ResponseWriter, r *http.Request) {
 
 // handleTimeline returns operation timeline events
 func (api *APIServer) handleTimeline(w http.ResponseWriter, r *http.Request) {
+	scope, scopeErr := api.engagementScope(r)
+	if scopeErr != nil {
+		api.sendError(w, http.StatusForbidden, scopeErr.Error())
+		return
+	}
 	limit := 100
 	if limitStr := r.URL.Query().Get("limit"); limitStr != "" {
 		if parsed, err := strconv.Atoi(limitStr); err == nil && parsed > 0 && parsed <= 500 {
@@ -2894,6 +2974,7 @@ func (api *APIServer) handleTimeline(w http.ResponseWriter, r *http.Request) {
 		api.sendError(w, http.StatusInternalServerError, "failed to retrieve timeline")
 		return
 	}
+	events = api.filterTimelineByScope(events, scope)
 
 	api.sendSuccess(w, "timeline retrieved", map[string]interface{}{
 		"events": events,
@@ -2904,6 +2985,11 @@ func (api *APIServer) handleTimeline(w http.ResponseWriter, r *http.Request) {
 // Exfiltration endpoints
 
 func (api *APIServer) handleListExfilTransfers(w http.ResponseWriter, r *http.Request) {
+	scope, scopeErr := api.engagementScope(r)
+	if scopeErr != nil {
+		api.sendError(w, http.StatusForbidden, scopeErr.Error())
+		return
+	}
 	limit := 100
 	if limitStr := r.URL.Query().Get("limit"); limitStr != "" {
 		if parsed, err := strconv.Atoi(limitStr); err == nil && parsed > 0 && parsed <= 500 {
@@ -2923,6 +3009,7 @@ func (api *APIServer) handleListExfilTransfers(w http.ResponseWriter, r *http.Re
 		api.sendError(w, http.StatusInternalServerError, "failed to list exfil transfers")
 		return
 	}
+	transfers = api.filterExfilTransfers(transfers, scope)
 
 	api.sendSuccess(w, "exfil transfers retrieved", map[string]interface{}{
 		"transfers": transfers,
@@ -2935,10 +3022,19 @@ func (api *APIServer) handleListExfilTransfers(w http.ResponseWriter, r *http.Re
 }
 
 func (api *APIServer) handleGetExfilTransfer(w http.ResponseWriter, r *http.Request) {
+	scope, scopeErr := api.engagementScope(r)
+	if scopeErr != nil {
+		api.sendError(w, http.StatusForbidden, scopeErr.Error())
+		return
+	}
 	vars := mux.Vars(r)
 	sessionID := vars["id"]
 	if sessionID == "" {
 		api.sendError(w, http.StatusBadRequest, "session_id is required")
+		return
+	}
+	if !api.scopedExfilExists(sessionID, scope) {
+		api.sendError(w, http.StatusNotFound, "exfil transfer not found")
 		return
 	}
 
@@ -2973,10 +3069,19 @@ func downloadDisposition(fileName string) (string, string) {
 }
 
 func (api *APIServer) handleDownloadExfilArtifact(w http.ResponseWriter, r *http.Request) {
+	scope, scopeErr := api.engagementScope(r)
+	if scopeErr != nil {
+		api.sendError(w, http.StatusForbidden, scopeErr.Error())
+		return
+	}
 	vars := mux.Vars(r)
 	sessionID := vars["id"]
 	if sessionID == "" {
 		api.sendError(w, http.StatusBadRequest, "session_id is required")
+		return
+	}
+	if !api.scopedExfilExists(sessionID, scope) {
+		api.sendError(w, http.StatusNotFound, "exfil transfer not found")
 		return
 	}
 
@@ -3717,9 +3822,10 @@ func (api *APIServer) SetupRoutes(router *mux.Router) {
 	router.HandleFunc("/profiles", func(w http.ResponseWriter, r *http.Request) {
 		http.Redirect(w, r, "/listeners#profiles", http.StatusFound)
 	}).Methods("GET")
-	router.HandleFunc("/stager", api.handleStagerPage).Methods("GET")
+	router.HandleFunc("/tasks", api.handleTasksPage).Methods("GET")
+	router.HandleFunc("/settings", api.handleSettingsPage).Methods("GET")
+	router.HandleFunc("/users", api.handleSettingsPage).Methods("GET")
 	router.HandleFunc("/exfils", api.handleExfilsPage).Methods("GET")
-	router.HandleFunc("/users", api.handleUsersPage).Methods("GET")
 	router.HandleFunc("/logs", api.handleLogsPage).Methods("GET")
 	router.HandleFunc("/report", api.handleReportPage).Methods("GET")
 
@@ -3743,6 +3849,7 @@ func (api *APIServer) SetupRoutes(router *mux.Router) {
 	operatorRouter.Use(api.rateLimitMiddleware(api.apiLimiter))
 	operatorRouter.Use(api.authMiddleware)
 	operatorRouter.Use(api.csrfMiddleware) // CSRF protection for web UI
+	operatorRouter.Use(api.engagementObjectScopeMiddleware)
 	operatorWrite := requireRoles("admin", "operator")
 
 	operatorRouter.HandleFunc("/auth/logout", api.handleLogout).Methods("POST")
@@ -3759,6 +3866,12 @@ func (api *APIServer) SetupRoutes(router *mux.Router) {
 	operatorRouter.HandleFunc("/tokens", api.handleListAPITokens).Methods("GET")
 	operatorRouter.HandleFunc("/tokens", api.handleCreateAPIToken).Methods("POST")
 	operatorRouter.HandleFunc("/tokens/{jti}", api.handleRevokeAPIToken).Methods("DELETE")
+
+	operatorRouter.Handle("/engagements", operatorWrite(http.HandlerFunc(api.handleListEngagements))).Methods("GET")
+	operatorRouter.Handle("/engagements", operatorWrite(http.HandlerFunc(api.handleCreateEngagement))).Methods("POST")
+	operatorRouter.Handle("/engagements/{id}", operatorWrite(http.HandlerFunc(api.handleUpdateEngagement))).Methods("PATCH")
+	operatorRouter.Handle("/engagements/{id}", operatorWrite(http.HandlerFunc(api.handleDeleteEngagement))).Methods("DELETE")
+	operatorRouter.Handle("/engagements/{id}/members", operatorWrite(http.HandlerFunc(api.handleSetEngagementMembers))).Methods("PUT")
 
 	operatorRouter.HandleFunc("/dns-servers", api.handleListDNSServers).Methods("GET")
 	operatorRouter.Handle("/dns-servers/{id}", operatorWrite(http.HandlerFunc(api.handleDeleteDNSServer))).Methods("DELETE")
@@ -3919,12 +4032,12 @@ func (api *APIServer) handleListenerPage(w http.ResponseWriter, r *http.Request)
 	serveNoCache(w, r, filepath.Join(api.config.WebRoot, "listener.html"))
 }
 
-func (api *APIServer) handleUsersPage(w http.ResponseWriter, r *http.Request) {
-	serveNoCache(w, r, filepath.Join(api.config.WebRoot, "users.html"))
+func (api *APIServer) handleSettingsPage(w http.ResponseWriter, r *http.Request) {
+	serveNoCache(w, r, filepath.Join(api.config.WebRoot, "settings.html"))
 }
 
-func (api *APIServer) handleStagerPage(w http.ResponseWriter, r *http.Request) {
-	serveNoCache(w, r, filepath.Join(api.config.WebRoot, "stager.html"))
+func (api *APIServer) handleTasksPage(w http.ResponseWriter, r *http.Request) {
+	serveNoCache(w, r, filepath.Join(api.config.WebRoot, "tasks.html"))
 }
 
 func (api *APIServer) handleExfilsPage(w http.ResponseWriter, r *http.Request) {

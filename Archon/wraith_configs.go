@@ -130,6 +130,9 @@ func (d *MasterDatabase) ListWraithConfigs() ([]WraithConfig, error) {
 
 // handleListWraithConfigs exposes the catalog to the operator UI.
 func (api *APIServer) handleListWraithConfigs(w http.ResponseWriter, r *http.Request) {
+	if !api.requireAdminScope(w, r) {
+		return
+	}
 	configs, err := api.db.ListWraithConfigs()
 	if err != nil {
 		api.sendError(w, 500, "failed to list wraith configs")

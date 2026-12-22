@@ -1,7 +1,7 @@
 const fs = require('node:fs');
 const vm = require('node:vm');
 const assert = require('node:assert/strict');
-const page = fs.readFileSync('web/users.html', 'utf8');
+const page = fs.readFileSync('web/settings.html', 'utf8');
 const start = page.indexOf('async function updateUser(');
 const end = page.indexOf('// Change password', start);
 assert(start >= 0 && end > start);

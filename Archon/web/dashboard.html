@@ -3,7 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="icon" type="image/png" href="/static/logo.png">
+    <link rel="icon" href="/static/icons/favicon.ico" sizes="any">
+    <link rel="icon" type="image/png" sizes="32x32" href="/static/icons/archon-32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/static/icons/archon-16.png">
+    <link rel="apple-touch-icon" href="/static/icons/archon-180.png">
     <title>Dashboard - Unkn0wnC2</title>
     <link rel="stylesheet" href="/static/style.css">
     <style>
@@ -46,6 +49,7 @@
             cursor: pointer;
         }
     </style>
+    <link rel="stylesheet" href="/static/theme.css">
 </head>
 <body>
     <div class="loading-overlay" id="loadingOverlay">
@@ -53,52 +57,112 @@
     </div>
 
     <a class="skip-link" href="#main-content">Skip to content</a>
-    <nav class="navbar">
-        <div class="navbar-brand">Unkn0wnC2</div>
-        <div class="navbar-right">
+
+    <!-- Navigation Menu -->
+    <aside class="sidebar" id="sidebar">
+        <a class="sidebar-brand" href="/dashboard" aria-label="Unkn0wnC2 home">
+            <img class="brand-img" src="/static/icons/archon-64-t.png" alt="" width="36" height="36">
+            <span class="brand-name">Unkn0wn<b>C2</b></span>
+        </a>
+        <div class="eng-wrap" id="engWrap">
+            <button type="button" class="eng-current" id="engBtn" aria-haspopup="listbox" aria-expanded="false">
+                <span class="eng-dot" aria-hidden="true"></span>
+                <span class="eng-text"><span class="eng-kicker">Engagement</span><span class="eng-name" id="engName">Loading…</span></span>
+                <svg class="eng-chev" viewBox="0 0 24 24" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <div class="eng-menu" id="engMenu" role="listbox" hidden></div>
+        </div>
+        <nav class="sidebar-nav" aria-label="Primary">
+        <a href="/dashboard" class="side-link active" aria-current="page" title="Dashboard">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+            <span>Dashboard</span>
+        </a>
+        <a href="/tasks" class="side-link" title="Tasks">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+            <span>Tasks</span>
+        </a>
+        <a href="/builder" class="side-link" title="Payloads">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+            <span>Payloads</span>
+        </a>
+        <a href="/listeners" class="side-link" title="Listeners">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="2"/><path d="M16.24 7.76a6 6 0 0 1 0 8.49m-8.48-.01a6 6 0 0 1 0-8.49m11.31-2.82a10 10 0 0 1 0 14.14m-14.14 0a10 10 0 0 1 0-14.14"/></svg>
+            <span>Listeners</span>
+        </a>
+        <a href="/exfils" class="side-link" title="Exfils">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            <span>Exfils</span>
+        </a>
+        <a href="/logs" class="side-link" title="Logs">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+            <span>Logs</span>
+        </a>
+        <a href="/report" class="side-link" title="Report">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+            <span>Report</span>
+        </a>
+        <a href="/settings" class="side-link" id="usersNavBtn" title="Settings">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            <span>Settings</span>
+        </a>
+        </nav>
+        <div class="sidebar-foot">
+            <a class="side-bug" href="https://github.com/abb3rrant/Unkn0wnC2/issues" target="_blank" rel="noopener" title="Report a bug on GitHub" aria-label="Report a bug on GitHub">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l-1.5-2M15 6l1.5-2"/><rect x="8" y="6" width="8" height="12" rx="4"/><path d="M8 10H4M8 14H4M20 10h-4M20 14h-4M8 18l-3 2M16 18l3 2"/></svg>
+                <span>Report a bug</span>
+            </a>
             <div class="ws-status" id="wsStatus">
                 <div class="ws-status-dot"></div>
                 <span class="ws-status-text">Connecting...</span>
             </div>
             <div class="user-info">Logged in as <strong id="username">admin</strong></div>
             <button class="btn-logout" onclick="logout()">Logout</button>
+            <button type="button" class="side-toggle" id="sideToggle" aria-expanded="true" title="Collapse sidebar" aria-label="Collapse sidebar">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+                <span>Collapse</span>
+            </button>
         </div>
-    </nav>
-
-    <!-- Navigation Menu -->
-    <nav class="nav-menu" aria-label="Primary">
-        <a href="/dashboard" class="nav-btn active" aria-current="page">Dashboard</a>
-        <a href="/builder" class="nav-btn">Builder</a>
-        <a href="/listeners" class="nav-btn">HTTP Listeners</a>
-        <a href="/stager" class="nav-btn">Stager Sessions</a>
-        <a href="/exfils" class="nav-btn">Exfils</a>
-        <a href="/logs" class="nav-btn">Logs</a>
-        <a href="/report" class="nav-btn">Report</a>
-        <a href="/users" class="nav-btn" id="usersNavBtn">Users</a>
-
-    </nav>
+    </aside>
 
     <main class="container" id="main-content" tabindex="-1">
+        <header class="page-head">
+            <div class="page-head-main">
+                <h1 class="page-title">Dashboard</h1>
+                <p class="page-desc dash-eng">
+                    <span class="dash-eng-dot" aria-hidden="true"></span>
+                    <span class="dash-eng-name" id="dashEngName">-</span>
+                    <span class="dash-eng-code" id="dashEngCode"></span>
+                    <span class="dash-eng-meta" id="dashEngMeta"></span>
+                </p>
+            </div>
+            <div class="page-head-actions dash-actions">
+                <a class="dash-action" href="/builder">+ New payload</a>
+                <a class="dash-action" href="/listeners">+ Add DNS server</a>
+                <a class="dash-action" href="/report">View results</a>
+            </div>
+        </header>
+
         <!-- Statistics -->
         <div class="stats-grid">
             <div class="stat-card">
                 <div class="label">Active Beacons</div>
-                <div class="value" id="beaconCount">–</div>
-                <div class="subtitle">Connected clients</div>
+                <div class="value" id="beaconCount">-</div>
+                <div class="subtitle"><span id="beaconTotal">of - total</span></div>
+                <div class="stat-bar" aria-hidden="true"><i id="beaconBar" style="width: 0%"></i></div>
             </div>
-            <div class="stat-card">
-                <div class="label">DNS-Servers</div>
-                <div class="value" id="serverCount">–</div>
-                <div class="subtitle">DNS servers</div>
+            <div class="stat-card" style="cursor: pointer;" onclick="location.href='/listeners'" title="Manage DNS servers in Listeners">
+                <div class="label">DNS Servers</div>
+                <div class="value" id="serverCount">-</div>
+                <div class="subtitle"><span id="serverSub">- online</span> · manage →</div>
             </div>
             <div class="stat-card">
                 <div class="label">Pending Tasks</div>
-                <div class="value" id="taskCount">–</div>
-                <div class="subtitle">Queued commands</div>
+                <div class="value" id="taskCount">-</div>
+                <div class="subtitle"><span id="taskFailed">0 failed</span> · <span id="taskDone">0 done</span></div>
             </div>
             <div class="stat-card">
                 <div class="label">Total Results</div>
-                <div class="value" id="resultCount">–</div>
+                <div class="value" id="resultCount">-</div>
                 <div class="subtitle">Completed tasks</div>
             </div>
         </div>
@@ -109,6 +173,16 @@
                 <h2 class="section-title">Active Beacons</h2>
                 <button class="btn-refresh" onclick="loadBeacons()"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="vertical-align:-1px;margin-right:4px"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><polyline points="21 3 21 9 15 9"/></svg>Refresh</button>
             </div>
+            <div class="beacon-filters">
+                <div class="chip-row" id="statusChips" role="group" aria-label="Filter by status">
+                    <button type="button" class="chip active" data-status="all">All <span id="chipAll">-</span></button>
+                    <button type="button" class="chip" data-status="online">Online <span id="chipOnline">-</span></button>
+                    <button type="button" class="chip" data-status="offline">Offline <span id="chipOffline">-</span></button>
+                </div>
+                <select id="osFilter" class="beacon-select" aria-label="Filter by OS">
+                    <option value="">All OS</option>
+                </select>
+            </div>
             <input type="text" id="beaconSearch" placeholder="Filter by hostname, IP, user, OS..." aria-label="Filter beacons" style="width: 100%; padding: 10px 14px; margin-bottom: 15px; background: rgba(0,0,0,0.5); border: 1px solid rgba(255,51,51,0.2); border-left: 3px solid rgba(255,51,51,0.4); color: #e0e0e0; font-size: 14px; border-radius: 0;">
             <div id="bulkActionBar" class="bulk-action-bar">
                     <span class="selected-count">0 selected</span>
@@ -116,7 +190,7 @@
                     <button class="btn-bulk btn-danger" onclick="bulkDeleteBeacons()">Delete Selected</button>
                     <button class="btn-bulk btn-secondary" onclick="clearBulkSelection()">Clear Bulk Selection</button>
                 </div>
-                            <div id="beaconsTable" style="overflow-x: auto;">
+                            <div id="beaconsTable" style="overflow-x: auto;" data-skeleton="6" data-skeleton-cols="6">
                 <div class="empty-state">
                     <div class="empty-state-icon" id="beaconsEmptyIcon"></div>
                     <div>No active beacons</div>
@@ -124,29 +198,18 @@
             </div>
         </div>
 
-        <!-- DNS Servers Table -->
-        <div class="section">
-            <div class="section-header">
-                <h2 class="section-title">DNS-Servers</h2>
-                <button class="btn-refresh" onclick="loadServers()"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="vertical-align:-1px;margin-right:4px"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><polyline points="21 3 21 9 15 9"/></svg>Refresh</button>
-            </div>
-            <div id="serversTable">
-                <div class="empty-state">
-                    <div class="empty-state-icon" id="serversEmptyIcon"></div>
-                    <div>No DNS-servers registered</div>
-                </div>
-            </div>
-        </div>
     </main>
 
     <script src="/static/shared.js"></script>
+    <script src="/static/engagement.js"></script>
+    <script src="/static/sidebar.js"></script>
+    <script src="/static/composer.js"></script>
     <script>
         const API_BASE = '';
-        document.querySelectorAll('#beaconsEmptyIcon, #serversEmptyIcon').forEach(el => { el.innerHTML = icons.listDashes; });
+        document.querySelectorAll('#beaconsEmptyIcon').forEach(el => { el.innerHTML = icons.listDashes; });
 
         // Race condition guards
         let isLoadingBeacons = false;
-        let isLoadingServers = false;
 
         // Module-level beacon storage for client-side filtering
         let allBeacons = [];
@@ -171,7 +234,6 @@
             try {
                 await Promise.all([
                     loadBeacons(),
-                    loadServers(),
                     loadStats()
                 ]);
             } catch (error) {
@@ -192,6 +254,63 @@
 
         let currentBeaconFilter = [];
 
+        // ---- dashboard filtering / sorting ----
+        let beaconSort = { key: 'last_seen', dir: 'desc' };
+        let beaconStatusFilter = 'all';
+        let beaconOsFilter = '';
+
+        function beaconState(b) {
+            if (b.status === 'exfiltrating') return 'exfiltrating';
+            if (b.registration_stage != null && b.registration_stage < 3) return 'registering';
+            return isOnline(b.last_seen) ? 'online' : 'offline';
+        }
+
+        function updateChipCounts() {
+            const counts = { all: allBeacons.length, online: 0, offline: 0, registering: 0, exfiltrating: 0 };
+            allBeacons.forEach(b => { const st = beaconState(b); if (counts[st] !== undefined) counts[st]++; });
+            const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+            set('chipAll', counts.all); set('chipOnline', counts.online);
+            set('chipOffline', counts.offline);
+        }
+
+        function populateOsFilter() {
+            const sel = document.getElementById('osFilter');
+            if (!sel) return;
+            const cur = sel.value;
+            const oses = Array.from(new Set(allBeacons.map(b => (b.os || '').trim()).filter(Boolean))).sort();
+            sel.innerHTML = '<option value="">All OS</option>' + oses.map(o => `<option value="${escapeHtml(o)}">${escapeHtml(o)}</option>`).join('');
+            sel.value = oses.includes(cur) ? cur : '';
+        }
+
+        function applyBeaconFilters(resetPage) {
+            if (resetPage) beaconPage = 1;
+            const q = ((document.getElementById('beaconSearch') || {}).value || '').toLowerCase().trim();
+            let rows = allBeacons.filter(b => {
+                if (beaconStatusFilter !== 'all' && beaconState(b) !== beaconStatusFilter) return false;
+                if (beaconOsFilter && (b.os || '') !== beaconOsFilter) return false;
+                if (!q) return true;
+                return [b.hostname, b.ip_address, b.username, b.os, b.id, b.beacon_name]
+                    .some(v => (v || '').toLowerCase().includes(q));
+            });
+            const key = beaconSort.key, dir = beaconSort.dir;
+            rows.sort((a, b) => {
+                let av, bv;
+                if (key === 'last_seen') { av = new Date(a.last_seen || 0).getTime(); bv = new Date(b.last_seen || 0).getTime(); }
+                else if (key === 'status') { av = beaconState(a); bv = beaconState(b); }
+                else { av = (a[key] || '').toString().toLowerCase(); bv = (b[key] || '').toString().toLowerCase(); }
+                if (av < bv) return dir === 'asc' ? -1 : 1;
+                if (av > bv) return dir === 'asc' ? 1 : -1;
+                return 0;
+            });
+            renderBeaconsTable(rows);
+        }
+
+        function sortBy(key) {
+            if (beaconSort.key === key) beaconSort.dir = beaconSort.dir === 'asc' ? 'desc' : 'asc';
+            else beaconSort = { key, dir: key === 'last_seen' ? 'desc' : 'asc' };
+            applyBeaconFilters(true);
+        }
+
         function renderBeaconsTable(beacons) {
             currentBeaconFilter = beacons;
             const totalRows = beacons.length;
@@ -201,7 +320,7 @@
             const pageStart = (beaconPage - 1) * BEACON_PAGE_SIZE;
             const pageRows = beacons.slice(pageStart, pageStart + BEACON_PAGE_SIZE);
             const pager = totalRows > BEACON_PAGE_SIZE ? `
-                <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px;font-size:12px;color:#888;">
+                <div class="beacon-pager">
                     <span>Showing ${pageStart + 1}-${Math.min(pageStart + BEACON_PAGE_SIZE, totalRows)} of ${totalRows}</span>
                     <span>
                         <button class="btn-manage" onclick="goToBeaconPage(-1)" ${beaconPage === 1 ? 'disabled' : ''}>Prev</button>
@@ -210,37 +329,40 @@
                     </span>
                 </div>` : '';
 
-
             if (beacons.length === 0) {
+                const filtered = beaconStatusFilter !== 'all' || beaconOsFilter || ((document.getElementById('beaconSearch') || {}).value || '').trim();
                 document.getElementById('beaconsTable').innerHTML = `
                     <div class="empty-state">
                         <div class="empty-state-icon">${icons.listDashes}</div>
-                        <div>${(document.getElementById('beaconSearch') || {}).value ? 'No beacons match this filter' : 'No active beacons'}</div>
+                        <div>${filtered ? 'No beacons match this filter' : 'No active beacons'}</div>
                     </div>`;
                 return;
             }
 
+            const sortInd = key => beaconSort.key === key ? `<span class="sort-ind">${beaconSort.dir === 'asc' ? '▲' : '▼'}</span>` : '';
+            const th = (key, label) => `<th class="sortable" data-sort="${key}" onclick="sortBy('${key}')" title="Sort by ${label.toLowerCase()}">${label}${sortInd(key)}</th>`;
+
             const table = `
+                <div class="beacon-table-wrap">
                 <table class="table" id="beaconsTableEl">
                     <thead>
                         <tr>
-                            <th><input type="checkbox" id="selectAllBeacons" onchange="toggleAllBeacons(this)"></th>
-                            <th>ID</th>
-                            <th>Name</th>
-                            <th>Hostname</th>
-                            <th>User</th>
-                            <th>OS</th>
-                            <th>IP Address</th>
-                            <th>Build</th>
-                            <th>Last Seen</th>
-                            <th>Status</th>
-                            <th>Actions</th>
+                            <th><input type="checkbox" id="selectAllBeacons" onchange="toggleAllBeacons(this)" aria-label="Select all beacons on this page"></th>
+                            ${th('id', 'ID')}
+                            ${th('beacon_name', 'Name')}
+                            ${th('hostname', 'Hostname')}
+                            ${th('username', 'User')}
+                            ${th('os', 'OS')}
+                            ${th('ip_address', 'IP Address')}
+                            ${th('build_id', 'Build')}
+                            ${th('last_seen', 'Last Seen')}
+                            ${th('status', 'Status')}
                         </tr>
                     </thead>
                     <tbody>
                         ${pageRows.map(beacon => `
-                            <tr data-beacon-id="${escapeHtml(beacon.id)}" data-beacon-hostname="${escapeHtml(beacon.hostname)}">
-                                <td><input type="checkbox" class="beacon-checkbox" value="${escapeHtml(beacon.id)}" onchange="updateBulkSelection()" ${selectedBeacons.has(beacon.id) ? 'checked' : ''}></td>
+                            <tr class="beacon-row" data-beacon-id="${escapeHtml(beacon.id)}" data-beacon-hostname="${escapeHtml(beacon.hostname)}">
+                                <td onclick="event.stopPropagation()"><input type="checkbox" class="beacon-checkbox" value="${escapeHtml(beacon.id)}" onchange="updateBulkSelection()" ${selectedBeacons.has(beacon.id) ? 'checked' : ''}></td>
                                 <td><code>${escapeHtml(beacon.id)}</code></td>
                                 <td>${beacon.beacon_name ? escapeHtml(beacon.beacon_name) : '<span style="color:#555">-</span>'}</td>
                                 <td>${beacon.hostname ? escapeHtml(beacon.hostname) : '<span style="color:#555">-</span>'}</td>
@@ -248,18 +370,17 @@
                                 <td>${beacon.os ? escapeHtml(beacon.os) : '<span style="color:#555">-</span>'}</td>
                                 <td>${escapeHtml(beacon.ip_address)}</td>
                                 <td>${beacon.build_id ? `<code style="color:#0f0;font-size:11px">${escapeHtml(beacon.build_id)}</code>` : '<span style="color:#555">-</span>'}</td>
-                                <td>${formatTimestamp(beacon.last_seen)}</td>
+                                <td title="${escapeHtml(formatAbsoluteTimestamp(beacon.last_seen))}">${formatTimestamp(beacon.last_seen)}</td>
                                 <td>${(() => {
                                     if (beacon.status === 'exfiltrating') return '<span class="status-badge status-exfiltrating">Exfiltrating</span>';
                                     if (beacon.registration_stage != null && beacon.registration_stage < 3) return '<span class="status-badge status-registering">Registering ' + beacon.registration_stage + '/3</span>';
                                     if (isOnline(beacon.last_seen)) return '<span class="status-badge status-online">Online</span>';
                                     return '<span class="status-badge status-offline">Offline</span>';
                                 })()}</td>
-                                <td><button class="btn-manage" data-action="manage">Manage</button></td>
                             </tr>
                         `).join('')}
                     </tbody>
-                </table>${pager}`;
+                </table></div>${pager}`;
 
             document.getElementById('beaconsTable').innerHTML = table;
 
@@ -271,43 +392,31 @@
                 countEl.textContent = `${selectedBeacons.size} selected`;
             }
 
-            // Wire up search input with debounce
-            const searchInput = document.getElementById('beaconSearch');
-            if (searchInput) {
-                searchInput.addEventListener('input', debounce(function() {
-                    const query = searchInput.value.toLowerCase().trim();
-                    if (!query) {
-                        renderBeaconsTable(allBeacons);
-                        return;
-                    }
-                    const filtered = allBeacons.filter(b =>
-                        (b.hostname || '').toLowerCase().includes(query) ||
-                        (b.ip_address || '').toLowerCase().includes(query) ||
-                        (b.username || '').toLowerCase().includes(query) ||
-                        (b.os || '').toLowerCase().includes(query) ||
-                        (b.id || '').toLowerCase().includes(query)
-                    );
-                    // The search input lives outside the rendered container, so a
-                    // re-render (including an empty result set) cannot destroy it.
-                    beaconPage = 1;
-                    renderBeaconsTable(filtered);
-                }, 300));
-            }
-
-            // Event delegation for manage buttons and delete buttons
+            // Row click -> manage page (checkbox cell stops propagation)
             const tableEl = document.getElementById('beaconsTableEl');
             if (tableEl) {
                 tableEl.addEventListener('click', function(e) {
-                    const manageBtn = e.target.closest('[data-action="manage"]');
-                    if (manageBtn) {
-                        const row = manageBtn.closest('tr[data-beacon-id]');
-                        if (row) {
-                            manageBeacon(row.dataset.beaconId, row.dataset.beaconHostname);
-                        }
-                    }
+                    if (e.target.closest('input,button,a')) return;
+                    const row = e.target.closest('tr[data-beacon-id]');
+                    if (row) manageBeacon(row.dataset.beaconId, row.dataset.beaconHostname);
                 });
             }
         }
+
+        // Static controls: chips, OS select, search (attached once)
+        (function wireBeaconControls() {
+            const chips = document.getElementById('statusChips');
+            if (chips) chips.addEventListener('click', e => {
+                const chip = e.target.closest('.chip'); if (!chip) return;
+                beaconStatusFilter = chip.dataset.status;
+                chips.querySelectorAll('.chip').forEach(c => c.classList.toggle('active', c === chip));
+                applyBeaconFilters(true);
+            });
+            const os = document.getElementById('osFilter');
+            if (os) os.addEventListener('change', () => { beaconOsFilter = os.value; applyBeaconFilters(true); });
+            const search = document.getElementById('beaconSearch');
+            if (search) search.addEventListener('input', debounce(() => applyBeaconFilters(true), 250));
+        })();
 
         // Load beacons
         async function loadBeacons() {
@@ -328,66 +437,13 @@
                     if (batch.length === 0) break;
                 }
                 allBeacons = fetched;
-
-                renderBeaconsTable(allBeacons);
+                populateOsFilter();
+                updateChipCounts();
+                applyBeaconFilters(false);
             } catch (error) {
                 console.error('Error loading beacons:', error);
             } finally {
                 isLoadingBeacons = false;
-            }
-        }
-
-        // Load DNS servers
-        async function loadServers() {
-            if (isLoadingServers) return;
-            isLoadingServers = true;
-            try {
-                const response = await authFetch('/api/dns-servers');
-                if (!response) return;
-
-                const data = await response.json();
-                const servers = data.servers || [];
-
-                document.getElementById('serverCount').textContent = servers.length;
-
-                if (servers.length === 0) {
-                    document.getElementById('serversTable').innerHTML = `
-                        <div class="empty-state">
-                            <div class="empty-state-icon">${icons.listDashes}</div>
-                            <div>No DNS servers registered</div>
-                        </div>`;
-                    return;
-                }
-
-                const table = `
-                    <table class="table">
-                        <thead>
-                            <tr>
-                                <th>ID</th>
-                                <th>Domain</th>
-                                <th>Address</th>
-                                <th>Last Checkin</th>
-                                <th>Status</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            ${servers.map(server => `
-                                <tr>
-                                    <td><code>${escapeHtml(server.id)}</code></td>
-                                    <td>${escapeHtml(server.domain || 'N/A')}</td>
-                                    <td>${escapeHtml(server.address || 'N/A')}</td>
-                                    <td>${formatTimestamp(server.last_checkin)}</td>
-                                    <td><span class="status-badge ${isOnline(server.last_checkin) ? 'status-online' : 'status-offline'}">${isOnline(server.last_checkin) ? 'Online' : 'Offline'}</span></td>
-                                </tr>
-                            `).join('')}
-                        </tbody>
-                    </table>`;
-
-                document.getElementById('serversTable').innerHTML = table;
-            } catch (error) {
-                console.error('Error loading servers:', error);
-            } finally {
-                isLoadingServers = false;
             }
         }
 
@@ -396,29 +452,42 @@
             try {
                 const response = await authFetch('/api/stats');
                 if (!response) return;
-                
                 const stats = await response.json();
-                
-                // The card is labelled ACTIVE BEACONS: report the active count, not
-                // the total including beacons that have been offline for days.
-                const activeBeacons = (stats.active_beacons !== undefined) ? stats.active_beacons : stats.beacons;
-                document.getElementById('beaconCount').textContent = activeBeacons;
 
+                // Beacons: active of total, with a proportion bar
+                const activeBeacons = (stats.active_beacons !== undefined) ? stats.active_beacons : (stats.beacons || 0);
+                const totalBeacons = stats.beacons || allBeacons.length;
+                document.getElementById('beaconCount').textContent = activeBeacons;
+                document.getElementById('beaconTotal').textContent = 'of ' + totalBeacons + ' total';
+                const pct = totalBeacons ? Math.round((activeBeacons / totalBeacons) * 100) : 0;
+                const bar = document.getElementById('beaconBar');
+                if (bar) bar.style.width = pct + '%';
+
+                // DNS servers: active of total
+                const dnsTotal = stats.dns_servers || 0;
+                const dnsActive = (stats.active_dns_servers !== undefined) ? stats.active_dns_servers : dnsTotal;
+                document.getElementById('serverCount').textContent = dnsActive;
+                document.getElementById('serverSub').textContent = dnsActive + ' / ' + dnsTotal + ' online';
+
+                // Tasks: pending / failed / done
                 const tasksByStatus = stats.tasks_by_status || {};
                 const pendingTasks = (tasksByStatus['pending'] || 0) + (tasksByStatus['sent'] || 0) + (tasksByStatus['exfiltrating'] || 0);
                 document.getElementById('taskCount').textContent = pendingTasks;
+                const failed = tasksByStatus['failed'] || 0;
+                const done = tasksByStatus['completed'] || 0;
+                const failedEl = document.getElementById('taskFailed');
+                failedEl.textContent = failed + ' failed';
+                failedEl.classList.toggle('warn', failed > 0);
+                document.getElementById('taskDone').textContent = done + ' done';
+                document.getElementById('resultCount').textContent = done;
 
-                const completedTasks = tasksByStatus['completed'] || 0;
-                document.getElementById('resultCount').textContent = completedTasks;
-                
-                // Log task status breakdown for operators
-                if (tasksByStatus && Object.keys(tasksByStatus).length > 0) {
-                    console.log('[Dashboard] Task Status:', tasksByStatus);
-                }
+                const meta = document.getElementById('dashEngMeta');
+                if (meta) meta.textContent = dnsTotal + ' DNS servers · ' + totalBeacons + ' beacons';
             } catch (error) {
                 console.error('[Dashboard] Error loading stats:', error);
-                document.getElementById('taskCount').textContent = 'N/A';
-                document.getElementById('resultCount').textContent = 'N/A';
+                ['taskCount', 'resultCount', 'serverCount', 'beaconCount'].forEach(id => {
+                    const el = document.getElementById(id); if (el) el.textContent = 'N/A';
+                });
             }
         }
 
@@ -429,16 +498,22 @@
             window.location.href = `/beacon?id=${beaconId}&hostname=${encodeURIComponent(hostname)}`;
         }
 
+        function syncEngagementHeader() {
+            const nameEl = document.getElementById('engName');
+            const n = document.getElementById('dashEngName');
+            const c = document.getElementById('dashEngCode');
+            if (n) n.textContent = nameEl ? nameEl.textContent : '';
+            if (c) c.textContent = document.body.dataset.engagementCode || '';
+        }
+        document.addEventListener('engagement:change', () => setTimeout(syncEngagementHeader, 0));
+
         // Initial load
+        syncEngagementHeader();
         loadDashboard();
 
         // WebSocket handlers for real-time updates
         ws.on('beacon_update', coalesce((beacon) => {
             loadBeacons();
-        }, 2000));
-
-        ws.on('dns_server_update', coalesce((server) => {
-            loadServers();
         }, 2000));
 
         ws.on('task_update', coalesce((task) => {
@@ -449,7 +524,6 @@
         setInterval(() => {
             if (!ws || !ws.isConnected) {
                 loadBeacons();
-                loadServers();
                 loadStats();
             }
         }, 30000);
@@ -492,47 +566,15 @@
             document.getElementById('bulkActionBar').classList.remove('show');
         }
 
-        async function bulkSendCommand() {
+        function bulkSendCommand() {
             if (selectedBeacons.size === 0) {
                 showToast('No beacons selected', 'warning');
                 return;
             }
-            
-            const command = prompt(`Enter command to send to ${selectedBeacons.size} beacon(s) (max 180 chars):`);
-            if (!command) return;
-
-            if (command.length > 180) {
-                showToast(`Command too long: ${command.length}/180 characters. DNS TXT records have size limits.`, 'error');
-                return;
-            }
-
-            showLoading();
-            try {
-                const response = await authFetch('/api/beacons/bulk/task', {
-                    method: 'POST',
-                    body: JSON.stringify({
-                        beacon_ids: Array.from(selectedBeacons),
-                        command: command
-                    })
-                });
-                
-                if (response && response.ok) {
-                    const data = await response.json();
-                    showToast(`Command sent to ${data.success_count || selectedBeacons.size} beacon(s)`, 'success');
-                    clearBulkSelection();
-                } else if (response) {
-                    const errData = await response.json().catch(() => ({}));
-                    showToast(errData.error || `Failed to send bulk command (${response.status})`, 'error');
-                } else {
-                    showToast('Failed to send bulk command', 'error');
-                }
-            } catch (error) {
-                console.error('Bulk command error:', error);
-                showToast('Error sending bulk command', 'error');
-            } finally {
-                hideLoading();
-            }
+            if (window.Composer) Composer.open({ beaconIds: Array.from(selectedBeacons) });
         }
+
+        document.addEventListener('composer:sent', () => { clearBulkSelection(); });
 
         async function bulkDeleteBeacons() {
             if (selectedBeacons.size === 0) {
@@ -540,9 +582,7 @@
                 return;
             }
             
-            if (!confirm(`Delete ${selectedBeacons.size} beacon(s)? This cannot be undone.`)) {
-                return;
-            }
+            if (!(await confirmDialog({ title: 'Delete beacons?', message: `Delete ${selectedBeacons.size} beacon(s)? This cannot be undone.`, confirmLabel: 'Delete' }))) return;
 
             showLoading();
             let successCount = 0;

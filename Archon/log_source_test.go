@@ -58,7 +58,9 @@ func TestLogLookupPreservesRequestedSource(t *testing.T) {
 	} {
 		t.Run(tc.kind, func(t *testing.T) {
 			rec := httptest.NewRecorder()
-			api.handleGetLogs(rec, httptest.NewRequest("GET", "/api/logs?type="+url.QueryEscape(tc.kind)+"&lines=10", nil))
+			req := httptest.NewRequest("GET", "/api/logs?type="+url.QueryEscape(tc.kind)+"&lines=10", nil)
+			req.Header.Set("X-Operator-Role", "admin") // controller logs are admin-only
+			api.handleGetLogs(rec, req)
 			if rec.Code != tc.status {
 				t.Fatalf("status=%d want=%d", rec.Code, tc.status)
 			}
@@ -81,7 +83,9 @@ func TestLogLookupPreservesRequestedSource(t *testing.T) {
 		t.Fatal(err)
 	}
 	rec := httptest.NewRecorder()
-	api.handleGetLogs(rec, httptest.NewRequest("GET", "/api/logs?type=archon", nil))
+	req := httptest.NewRequest("GET", "/api/logs?type=archon", nil)
+	req.Header.Set("X-Operator-Role", "admin")
+	api.handleGetLogs(rec, req)
 	var body struct {
 		File    string     `json:"file"`
 		Entries []LogEntry `json:"entries"`

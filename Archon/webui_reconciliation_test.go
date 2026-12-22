@@ -30,6 +30,7 @@ let rendered = false;
 const document = { getElementById: () => ({ innerHTML: '' }) };
 const authFetch = async () => ({ ok: true, json: async () => ({ data: { profiles: [{name:'fixture'}] } }) });
 function renderProfileList() { rendered = true; }
+function updateListenerCounts() {}
 ` + text[start:end] + `
 loadProfiles().then(() => {
     if (!rendered || profiles.length !== 1 || profiles[0].name !== 'fixture') {

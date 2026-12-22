@@ -28,7 +28,9 @@ class WebSocketManager {
 
     connect() {
         const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-        const wsUrl = `${protocol}//${window.location.host}/ws`;
+        let eng = '';
+        try { eng = localStorage.getItem('unkn0wnc2.engagement') || ''; } catch (e) {}
+        const wsUrl = `${protocol}//${window.location.host}/ws` + (eng ? `?engagement=${encodeURIComponent(eng)}` : '');
 
         try {
             this.socket = new WebSocket(wsUrl);
@@ -180,10 +182,19 @@ function friendlyMessage(message) {
 }
 
 async function authFetch(url, options = {}) {
+    // Wait for the engagement selector to resolve before data requests so the
+    // first X-Engagement-ID header is the engagement the user is actually in.
+    const requestUrl = String(url);
+    if (window.__engReady && typeof window.__engReady.then === 'function' &&
+        !requestUrl.startsWith('/api/engagements') && !requestUrl.startsWith('/api/auth/')) {
+        try { await window.__engReady; } catch (e) {}
+    }
     const headers = {
         'Content-Type': 'application/json',
         ...options.headers
     };
+    const engagementId = localStorage.getItem('unkn0wnc2.engagement');
+    if (engagementId) headers['X-Engagement-ID'] = engagementId;
 
     // Add CSRF token for state-changing requests
     if (options.method && options.method !== 'GET') {
@@ -524,9 +535,15 @@ async function logout() {
 // Initialize on DOM Ready
 // ===========================================
 document.addEventListener('DOMContentLoaded', () => {
-    // Initialize WebSocket if not on login page
+    // Initialize WebSocket if not on login page. Wait for the engagement
+    // selector to settle first so the socket is bound to the right engagement.
     if (!window.location.pathname.includes('/login')) {
-        ws.connect();
+        const startWS = () => ws.connect();
+        if (window.__engReady && typeof window.__engReady.then === 'function') {
+            window.__engReady.then(startWS).catch(startWS);
+        } else {
+            startWS();
+        }
     }
 
     // Add keyboard shortcuts
@@ -617,3 +634,66 @@ function coalesce(fn, ms = 2000) {
     };
 }
 if (typeof window !== 'undefined') { window.coalesce = coalesce; }
+
+
+/**
+ * Consistent confirmation dialog for destructive actions.
+ * Usage: if (!(await confirmDialog({ title, message, confirmLabel }))) return;
+ */
+function confirmDialog(opts) {
+    const o = Object.assign({ title: 'Are you sure?', message: '', confirmLabel: 'Confirm', cancelLabel: 'Cancel' }, opts || {});
+    return new Promise(resolve => {
+        const bg = document.createElement('div');
+        bg.className = 'confirm-bg';
+        bg.innerHTML =
+            '<div class="confirm-box" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle" aria-describedby="confirmMsg">' +
+              '<div class="confirm-head"><span class="confirm-icon" aria-hidden="true">!</span><h3 id="confirmTitle"></h3></div>' +
+              '<p class="confirm-msg" id="confirmMsg"></p>' +
+              '<div class="confirm-actions">' +
+                '<button type="button" class="confirm-cancel"></button>' +
+                '<button type="button" class="confirm-ok"></button>' +
+              '</div>' +
+            '</div>';
+        bg.querySelector('#confirmTitle').textContent = o.title;
+        bg.querySelector('#confirmMsg').textContent = o.message;
+        const cancel = bg.querySelector('.confirm-cancel');
+        const ok = bg.querySelector('.confirm-ok');
+        cancel.textContent = o.cancelLabel;
+        ok.textContent = o.confirmLabel;
+        function close(val) {
+            document.removeEventListener('keydown', onKey);
+            bg.remove();
+            resolve(val);
+        }
+        function onKey(e) {
+            if (e.key === 'Escape') close(false);
+            if (e.key === 'Enter' && document.activeElement === ok) close(true);
+        }
+        bg.addEventListener('click', e => { if (e.target === bg) close(false); });
+        cancel.addEventListener('click', () => close(false));
+        ok.addEventListener('click', () => close(true));
+        document.addEventListener('keydown', onKey);
+        document.body.appendChild(bg);
+        cancel.focus();
+    });
+}
+
+
+/** Loading skeleton rows; auto-filled into [data-skeleton] containers. */
+function skeletonTable(rows, cols) {
+    rows = rows || 4; cols = cols || 5;
+    let html = '<div class="skel-table" aria-hidden="true">';
+    for (let r = 0; r < rows; r++) {
+        html += '<div class="skel-row">';
+        for (let c = 0; c < cols; c++) html += '<span class="skel"></span>';
+        html += '</div>';
+    }
+    return html + '</div>';
+}
+(function fillSkeletons() {
+    document.querySelectorAll('[data-skeleton]').forEach(el => {
+        const n = parseInt(el.dataset.skeleton, 10) || 4;
+        const cols = parseInt(el.dataset.skeletonCols, 10) || 5;
+        el.innerHTML = skeletonTable(n, cols);
+    });
+})();

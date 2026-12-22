@@ -20,7 +20,7 @@ import (
 
 const (
 	// MasterDatabaseSchemaVersion tracks the current schema version
-	MasterDatabaseSchemaVersion = 29
+	MasterDatabaseSchemaVersion = 30
 
 	// MaxTaskCommandLength is the maximum length for task commands.
 	// DNS TXT responses are limited to ~512 bytes UDP. After encryption (AES-GCM adds 28 bytes)
@@ -368,6 +368,13 @@ func (d *MasterDatabase) applyMigrations(fromVersion int) error {
 	if fromVersion < 29 {
 		if err := d.migration29AddTokenName(); err != nil {
 			return fmt.Errorf("migration 29 failed: %w", err)
+		}
+	}
+
+	// Migration 30: complete engagement membership and listener ownership.
+	if fromVersion < 30 {
+		if err := d.migration30EngagementSeparation(); err != nil {
+			return fmt.Errorf("migration 30 failed: %w", err)
 		}
 	}
 
@@ -1530,8 +1537,8 @@ func (d *MasterDatabase) UpsertBeacon(beaconID, hostname, username, os, arch, ip
 	now := time.Now().Unix()
 
 	_, err := d.db.Exec(`
-		INSERT INTO beacons (id, hostname, username, os, arch, ip_address, dns_server_id, first_seen, last_seen, status, created_at, updated_at, beacon_name, payload_format, encoding, build_id, registration_stage)
-		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'active', ?, ?, ?, ?, ?, ?, ?)
+		INSERT INTO beacons (id, hostname, username, os, arch, ip_address, dns_server_id, first_seen, last_seen, status, created_at, updated_at, beacon_name, payload_format, encoding, build_id, registration_stage, engagement_id)
+		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'active', ?, ?, ?, ?, ?, ?, ?, (SELECT engagement_id FROM dns_servers WHERE id=?))
 		ON CONFLICT(id) DO UPDATE SET
 			hostname = COALESCE(NULLIF(excluded.hostname, ''), beacons.hostname),
 			username = COALESCE(NULLIF(excluded.username, ''), beacons.username),
@@ -1546,8 +1553,9 @@ func (d *MasterDatabase) UpsertBeacon(beaconID, hostname, username, os, arch, ip
 			payload_format = COALESCE(NULLIF(excluded.payload_format, ''), beacons.payload_format),
 			encoding = COALESCE(NULLIF(excluded.encoding, ''), beacons.encoding),
 			build_id = COALESCE(NULLIF(excluded.build_id, ''), beacons.build_id),
-			registration_stage = excluded.registration_stage
-	`, beaconID, hostname, username, os, arch, ipAddress, dnsServerID, firstSeenUnix, lastSeenUnix, now, now, beaconName, payloadFormat, encoding, buildID, registrationStage)
+			registration_stage = excluded.registration_stage,
+			engagement_id = COALESCE(NULLIF(beacons.engagement_id, ''), excluded.engagement_id)
+	`, beaconID, hostname, username, os, arch, ipAddress, dnsServerID, firstSeenUnix, lastSeenUnix, now, now, beaconName, payloadFormat, encoding, buildID, registrationStage, dnsServerID)
 
 	return err
 }
@@ -5562,15 +5570,6 @@ func (d *MasterDatabase) GetSessionMeta(jti string) (APISessionMeta, error) {
 	return meta, nil
 }
 
-// CreateEngagement registers an engagement that beacons and tokens can be scoped to.
-func (d *MasterDatabase) CreateEngagement(id, name, createdBy string) error {
-	_, err := d.db.Exec(`
-		INSERT INTO engagements (id, name, status, created_at, created_by)
-		VALUES (?, ?, 'active', ?, ?)
-	`, id, name, time.Now().Unix(), createdBy)
-	return err
-}
-
 // AssignBeaconEngagement sets the engagement a beacon belongs to.
 func (d *MasterDatabase) AssignBeaconEngagement(beaconID, engagementID string) error {
 	_, err := d.db.Exec(`UPDATE beacons SET engagement_id = ? WHERE id = ?`, engagementID, beaconID)
@@ -5578,6 +5577,50 @@ func (d *MasterDatabase) AssignBeaconEngagement(beaconID, engagementID string) e
 }
 
 // migration29AddTokenName labels API tokens for the settings UI.
+func (d *MasterDatabase) migration30EngagementSeparation() error {
+	tx, err := d.db.Begin()
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback()
+	if _, err = tx.Exec(`CREATE TABLE IF NOT EXISTS engagement_members (engagement_id TEXT NOT NULL, operator_id TEXT NOT NULL, created_at INTEGER NOT NULL, PRIMARY KEY (engagement_id, operator_id))`); err != nil {
+		return err
+	}
+	for _, col := range []struct{ table, name string }{{"engagements", "client"}, {"dns_servers", "engagement_id"}} {
+		var n int
+		if err = tx.QueryRow(`SELECT COUNT(*) FROM pragma_table_info(?) WHERE name=?`, col.table, col.name).Scan(&n); err != nil {
+			return err
+		}
+		if n == 0 {
+			if _, err = tx.Exec("ALTER TABLE " + col.table + " ADD COLUMN " + col.name + " TEXT"); err != nil {
+				return err
+			}
+		}
+	}
+	if _, err = tx.Exec(`CREATE INDEX IF NOT EXISTS idx_dns_servers_engagement ON dns_servers(engagement_id)`); err != nil {
+		return err
+	}
+	var n int
+	if err = tx.QueryRow(`SELECT COUNT(*) FROM engagements`).Scan(&n); err != nil {
+		return err
+	}
+	if n == 0 {
+		if _, err = tx.Exec(`INSERT INTO engagements (id,name,status,created_at,created_by,client) VALUES ('default','Default','active',?,'system','')`, time.Now().Unix()); err != nil {
+			return err
+		}
+	}
+	if _, err = tx.Exec(`UPDATE beacons SET engagement_id='default' WHERE engagement_id IS NULL OR engagement_id=''`); err != nil {
+		return err
+	}
+	if _, err = tx.Exec(`UPDATE dns_servers SET engagement_id='default' WHERE engagement_id IS NULL OR engagement_id=''`); err != nil {
+		return err
+	}
+	if _, err = tx.Exec(`INSERT OR IGNORE INTO engagement_members (engagement_id,operator_id,created_at) SELECT 'default',id,? FROM operators`, time.Now().Unix()); err != nil {
+		return err
+	}
+	return tx.Commit()
+}
+
 func (d *MasterDatabase) migration29AddTokenName() error {
 	var n int
 	if err := d.db.QueryRow(`SELECT COUNT(*) FROM pragma_table_info('sessions') WHERE name='name'`).Scan(&n); err != nil {

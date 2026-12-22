@@ -206,12 +206,12 @@ echo -e "${GREEN}✓ Installed update script to /usr/bin/unkn0wnc2-update${NC}"
 
 # Copy web files
 cd Archon
-cp -r web/* /opt/unkn0wnc2/web/
+cp -R web/* /opt/unkn0wnc2/web/
 echo -e "${GREEN}✓ Copied web interface files${NC}"
 
 # Copy source files for building components
 cd ..
-cp -r Server Client Stager /opt/unkn0wnc2/src/
+cp -R Server Client Stager /opt/unkn0wnc2/src/
 echo -e "${GREEN}✓ Copied source files for builder${NC}"
 cd Archon
 

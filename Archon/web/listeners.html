@@ -3,7 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="icon" type="image/png" href="/static/logo.png">
+    <link rel="icon" href="/static/icons/favicon.ico" sizes="any">
+    <link rel="icon" type="image/png" sizes="32x32" href="/static/icons/archon-32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/static/icons/archon-16.png">
+    <link rel="apple-touch-icon" href="/static/icons/archon-180.png">
     <title>Listeners - Unkn0wnC2</title>
     <link rel="stylesheet" href="/static/style.css">
     <style>
@@ -16,7 +19,7 @@
         }
 
         .panel {
-            background: rgba(255, 255, 255, 0.03);
+            background: #08080a;
             border: 1px solid rgba(255, 51, 51, 0.2);
             border-radius: 6px;
             padding: 16px;
@@ -92,7 +95,7 @@
         }
 
         .panel {
-            background: rgba(255, 255, 255, 0.03);
+            background: #08080a;
             border: 1px solid rgba(255, 51, 51, 0.2);
             border-radius: 6px;
             padding: 16px;
@@ -203,61 +206,159 @@
         .listener-check { display: block; color: #eaeaea; font-size: 12px; margin-bottom: 6px; }
         .pushListener { width: 14px; height: 14px; margin-right: 6px; vertical-align: middle; }
     </style>
+    <link rel="stylesheet" href="/static/theme.css">
 </head>
 <body>
     <a class="skip-link" href="#main-content">Skip to content</a>
-    <nav class="navbar">
-        <div class="navbar-brand">Unkn0wnC2</div>
-        <div class="navbar-right">
+    <aside class="sidebar" id="sidebar">
+        <a class="sidebar-brand" href="/dashboard" aria-label="Unkn0wnC2 home">
+            <img class="brand-img" src="/static/icons/archon-64-t.png" alt="" width="36" height="36">
+            <span class="brand-name">Unkn0wn<b>C2</b></span>
+        </a>
+        <div class="eng-wrap" id="engWrap">
+            <button type="button" class="eng-current" id="engBtn" aria-haspopup="listbox" aria-expanded="false">
+                <span class="eng-dot" aria-hidden="true"></span>
+                <span class="eng-text"><span class="eng-kicker">Engagement</span><span class="eng-name" id="engName">Loading…</span></span>
+                <svg class="eng-chev" viewBox="0 0 24 24" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <div class="eng-menu" id="engMenu" role="listbox" hidden></div>
+        </div>
+        <nav class="sidebar-nav" aria-label="Primary">
+        <a href="/dashboard" class="side-link" title="Dashboard">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+            <span>Dashboard</span>
+        </a>
+        <a href="/tasks" class="side-link" title="Tasks">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+            <span>Tasks</span>
+        </a>
+        <a href="/builder" class="side-link" title="Payloads">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+            <span>Payloads</span>
+        </a>
+        <a href="/listeners" class="side-link active" aria-current="page" title="Listeners">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="2"/><path d="M16.24 7.76a6 6 0 0 1 0 8.49m-8.48-.01a6 6 0 0 1 0-8.49m11.31-2.82a10 10 0 0 1 0 14.14m-14.14 0a10 10 0 0 1 0-14.14"/></svg>
+            <span>Listeners</span>
+        </a>
+        <a href="/exfils" class="side-link" title="Exfils">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            <span>Exfils</span>
+        </a>
+        <a href="/logs" class="side-link" title="Logs">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+            <span>Logs</span>
+        </a>
+        <a href="/report" class="side-link" title="Report">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+            <span>Report</span>
+        </a>
+        <a href="/settings" class="side-link" id="usersNavBtn" title="Settings">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            <span>Settings</span>
+        </a>
+        </nav>
+        <div class="sidebar-foot">
+            <a class="side-bug" href="https://github.com/abb3rrant/Unkn0wnC2/issues" target="_blank" rel="noopener" title="Report a bug on GitHub" aria-label="Report a bug on GitHub">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l-1.5-2M15 6l1.5-2"/><rect x="8" y="6" width="8" height="12" rx="4"/><path d="M8 10H4M8 14H4M20 10h-4M20 14h-4M8 18l-3 2M16 18l3 2"/></svg>
+                <span>Report a bug</span>
+            </a>
             <div class="ws-status" id="wsStatus">
                 <div class="ws-status-dot"></div>
                 <span class="ws-status-text">Connecting...</span>
             </div>
-            <div class="user-info">Logged in as <strong id="username">operator</strong></div>
+            <div class="user-info">Logged in as <strong id="username">admin</strong></div>
             <button class="btn-logout" onclick="logout()">Logout</button>
+            <button type="button" class="side-toggle" id="sideToggle" aria-expanded="true" title="Collapse sidebar" aria-label="Collapse sidebar">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+                <span>Collapse</span>
+            </button>
         </div>
-    </nav>
-
-    <nav class="nav-menu" aria-label="Primary">
-        <a href="/dashboard" class="nav-btn">Dashboard</a>
-        <a href="/builder" class="nav-btn">Builder</a>
-        <a href="/listeners" class="nav-btn active" aria-current="page">HTTP Listeners</a>
-        <a href="/stager" class="nav-btn">Stager Sessions</a>
-        <a href="/exfils" class="nav-btn">Exfils</a>
-        <a href="/logs" class="nav-btn">Logs</a>
-        <a href="/report" class="nav-btn">Report</a>
-        <a href="/users" class="nav-btn" id="usersNavBtn">Users</a>
-
-
-    </nav>
+    </aside>
 
     <main class="container" id="main-content" tabindex="-1">
         <div id="alertContainer"></div>
 
-        <div class="section-title">Listeners</div>
-        <div class="muted" style="margin-bottom: 8px;">
-            A listener answers DNS and additionally serves the HTTP profiles assigned to it.
-            Click a listener to manage its profiles.
+        <header class="page-head">
+            <div class="page-head-main">
+                <h1 class="page-title">Listeners</h1>
+                <p class="page-desc">Configure DNS Servers and HTTP Profiles for C2 communications.</p>
+            </div>
+        </header>
+
+        <div class="lt-tabs" role="tablist" aria-label="Listener type">
+            <button type="button" class="lt-tab active" data-tab="dns" role="tab" aria-selected="true" aria-controls="tab-dns" id="tabBtnDns">
+                DNS Servers
+                <span class="lt-count" id="dnsCount">…</span>
+            </button>
+            <button type="button" class="lt-tab" data-tab="http" role="tab" aria-selected="false" aria-controls="tab-http" id="tabBtnHttp">
+                HTTP Profiles
+                <span class="lt-count" id="httpCount">…</span>
+            </button>
         </div>
 
-        <div class="panel">
-            <h3>Registered Listeners</h3>
-            <div id="listenerTable"><div class="muted">Loading...</div></div>
-        </div>
+        <section class="lt-panel" id="tab-dns" role="tabpanel" aria-labelledby="tabBtnDns">
+            <div class="lt-hint">DNS Servers are required for all C2 operations, they coordinate with Archon for operator taskings and beacon management. DNS Servers also handle DNS C2 communications. Deploy onto separate hosts and configure DNS records accordingly.</div>
+            <div id="dnsNoServers" class="lt-warn" hidden>
+                <strong>No DNS server yet.</strong> Add one to activate this engagement's C2 - HTTP profiles cannot be served until a DNS server exists.
+            </div>
 
-        <div style="height: 28px"></div>
+            <div class="panel">
+                <div class="lt-panel-head">
+                    <h3>DNS Servers</h3>
+                    <button type="button" class="btn btn-primary" id="addDnsBtn">+ Add DNS server</button>
+                </div>
+                <div id="listenerTable" data-skeleton="4" data-skeleton-cols="5"><div class="muted">Loading...</div></div>
+            </div>
 
-        <div class="section-title" id="profiles">HTTP Listener Profiles</div>
-        <div class="hint" style="margin-bottom: 16px;">
-            Profiles describe the complete HTTP/HTTPS wire shape: ordered request headers,
-            operation-specific headers, response headers, URIs, methods, codecs and TLS. Archon stores
-            them, embeds them in beacons, and delivers assigned profiles live to listeners.
-        </div>
+            <div class="panel" id="addDnsPanel" hidden>
+                <div class="lt-panel-head">
+                    <h3>Add DNS server</h3>
+                    <button type="button" class="btn" id="addDnsCancel">Cancel</button>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Domain *</label>
+                    <input type="text" id="newDnsDomain" class="form-input" placeholder="example.com">
+                    <div class="help-text">Domain this server is authoritative for (NS records auto-generated as ns1/ns2.domain).</div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Server Address *</label>
+                    <input type="text" id="newDnsAddress" class="form-input" placeholder="1.2.3.4">
+                    <div class="help-text">Public IP address for A record responses.</div>
+                </div>
+                <details class="lt-adv">
+                    <summary>Advanced options</summary>
+                    <div class="form-group" style="margin-top: 10px;">
+                        <label class="form-label">Encryption Key</label>
+                        <input type="text" id="newDnsEncKey" class="form-input" placeholder="Auto-generated">
+                        <div class="help-text">Leave empty to auto-generate (recommended).</div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" style="display: flex; align-items: center; gap: 10px;">
+                            <input type="checkbox" id="newDnsForward" style="width: 16px; height: 16px;"> Enable DNS forwarding
+                        </label>
+                    </div>
+                    <div class="form-group" id="newDnsUpstreamGroup" style="display: none;">
+                        <label class="form-label">Upstream DNS</label>
+                        <input type="text" id="newDnsUpstream" class="form-input" value="8.8.8.8:53">
+                    </div>
+                </details>
+                <button type="button" class="btn btn-primary" id="addDnsSubmit" style="margin-top: 12px;">Build DNS server</button>
+                <div id="dnsAddStatus" class="status-line"></div>
+            </div>
+        </section>
+
+        <section class="lt-panel" id="tab-http" role="tabpanel" aria-labelledby="tabBtnHttp" hidden>
+            <div id="httpNoDnsHint" class="lt-warn" hidden>
+                <strong>No DNS server yet.</strong> HTTP profiles need a DNS server to route beacons - add one in the DNS Servers tab first.
+            </div>
+            <div class="lt-hint">
+                Configure HTTP/HTTPs profiles for HTTP listeners. DNS Servers can be assigned profiles from here and will be deployed for HTTP C2 communications. Configure DNS records and TLS certificates accordingly.
+            </div>
 
         <div class="profiles-layout">
             <div class="panel">
                 <h3>Stored Profiles</h3>
-                <div id="profileList"><div class="profile-meta">Loading...</div></div>
+                <div id="profileList" data-skeleton="3" data-skeleton-cols="3"><div class="profile-meta">Loading...</div></div>
             </div>
 
             <div class="panel">
@@ -285,11 +386,87 @@
                 <div id="editorStatus" class="status-line"></div>
             </div>
         </div>
+
     </main>
 
     <script src="/static/shared.js"></script>
+    <script src="/static/engagement.js"></script>
+    <script src="/static/sidebar.js"></script>
+    <script src="/static/composer.js"></script>
     <script>
         let listeners = [];
+        let profiles = [];
+
+        function updateListenerCounts() {
+            const dnsCount = document.getElementById('dnsCount');
+            const httpCount = document.getElementById('httpCount');
+            if (dnsCount) dnsCount.textContent = listeners.length;
+            if (httpCount) httpCount.textContent = profiles.length;
+            const noDns = listeners.length === 0;
+            const dnsWarn = document.getElementById('dnsNoServers');
+            const httpWarn = document.getElementById('httpNoDnsHint');
+            if (dnsWarn) dnsWarn.hidden = !noDns;
+            if (httpWarn) httpWarn.hidden = !noDns;
+        }
+
+        function selectTab(tab) {
+            document.querySelectorAll('.lt-tab').forEach(b => {
+                const on = b.dataset.tab === tab;
+                b.classList.toggle('active', on);
+                b.setAttribute('aria-selected', on ? 'true' : 'false');
+            });
+            const dns = document.getElementById('tab-dns');
+            const http = document.getElementById('tab-http');
+            if (dns) dns.hidden = tab !== 'dns';
+            if (http) http.hidden = tab !== 'http';
+            try { history.replaceState(null, '', '#' + tab); } catch (e) {}
+        }
+        document.querySelectorAll('.lt-tab').forEach(btn => btn.addEventListener('click', () => selectTab(btn.dataset.tab)));
+        selectTab(location.hash === '#http' ? 'http' : 'dns');
+
+        const addDnsBtn = document.getElementById('addDnsBtn');
+        if (addDnsBtn) {
+            addDnsBtn.addEventListener('click', () => {
+                const panel = document.getElementById('addDnsPanel');
+                panel.hidden = false;
+                panel.scrollIntoView({ block: 'nearest' });
+                document.getElementById('newDnsDomain').focus();
+            });
+            document.getElementById('addDnsCancel').addEventListener('click', () => { document.getElementById('addDnsPanel').hidden = true; });
+            document.getElementById('newDnsForward').addEventListener('change', e => {
+                document.getElementById('newDnsUpstreamGroup').style.display = e.target.checked ? '' : 'none';
+            });
+            document.getElementById('addDnsSubmit').addEventListener('click', async () => {
+                const domain = document.getElementById('newDnsDomain').value.trim();
+                const address = document.getElementById('newDnsAddress').value.trim();
+                const status = document.getElementById('dnsAddStatus');
+                const forward = document.getElementById('newDnsForward').checked;
+                const upstream = document.getElementById('newDnsUpstream').value.trim() || '8.8.8.8:53';
+                if (!domain || !address) { status.textContent = 'Domain and server address are required.'; status.className = 'status-line bad'; return; }
+                status.textContent = 'Building DNS server...'; status.className = 'status-line';
+                try {
+                    const response = await authFetch('/api/builder/dns-server', {
+                        method: 'POST',
+                        body: JSON.stringify({
+                            domain,
+                            server_address: address,
+                            ns1: '',
+                            ns2: '',
+                            upstream_dns: forward ? upstream : '',
+                            encryption_key: document.getElementById('newDnsEncKey').value.trim(),
+                            forward_dns: forward
+                        })
+                    });
+                    const payload = response && await response.json();
+                    if (!response || !response.ok || payload.success === false) throw new Error(payload && (payload.error || payload.message) || 'DNS server build failed');
+                    status.textContent = 'DNS server build completed for ' + domain + '.'; status.className = 'status-line ok';
+                    await loadListeners();
+                    document.getElementById('addDnsPanel').hidden = true;
+                } catch (error) {
+                    status.textContent = error.message || 'DNS server build failed.'; status.className = 'status-line bad';
+                }
+            });
+        }
 
         async function loadListeners() {
             const container = document.getElementById('listenerTable');
@@ -311,6 +488,7 @@
             }
 
             renderListeners();
+            updateListenerCounts();
         }
 
         function renderListeners() {
@@ -370,7 +548,6 @@
             window.location.href = `/listener?id=${encodeURIComponent(id)}`;
         }
 
-        let profiles = [];
         let selectedName = null;
         let templateDocument = null;
 
@@ -413,6 +590,7 @@
             }
 
             renderProfileList();
+            updateListenerCounts();
         }
 
         function renderProfileList() {
@@ -559,9 +737,7 @@
                 setStatus('editorStatus', 'Select a profile to delete.', 'status-err');
                 return;
             }
-            if (!confirm(`Delete profile ${name}? This does not remove it from any DNS server that already has it.`)) {
-                return;
-            }
+            if (!(await confirmDialog({ title: 'Delete profile?', message: `Delete profile ${name}? This does not remove it from any DNS server that already has it.`, confirmLabel: 'Delete' }))) return;
 
             try {
                 const response = await authFetch(`/api/http/profiles/${encodeURIComponent(name)}`, { method: 'DELETE' });

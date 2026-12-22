@@ -1,0 +1,135 @@
+/* Unkn0wnC2 theme normalization.
+   Loaded last in <head> so page-local CSS cannot drift from the shared theme.
+   Canonical look: #08080a surfaces, red 1px border + 2px top accent, angular
+   clip-path corners, monospace form fields with a red left bar. */
+
+:root { color-scheme: dark; }
+
+/* ---------- form controls ---------- */
+input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):not([type="hidden"]),
+select,
+textarea {
+    background: rgba(0, 0, 0, 0.5) !important;
+    border: none !important;
+    border-left: 3px solid rgba(255, 51, 51, 0.5) !important;
+    border-bottom: 1px solid rgba(255, 51, 51, 0.15) !important;
+    border-radius: 0 !important;
+    color: #fff !important;
+    font-family: 'Courier New', monospace !important;
+    font-size: 14px !important;
+    clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 0 100%) !important;
+    outline: none !important;
+}
+select { padding-right: 28px !important; }
+select option, select optgroup { background: #08080a; color: #fff; font-family: 'Courier New', monospace; }
+input:focus, select:focus, textarea:focus {
+    border-left-color: rgba(255, 51, 51, 0.8) !important;
+    border-bottom-color: rgba(255, 51, 51, 0.8) !important;
+}
+input::placeholder, textarea::placeholder { color: #666 !important; opacity: 1; }
+input[type="checkbox"], input[type="radio"] { accent-color: #ff3b3b; }
+
+/* ---------- modal windows ---------- */
+.modal-content, .confirm-box, .cmd-box {
+    background: #08080a !important;
+    border: 1px solid rgba(255, 51, 51, 0.15) !important;
+    border-top: 2px solid rgba(255, 51, 51, 0.3) !important;
+    border-radius: 0 !important;
+    color: #e6e6e6;
+    clip-path: polygon(0 0, 100% 0, 100% calc(100% - 20px), calc(100% - 20px) 100%, 0 100%) !important;
+}
+.modal-overlay, .confirm-bg, .cmd-bg { background: rgba(0, 0, 0, 0.8) !important; }
+/* .modal is the settings page's full-screen overlay (its dialog is .modal-content) */
+.modal {
+    position: fixed !important;
+    inset: 0 !important;
+    width: 100% !important;
+    max-width: none !important;
+    height: 100% !important;
+    max-height: none !important;
+    padding: 20px !important;
+    border: none !important;
+    clip-path: none !important;
+    background: rgba(0, 0, 0, 0.8) !important;
+    align-items: center;
+    justify-content: center;
+    overflow: auto;
+}
+.modal-header, .confirm-head, .cmd-head {
+    border-bottom: 1px solid rgba(255, 51, 51, 0.2) !important;
+    padding-bottom: 12px;
+}
+.modal-header h2, .modal-title, .confirm-box h3, .cmd-head h3 {
+    color: rgba(255, 51, 51, 0.8) !important;
+    font-family: 'Bebas Neue', 'Arial Narrow', sans-serif !important;
+    font-size: 20px !important;
+    font-weight: 600 !important;
+    letter-spacing: 2px !important;
+    margin: 0;
+}
+.cmd-box { padding: 20px 22px; gap: 16px; }
+.cmd-label { color: rgba(255, 51, 51, 0.7) !important; }
+
+/* ---------- dropdowns ---------- */
+.cmd-drop, .eng-menu {
+    background: #08080a !important;
+    border: 1px solid rgba(255, 51, 51, 0.25) !important;
+    border-radius: 0 !important;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.75);
+}
+.cmd-drop-item, .eng-item { border-radius: 0 !important; color: #e6e6e6; }
+.cmd-drop-item:hover, .cmd-drop-item.active, .eng-item:hover, .eng-item:focus-visible { background: #141418 !important; }
+.cmd-drop-sub { color: #8a8a93; }
+
+/* ---------- buttons inside dialogs / composer ---------- */
+.confirm-actions button, .cmd-foot button, .cmd-mode, .cmd-lib-item, .cmd-file-btn {
+    border-radius: 0 !important;
+    font-family: inherit;
+}
+.confirm-cancel, .cmd-cancel, .cmd-mode, .cmd-lib-item, .cmd-file-btn {
+    background: rgba(0, 0, 0, 0.5) !important;
+    border: 1px solid rgba(255, 51, 51, 0.25) !important;
+    color: #e6e6e6 !important;
+}
+.confirm-cancel:hover, .cmd-cancel:hover, .cmd-mode:hover, .cmd-lib-item:hover, .cmd-file-btn:hover {
+    border-color: rgba(255, 51, 51, 0.6) !important;
+    color: #fff !important;
+}
+.cmd-mode.active {
+    background: rgba(255, 51, 51, 0.15) !important;
+    border: 1px solid rgba(255, 51, 51, 0.4) !important;
+    border-left: 3px solid rgba(255, 51, 51, 0.6) !important;
+    color: rgba(255, 51, 51, 0.9) !important;
+}
+.confirm-ok, .cmd-send {
+    background: rgba(255, 51, 51, 0.15) !important;
+    border: 1px solid rgba(255, 51, 51, 0.4) !important;
+    border-left: 3px solid rgba(255, 51, 51, 0.6) !important;
+    color: rgba(255, 51, 51, 0.9) !important;
+    font-weight: 600 !important;
+}
+.confirm-ok:hover, .cmd-send:hover:not(:disabled) { background: rgba(255, 51, 51, 0.28) !important; color: #fff !important; }
+.cmd-file {
+    background: rgba(0, 0, 0, 0.5) !important;
+    border: 1px dashed rgba(255, 51, 51, 0.3) !important;
+    border-radius: 0 !important;
+}
+.cmd-file:hover { border-color: rgba(255, 51, 51, 0.6) !important; }
+.cmd-file-name { color: #8a8a93; }
+.cmd-hint { color: #ff8080; }
+
+/* ---------- scrollbars ---------- */
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: #050506; }
+::-webkit-scrollbar-thumb { background: #22222a; border: 2px solid #050506; }
+::-webkit-scrollbar-thumb:hover { background: #33333e; }
+
+
+/* success buttons use the same red accent as every other primary action */
+.btn-success {
+    background: rgba(255, 51, 51, 0.15) !important;
+    border: 1px solid rgba(255, 51, 51, 0.4) !important;
+    border-left: 3px solid rgba(255, 51, 51, 0.6) !important;
+    color: rgba(255, 51, 51, 0.9) !important;
+}
+.btn-success:hover { background: rgba(255, 51, 51, 0.28) !important; }

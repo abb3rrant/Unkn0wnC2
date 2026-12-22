@@ -14,7 +14,7 @@ func TestWebSocketRequiresPersistentOwnedSession(t *testing.T) {
 			const secret = "0123456789abcdef0123456789abcdef" //gitleaks:allow -- deterministic test fixture
 			db := newTestProfileDB(t)
 			for _, id := range []string{"audit-user", "other-user"} {
-				if err := db.CreateOperator(id, id, "test-password", "viewer", ""); err != nil {
+				if err := db.CreateOperator(id, id, "test-password", "admin", ""); err != nil {
 					t.Fatal(err)
 				}
 			}

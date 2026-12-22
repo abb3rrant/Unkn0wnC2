@@ -205,6 +205,14 @@ func (api *APIServer) handleBuilderPage(w http.ResponseWriter, r *http.Request) 
 
 // handleBuildDNSServer builds a DNS server binary with provided configuration
 func (api *APIServer) handleBuildDNSServer(w http.ResponseWriter, r *http.Request) {
+	scope, scopeErr := api.engagementScope(r)
+	if scopeErr != nil {
+		api.sendError(w, http.StatusForbidden, scopeErr.Error())
+		return
+	}
+	if scope == "" {
+		scope = "default"
+	}
 	// Acquire build lock to prevent concurrent builds from interfering
 	buildMutex.Lock()
 	defer buildMutex.Unlock()
@@ -283,6 +291,13 @@ func (api *APIServer) handleBuildDNSServer(w http.ResponseWriter, r *http.Reques
 	// binary consistent with the record it will register against.
 	serverID := fmt.Sprintf("dns-%d", time.Now().Unix())
 	if existingID, ok := api.db.ServerIDForDomain(req.Domain); ok {
+		// A listener belongs to the engagement that built it. Refuse to rebuild a
+		// domain owned by another engagement rather than silently re-owning it.
+		var owner string
+		if err := api.db.db.QueryRow(`SELECT COALESCE(engagement_id,'') FROM dns_servers WHERE id=?`, existingID).Scan(&owner); err == nil && owner != "" && owner != scope {
+			api.sendError(w, http.StatusConflict, "this domain is already used by a listener in another engagement")
+			return
+		}
 		serverID = existingID
 	}
 
@@ -327,6 +342,11 @@ func (api *APIServer) handleBuildDNSServer(w http.ResponseWriter, r *http.Reques
 	err = api.db.RegisterDNSServer(serverID, req.Domain, req.ServerAddress, apiKey)
 	if err != nil {
 		api.sendError(w, http.StatusInternalServerError, fmt.Sprintf("failed to register DNS server: %v", err))
+		return
+	}
+
+	if _, err := api.db.db.Exec(`UPDATE dns_servers SET engagement_id=? WHERE id=? AND (engagement_id IS NULL OR engagement_id='' OR engagement_id=?)`, scope, serverID, scope); err != nil {
+		api.sendError(w, http.StatusInternalServerError, "failed to assign DNS server engagement")
 		return
 	}
 
@@ -1820,6 +1840,9 @@ type BuildArtifact struct {
 
 // handleListBuilds returns a list of all saved builds
 func (api *APIServer) handleListBuilds(w http.ResponseWriter, r *http.Request) {
+	if !api.requireAdminScope(w, r) {
+		return
+	}
 	builds := []Build{}
 
 	// Walk through builds directory
@@ -1871,6 +1894,9 @@ func (api *APIServer) handleListBuilds(w http.ResponseWriter, r *http.Request) {
 
 // handleDownloadBuild downloads a previously saved build
 func (api *APIServer) handleDownloadBuild(w http.ResponseWriter, r *http.Request) {
+	if !api.requireAdminScope(w, r) {
+		return
+	}
 	// Get build path from query parameter
 	buildPath := r.URL.Query().Get("path")
 	if buildPath == "" {
@@ -1912,6 +1938,9 @@ func (api *APIServer) handleDownloadBuild(w http.ResponseWriter, r *http.Request
 
 // handleDeleteBuild deletes a saved build
 func (api *APIServer) handleDeleteBuild(w http.ResponseWriter, r *http.Request) {
+	if !api.requireAdminScope(w, r) {
+		return
+	}
 	// Get build path from query parameter
 	buildPath := r.URL.Query().Get("path")
 	if buildPath == "" {

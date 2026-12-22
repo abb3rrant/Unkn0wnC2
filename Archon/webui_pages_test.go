@@ -74,8 +74,8 @@ func usedClasses(html string) []string {
 func TestWebUIPagesUseSharedNavbar(t *testing.T) {
 	for _, page := range webUIPages {
 		html := readWebFile(t, page)
-		if !strings.Contains(html, `class="navbar"`) {
-			t.Errorf("%s: does not use the shared .navbar chrome", page)
+		if !strings.Contains(html, `class="sidebar"`) {
+			t.Errorf("%s: does not use the shared .sidebar chrome", page)
 		}
 		// The retired markup that rendered unstyled.
 		for _, retired := range []string{`class="header"`, `class="logo-img"`, `class="logout-btn"`} {
@@ -88,6 +88,9 @@ func TestWebUIPagesUseSharedNavbar(t *testing.T) {
 
 func TestWebUIPageClassesAreDefined(t *testing.T) {
 	shared := definedClasses(readWebFile(t, filepath.Join("static", "style.css")))
+	for name := range definedClasses(readWebFile(t, filepath.Join("static", "theme.css"))) {
+		shared[name] = true
+	}
 
 	for _, page := range webUIPages {
 		html := readWebFile(t, page)
