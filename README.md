@@ -186,7 +186,13 @@ sudo unkn0wnc2 --bind-addr 0.0.0.0 --bind-port 8443 --debug
 Navigate to `https://<server-ip>:8443/` and log in with the credentials from the build output.
 
 <p align="center">
-  <img src="assets/WebUI/login.png" alt="Login" width="400"/>
+  <img src="assets/WebUI/login.png" alt="Login" width="280"/>
+</p>
+
+The **Dashboard** shows the active engagement's beacons, listeners, pending tasks and completed results. Use the engagement selector at the top of the sidebar to switch between engagements.
+
+<p align="center">
+  <img src="assets/WebUI/dashboard.png" alt="Dashboard" width="700"/>
 </p>
 
 ### Step 5: Configure & Build
@@ -198,7 +204,7 @@ Navigate to `https://<server-ip>:8443/` and log in with the credentials from the
 5. **Build beacons/stagers** and choose DNS, HTTP, or dual transport per beacon
 
 <p align="center">
-  <img src="assets/WebUI/builder.png" alt="Builder" width="700"/>
+  <img src="assets/WebUI/builder.png" alt="Payloads" width="700"/>
 </p>
 
 ### Step 6: Deploy Listeners
@@ -248,8 +254,16 @@ sudo systemctl enable --now dns-server
 ### Step 7. Catch a Beacon!
 
 <p align="center">
-  <img src="assets/WebUI/beacon.png" alt="Beacon" width="700"/>
+  <img src="assets/WebUI/beacon.png" alt="Beacon management" width="700"/>
 </p>
+
+The beacon page keeps everything for one host in one place: check-in activity, transport, details, and the commands sent to it.
+
+<p align="center">
+  <img src="assets/WebUI/tasks.png" alt="Tasks and results" width="700"/>
+</p>
+
+Every task across the engagement is on **Tasks**, with status chips, search, and an inline result viewer. Click a row to see its output, or open the beacon it ran on.
 
 ##### Shell Commands
 
