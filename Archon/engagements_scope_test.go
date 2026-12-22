@@ -242,6 +242,29 @@ func TestEngagementBulkTaskIsAtomicAcrossScopes(t *testing.T) {
 	}
 }
 
+func TestBulkBeaconTaskInScopeCreatesTask(t *testing.T) {
+	f, cleanup := setupEngagementScope(t)
+	defer cleanup()
+
+	// The literal /beacons/bulk/task route must win over /beacons/{id}/task.
+	before := countTasksFor(t, f.db, "beacon-red")
+	w := engagementRequest(f.router, http.MethodPost, "/api/beacons/bulk/task", f.adminTok, map[string]string{"X-Engagement-ID": "red-team"},
+		`{"beacon_ids":["beacon-red"],"command":"whoami"}`)
+	if w.Code != http.StatusOK {
+		t.Fatalf("scoped bulk task: status=%d body=%s", w.Code, w.Body.String())
+	}
+	if after := countTasksFor(t, f.db, "beacon-red"); after != before+1 {
+		t.Fatalf("scoped bulk task did not create a task: before=%d after=%d", before, after)
+	}
+
+	// Admin without a scope header can still use the bulk endpoint.
+	w = engagementRequest(f.router, http.MethodPost, "/api/beacons/bulk/task", f.adminTok, nil,
+		`{"beacon_ids":["beacon-blue"],"command":"hostname"}`)
+	if w.Code != http.StatusOK {
+		t.Fatalf("unscoped bulk task: status=%d body=%s", w.Code, w.Body.String())
+	}
+}
+
 func TestEngagementScopedStatsAndDNSServers(t *testing.T) {
 	f, cleanup := setupEngagementScope(t)
 	defer cleanup()

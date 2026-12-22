@@ -3876,6 +3876,8 @@ func (api *APIServer) SetupRoutes(router *mux.Router) {
 	operatorRouter.HandleFunc("/dns-servers", api.handleListDNSServers).Methods("GET")
 	operatorRouter.Handle("/dns-servers/{id}", operatorWrite(http.HandlerFunc(api.handleDeleteDNSServer))).Methods("DELETE")
 	operatorRouter.HandleFunc("/beacons", api.handleListBeacons).Methods("GET")
+	// Registered before /beacons/{id}/task so the literal path wins the match.
+	operatorRouter.Handle("/beacons/bulk/task", operatorWrite(http.HandlerFunc(api.handleBulkBeaconTask))).Methods("POST")
 	operatorRouter.HandleFunc("/beacons/{id}", api.handleGetBeacon).Methods("GET")
 	operatorRouter.HandleFunc("/beacons/{id}/build-config", api.handleGetBeaconBuildConfig).Methods("GET")
 	operatorRouter.HandleFunc("/beacons/{id}/dns-contacts", api.handleGetBeaconDNSContacts).Methods("GET")
@@ -3939,7 +3941,6 @@ func (api *APIServer) SetupRoutes(router *mux.Router) {
 
 	// Bulk operation endpoints
 	operatorRouter.Handle("/tasks/bulk", operatorWrite(http.HandlerFunc(api.handleBulkTaskAction))).Methods("POST")
-	operatorRouter.Handle("/beacons/bulk/task", operatorWrite(http.HandlerFunc(api.handleBulkBeaconTask))).Methods("POST")
 
 	// Log viewing endpoints
 	operatorRouter.HandleFunc("/logs", api.handleGetLogs).Methods("GET")
