@@ -1,4 +1,4 @@
-package main
+package mcp
 
 import (
 	"fmt"
@@ -370,7 +370,7 @@ func pageOf(items []interface{}, offset, limit int) []interface{} {
 // ---- handlers ----
 
 func toolWhoami(s *Server, _ map[string]interface{}) (interface{}, error) {
-	raw, err := s.client.getJSON("/api/auth/me")
+	raw, err := s.caller.Get("/api/auth/me")
 	if err != nil {
 		return nil, err
 	}
@@ -409,7 +409,7 @@ func toolListBeacons(s *Server, args map[string]interface{}) (interface{}, error
 		// The API pages before any filter, so pull one large page and filter here.
 		path = "/api/beacons?limit=500&offset=0"
 	}
-	raw, err := s.client.getJSON(path)
+	raw, err := s.caller.Get(path)
 	if err != nil {
 		return nil, err
 	}
@@ -468,7 +468,7 @@ func toolGetBeacon(s *Server, args map[string]interface{}) (interface{}, error) 
 	if err != nil {
 		return nil, err
 	}
-	return s.client.getJSON("/api/beacons/" + url.PathEscape(id))
+	return s.caller.Get("/api/beacons/" + url.PathEscape(id))
 }
 
 func toolListTasks(s *Server, args map[string]interface{}) (interface{}, error) {
@@ -495,7 +495,7 @@ func toolListTasks(s *Server, args map[string]interface{}) (interface{}, error) 
 	if filtered {
 		path = "/api/tasks?limit=1000&offset=0"
 	}
-	raw, err := s.client.getJSON(path)
+	raw, err := s.caller.Get(path)
 	if err != nil {
 		return nil, err
 	}
@@ -535,7 +535,7 @@ func toolGetTask(s *Server, args map[string]interface{}) (interface{}, error) {
 	if err != nil {
 		return nil, err
 	}
-	return s.client.getJSON("/api/tasks/" + url.PathEscape(id))
+	return s.caller.Get("/api/tasks/" + url.PathEscape(id))
 }
 
 func toolGetTaskResult(s *Server, args map[string]interface{}) (interface{}, error) {
@@ -543,7 +543,7 @@ func toolGetTaskResult(s *Server, args map[string]interface{}) (interface{}, err
 	if err != nil {
 		return nil, err
 	}
-	return s.client.getJSON("/api/tasks/" + url.PathEscape(id) + "/result")
+	return s.caller.Get("/api/tasks/" + url.PathEscape(id) + "/result")
 }
 
 func toolSendCommand(s *Server, args map[string]interface{}) (interface{}, error) {
@@ -555,7 +555,7 @@ func toolSendCommand(s *Server, args map[string]interface{}) (interface{}, error
 	if err != nil {
 		return nil, err
 	}
-	return s.client.do(http.MethodPost, "/api/beacons/bulk/task", map[string]interface{}{
+	return s.caller.Do(http.MethodPost, "/api/beacons/bulk/task", map[string]interface{}{
 		"beacon_ids": ids,
 		"command":    command,
 	})
@@ -578,7 +578,7 @@ func toolSendBOF(s *Server, args map[string]interface{}) (interface{}, error) {
 	if err != nil {
 		return nil, err
 	}
-	return s.client.do(http.MethodPost, "/api/beacons/"+url.PathEscape(id)+"/bof", map[string]interface{}{
+	return s.caller.Do(http.MethodPost, "/api/beacons/"+url.PathEscape(id)+"/bof", map[string]interface{}{
 		"name": name,
 		"args": bofArgs,
 		"data": data,
@@ -598,7 +598,7 @@ func toolSetBeaconDomain(s *Server, args map[string]interface{}) (interface{}, e
 	if err != nil {
 		return nil, err
 	}
-	return s.client.do(http.MethodPut, "/api/beacons/"+url.PathEscape(id)+"/domains", map[string]interface{}{
+	return s.caller.Do(http.MethodPut, "/api/beacons/"+url.PathEscape(id)+"/domains", map[string]interface{}{
 		"domain": domain,
 		"active": active,
 	})
@@ -657,11 +657,11 @@ func toolApplyTransport(s *Server, args map[string]interface{}) (interface{}, er
 		}
 		body["listeners"] = arr
 	}
-	return s.client.do(http.MethodPost, "/api/http/transport", body)
+	return s.caller.Do(http.MethodPost, "/api/http/transport", body)
 }
 
 func toolListListeners(s *Server, _ map[string]interface{}) (interface{}, error) {
-	raw, err := s.client.getJSON("/api/dns-servers")
+	raw, err := s.caller.Get("/api/dns-servers")
 	if err != nil {
 		return nil, err
 	}
@@ -676,7 +676,7 @@ func toolGetListener(s *Server, args map[string]interface{}) (interface{}, error
 	if err != nil {
 		return nil, err
 	}
-	raw, err := s.client.getJSON("/api/listeners/" + url.PathEscape(id))
+	raw, err := s.caller.Get("/api/listeners/" + url.PathEscape(id))
 	if err != nil {
 		return nil, err
 	}
@@ -687,7 +687,7 @@ func toolGetListener(s *Server, args map[string]interface{}) (interface{}, error
 }
 
 func toolListHTTPProfiles(s *Server, _ map[string]interface{}) (interface{}, error) {
-	raw, err := s.client.getJSON("/api/http/profiles")
+	raw, err := s.caller.Get("/api/http/profiles")
 	if err != nil {
 		return nil, err
 	}
@@ -703,7 +703,7 @@ func toolGetHTTPProfile(s *Server, args map[string]interface{}) (interface{}, er
 	if err != nil {
 		return nil, err
 	}
-	raw, err := s.client.getJSON("/api/http/profiles/" + url.PathEscape(name))
+	raw, err := s.caller.Get("/api/http/profiles/" + url.PathEscape(name))
 	if err != nil {
 		return nil, err
 	}
@@ -722,7 +722,7 @@ func toolListExfilTransfers(s *Server, args map[string]interface{}) (interface{}
 	if err != nil {
 		return nil, err
 	}
-	raw, err := s.client.getJSON(fmt.Sprintf("/api/exfil/transfers?limit=%d&offset=%d", limit, offset))
+	raw, err := s.caller.Get(fmt.Sprintf("/api/exfil/transfers?limit=%d&offset=%d", limit, offset))
 	if err != nil {
 		return nil, err
 	}
@@ -734,7 +734,7 @@ func toolListExfilTransfers(s *Server, args map[string]interface{}) (interface{}
 }
 
 func toolGetStats(s *Server, _ map[string]interface{}) (interface{}, error) {
-	return s.client.getJSON("/api/stats")
+	return s.caller.Get("/api/stats")
 }
 
 func toolGetTimeline(s *Server, args map[string]interface{}) (interface{}, error) {
@@ -742,7 +742,7 @@ func toolGetTimeline(s *Server, args map[string]interface{}) (interface{}, error
 	if err != nil {
 		return nil, err
 	}
-	raw, err := s.client.getJSON(fmt.Sprintf("/api/timeline?limit=%d", limit))
+	raw, err := s.caller.Get(fmt.Sprintf("/api/timeline?limit=%d", limit))
 	if err != nil {
 		return nil, err
 	}

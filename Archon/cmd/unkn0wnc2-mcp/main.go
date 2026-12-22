@@ -1,6 +1,9 @@
-// unkn0wnc2-mcp is a stdio MCP (Model Context Protocol) server for the Archon
-// controller. It speaks JSON-RPC over stdin/stdout and calls the Archon REST
-// API with a scoped API token (minted in Archon under Settings -> MCP).
+// unkn0wnc2-mcp is the stdio MCP (Model Context Protocol) server for the
+// Archon controller. It speaks JSON-RPC over stdin/stdout and calls the Archon
+// REST API with a scoped API token (minted in Archon under Settings -> MCP).
+//
+// Archon also serves the same tools over Streamable HTTP at POST /mcp when the
+// endpoint is enabled; this binary is the local, no-network-listener option.
 //
 // Environment:
 //
@@ -19,6 +22,8 @@ import (
 	"strconv"
 	"strings"
 	"time"
+
+	"unkn0wnc2/master/mcp"
 )
 
 var (
@@ -48,7 +53,7 @@ func main() {
 		insecure = true
 	}
 
-	client, err := NewClient(os.Getenv("ARCHON_URL"), os.Getenv("ARCHON_TOKEN"), os.Getenv("ARCHON_CA_CERT"), insecure, timeout)
+	caller, err := mcp.NewHTTPCaller(os.Getenv("ARCHON_URL"), os.Getenv("ARCHON_TOKEN"), os.Getenv("ARCHON_CA_CERT"), insecure, timeout)
 	if err != nil {
 		logger.Fatalf("configuration error: %v", err)
 	}
@@ -56,13 +61,13 @@ func main() {
 		logger.Print("warning: TLS certificate verification is disabled (ARCHON_INSECURE_SKIP_VERIFY); prefer ARCHON_CA_CERT")
 	}
 
-	server, err := NewServer(client, version, logger)
+	identity, err := mcp.LoadIdentity(caller)
 	if err != nil {
 		logger.Fatalf("%v", err)
 	}
-	id := server.identity
-	logger.Printf("connected to %s as %s (token %q, engagement %q, egress %s, caps %v)", client.baseURL, id.Operator, id.TokenName, id.EngagementID, id.Egress, id.Caps)
+	logger.Printf("connected to %s as %s (token %q, engagement %q, egress %s, caps %v)", os.Getenv("ARCHON_URL"), identity.Operator, identity.TokenName, identity.EngagementID, identity.Egress, identity.Caps)
 
+	server := mcp.NewServer(caller, version, identity, logger)
 	if err := server.Serve(os.Stdin, os.Stdout); err != nil {
 		logger.Fatalf("server error: %v", err)
 	}

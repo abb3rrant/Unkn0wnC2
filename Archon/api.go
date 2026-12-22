@@ -70,7 +70,7 @@ func NewAPIServer(db *MasterDatabase, config Config) *APIServer {
 		config:               config,
 		jwtSecret:            []byte(config.JWTSecret),
 		authLimiter:          NewRateLimiter(5, time.Minute),    // 5 login attempts per minute
-		apiLimiter:           NewRateLimiter(100, time.Minute),  // 100 API requests per minute
+		apiLimiter:           NewRateLimiter(300, time.Minute),  // 300 API requests per minute (UI plus hosted MCP agents)
 		dnsLimiter:           NewRateLimiter(1000, time.Minute), // 1000 DNS server API calls per minute
 		trustedProxyNets:     trustedProxyNets,
 		dnsServerDomainCache: make(map[string]string),
@@ -3854,6 +3854,12 @@ func (api *APIServer) SetupRoutes(router *mux.Router) {
 	// WebSocket endpoint (auth via cookie)
 	router.HandleFunc("/ws", api.handleWebSocket).Methods("GET")
 
+	// Hosted MCP endpoint (Streamable HTTP, stateless). Authenticated by a
+	// scoped API token only; enabled and loopback-restricted from Settings -> MCP.
+	router.Handle("/mcp", api.rateLimitMiddleware(api.apiLimiter)(api.authMiddleware(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		api.handleMCP(w, r, router)
+	}))))
+
 	// Public API endpoints (no auth required) - with strict rate limiting
 	authRouter := router.PathPrefix("/api/auth").Subrouter()
 	authRouter.Use(api.rateLimitMiddleware(api.authLimiter))
@@ -3881,6 +3887,9 @@ func (api *APIServer) SetupRoutes(router *mux.Router) {
 	operatorRouter.HandleFunc("/tokens", api.handleListAPITokens).Methods("GET")
 	operatorRouter.HandleFunc("/tokens", api.handleCreateAPIToken).Methods("POST")
 	operatorRouter.HandleFunc("/tokens/{jti}", api.handleRevokeAPIToken).Methods("DELETE")
+	operatorRouter.HandleFunc("/tokens/{jti}/renew", api.handleRenewAPIToken).Methods("POST")
+	operatorRouter.HandleFunc("/mcp/status", api.handleMCPStatus).Methods("GET")
+	operatorRouter.HandleFunc("/mcp/config", api.handleUpdateMCPConfig).Methods("PUT")
 
 	operatorRouter.Handle("/engagements", operatorWrite(http.HandlerFunc(api.handleListEngagements))).Methods("GET")
 	operatorRouter.Handle("/engagements", operatorWrite(http.HandlerFunc(api.handleCreateEngagement))).Methods("POST")

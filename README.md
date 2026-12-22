@@ -31,7 +31,7 @@ Unkn0wnC2 is a DNS and HTTP command and control framework for authorized red tea
 - **DNS, HTTP or dual transport**, changeable on a live beacon
 - **Malleable HTTP profiles** and **malleable payload formats**
 - **AES-256-GCM** encrypted protocol, base36 DNS labels
-- **MCP server** (`unkn0wnc2-mcp`) so AI agents can drive Archon with a scoped API token
+- **MCP for agents**: a hosted `/mcp` endpoint with one-click client config, plus a stdio `unkn0wnc2-mcp` binary
 
 ## Quick start
 

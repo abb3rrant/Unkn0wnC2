@@ -189,13 +189,11 @@ echo -e "${GREEN}✓ Archon server compiled: $(du -h unkn0wnc2 | cut -f1)${NC}"
 echo ""
 
 echo -e "${YELLOW}[1/7] Building MCP server...${NC}"
-cd "${SCRIPT_DIR}/mcp"
-if ! go build ${BUILDFLAGS} -ldflags="${LDFLAGS}" -o unkn0wnc2-mcp .; then
+if ! go build ${BUILDFLAGS} -ldflags="${LDFLAGS}" -o unkn0wnc2-mcp ./cmd/unkn0wnc2-mcp; then
   echo -e "${RED}Failed to build MCP server${NC}"
   exit 1
 fi
 echo -e "${GREEN}✓ MCP server compiled: $(du -h unkn0wnc2-mcp | cut -f1)${NC}"
-cd "${SCRIPT_DIR}/Archon"
 echo ""
 
 echo -e "${YELLOW}[2/7] Creating directory structure...${NC}"
@@ -215,7 +213,7 @@ install -m 755 update.sh /usr/bin/unkn0wnc2-update
 echo -e "${GREEN}✓ Installed update script to /usr/bin/unkn0wnc2-update${NC}"
 
 # Install MCP server
-install -m 755 mcp/unkn0wnc2-mcp /usr/bin/unkn0wnc2-mcp
+install -m 755 Archon/unkn0wnc2-mcp /usr/bin/unkn0wnc2-mcp
 echo -e "${GREEN}✓ Installed MCP server to /usr/bin/unkn0wnc2-mcp${NC}"
 
 # Copy web files
